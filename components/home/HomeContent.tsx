@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   CodeXml,
@@ -98,10 +99,13 @@ export default function HomeContent() {
             <div className="absolute inset-0 rounded-full bg-brand/30 blur-3xl" />
             <div className="absolute -inset-4 rounded-full border border-dashed border-brand/40 md:-inset-6" />
             <div className="relative h-full w-full rounded-full border-2 border-brand/60 p-1.5 shadow-[0_0_40px_rgba(124,93,250,0.35)] dark:border-brand-soft/50 md:p-2">
-              <img
+              <Image
                 src="/testing/profile.jpg"
                 alt="Gani Maulana"
-                className="h-full w-full rounded-full object-cover"
+                fill
+                className="rounded-full object-cover"
+                sizes="(max-width: 768px) 160px, 200px"
+                priority
               />
             </div>
 
@@ -249,8 +253,8 @@ export default function HomeContent() {
           {/* About Me */}
           <div className="mb-4 break-inside-avoid md:mb-6">
             <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors dark:border-line dark:bg-surface md:p-6">
-              <img src="/images/light/bg-laptop-light.png" alt="" className="absolute inset-0 h-full w-full object-cover dark:hidden" />
-              <img src="/images/dark/bg-laptop-dark.png" alt="" className="absolute inset-0 hidden h-full w-full object-cover dark:block" />
+              <Image src="/images/light/bg-laptop-light.png" alt="" fill className="object-cover dark:hidden" sizes="400px" />
+              <Image src="/images/dark/bg-laptop-dark.png" alt="" fill className="hidden object-cover dark:block" sizes="400px" />
               <div className="relative z-10 max-w-[65%]">
                 <div className="flex items-center gap-2.5">
                   <span className="text-brand dark:text-brand-soft"><UserRound /></span>

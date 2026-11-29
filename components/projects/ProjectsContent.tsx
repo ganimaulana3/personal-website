@@ -115,7 +115,7 @@ const PROJECTS: ProjectItem[] = [
         category: "web",
         featured: true,
         thumbnail: "/testing/test-1.jpg", // Ganti dengan path gambar proyekmu
-        link: "#",
+        link: "/projects/detail",
         tags: [
             { name: "Vue.js", color: "#42B883" },
             { name: "Laravel", color: "#FF2D20" },
@@ -129,7 +129,7 @@ const PROJECTS: ProjectItem[] = [
             "Platform marketplace untuk jual beli perlengkapan sekolah dengan sistem pembayaran terintegrasi.",
         category: "web",
         thumbnail: "/testing/test-2.jpg",
-        link: "#",
+        link: "/projects/detail",
         tags: [
             { name: "CodeIgniter 4", color: "#EF4223" },
             { name: "Bootstrap", color: "#7952B3" },
@@ -143,7 +143,7 @@ const PROJECTS: ProjectItem[] = [
             "Aplikasi e-commerce sederhana berbasis Flutter dengan fitur katalog, keranjang, dan pembayaran.",
         category: "mobile",
         thumbnail: "/testing/test-3.jpg",
-        link: "#",
+        link: "/projects/detail",
         tags: [
             { name: "Flutter", color: "#02569B" },
             { name: "Firebase", color: "#FFCA28" },
@@ -156,7 +156,7 @@ const PROJECTS: ProjectItem[] = [
             "Video lirik musik dengan konsep aesthetic dan efek visual modern.",
         category: "others",
         thumbnail: "/images/projects/lyric-video.png",
-        link: "#",
+        link: "/projects/detail",
         videoDuration: "3:45",
         tags: [
             { name: "CapCut", color: "#FFFFFF" },
