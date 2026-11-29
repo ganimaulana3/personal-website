@@ -1,5 +1,9 @@
-import PageHeading from "@/components/global/PageHeading";
+import ProjectsContent from "@/components/projects/ProjectsContent";
 
 export default function Projects() {
-  return <PageHeading navKey="projects" />;
+  return (
+    <>
+=      <ProjectsContent />
+    </>
+  );
 }

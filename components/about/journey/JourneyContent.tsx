@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useI18n } from "@/components/global/I18nProvider";
 import BackgroundFX from "./BackgroundFX";
-import { Briefcase, GraduationCap } from 'lucide-react';
+import { ArrowRight, Briefcase, GraduationCap } from 'lucide-react';
 
 export type JourneyCategory = 'experience' | 'education';
 
@@ -94,15 +95,28 @@ export default function JourneyContent({ activeTab, onTabChange }: JourneyFilter
                 </div>
 
                 {/* Timeline — difilter oleh tab aktif */}
-                <div className="relative ml-2 mt-6 space-y-5 border-l-2 border-brand/30 pl-5">
-                    {items.map((item, index) => (
-                        <div key={index} className="relative">
-                            <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full bg-brand ring-4 ring-white dark:bg-brand-soft dark:ring-surface" />
-                            <p className="text-xs text-slate-500 dark:text-mist">{item.year}</p>
-                            <h3 className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">{item.title}</h3>
-                            <p className="text-xs italic text-slate-500 dark:text-mist">{item.subtitle}</p>
-                        </div>
-                    ))}
+                <div className="relative mt-6">
+                    <div className="relative ml-2 space-y-3 border-l-2 border-brand/30 pl-5">
+                        {items.map((item, index) => (
+                            <Link
+                                key={index}
+                                href={`/about/journey/detail-journey?tab=${currentTab}&item=${index}`}
+                                className="group relative block rounded-lg px-3 py-2 -mx-3 transition-colors duration-300 hover:bg-brand/5 dark:hover:bg-brand/10"
+                            >
+                                <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full bg-brand ring-4 ring-white transition-transform duration-300 group-hover:scale-125 dark:bg-brand-soft dark:ring-surface" />
+                                <div className="flex items-start justify-between gap-2">
+                                    <div>
+                                        <p className="text-xs text-slate-500 dark:text-mist">{item.year}</p>
+                                        <h3 className="mt-0.5 text-sm font-semibold text-slate-900 transition-colors duration-300 group-hover:text-brand dark:text-white dark:group-hover:text-brand-soft">
+                                            {item.title}
+                                        </h3>
+                                        <p className="text-xs italic text-slate-500 dark:text-mist">{item.subtitle}</p>
+                                    </div>
+                                    <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100 group-hover:text-brand dark:text-slate-600" />
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
                 </div>
             </div>
         </BackgroundFX>
