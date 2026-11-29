@@ -7,6 +7,7 @@ export const jpDictionary = {
         viewAll: "すべて見る",
         changeLanguage: "言語を変更",
         toggleTheme: "テーマを切り替え",
+        back: "戻る",
     },
     nav: {
         home: "ホーム",
@@ -40,6 +41,7 @@ export const jpDictionary = {
             education: "学歴",
             educationValue: "情報工学(D3)",
         },
+        journeyTitle: "経歴",
         careerTitle: "職務経歴",
         educationTitle: "学歴",
         career: [

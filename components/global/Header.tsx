@@ -1,24 +1,39 @@
 "use client";
 
 import Image from "next/image";
-import { Moon, Sun } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ArrowLeft, Moon, Sun } from "lucide-react";
 import { useTheme } from "../global/theme-provider";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useI18n } from "./I18nProvider";
 
 export default function Header() {
+  const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
   const { dict } = useI18n();
 
+  const isSubpage = pathname.split("/").filter(Boolean).length > 1;
+  const parentPath = pathname.split("/").slice(0, -1).join("/") || "/";
+
   return (
-    <header className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-line md:hidden">
-      <Image
-        src="/testing/profile.jpg"
-        alt="Logo Gani Maulana"
-        width={40}
-        height={40}
-        className="h-10 w-10 rounded-xl object-cover"
-      />
+    <header className="relative z-40 flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-line md:hidden">
+      {isSubpage ? (
+        <Link
+          href={parentPath}
+          className="flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 shadow-sm transition-colors hover:bg-slate-50 dark:border-line dark:bg-surface-2 dark:text-mist dark:shadow-none dark:hover:bg-[#27253B]"
+        >
+          <ArrowLeft size={16} />
+        </Link>
+      ) : (
+        <Image
+          src="/testing/profile.jpg"
+          alt="Logo Gani Maulana"
+          width={40}
+          height={40}
+          className="h-10 w-10 rounded-xl object-cover"
+        />
+      )}
       <div className="flex items-center gap-2">
         {/* Dropdown bahasa */}
         <LanguageSwitcher />

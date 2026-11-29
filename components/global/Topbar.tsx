@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Sun } from "lucide-react";
+import { ArrowLeft, Moon, Sun } from "lucide-react";
 import { useTheme } from "./theme-provider";
 import { items } from "./Navbar";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -14,22 +14,34 @@ export default function Topbar() {
     const { theme, toggleTheme } = useTheme();
     const { dict } = useI18n();
 
+    const isSubpage = pathname.split("/").filter(Boolean).length > 1;
+    const parentPath = pathname.split("/").slice(0, -1).join("/") || "/";
+
     return (
         <header className="sticky top-0 z-40 hidden border-b border-slate-200 backdrop-blur-md transition-colors duration-300 dark:border-line md:block">
             <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
                 {/* Brand */}
-                <Link href="/" className="flex items-center gap-3">
-                    <Image
-                        src="/testing/profile.jpg"
-                        alt="Logo Gani Maulana"
-                        width={36}
-                        height={36}
-                        className="h-9 w-9 rounded-xl object-cover"
-                    />
-                    <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                        Gani Maulana
-                    </span>
-                </Link>
+                {isSubpage ? (
+                    <Link
+                        href={parentPath}
+                        className="flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 shadow-sm transition-colors hover:bg-slate-50 dark:border-line dark:bg-surface-2 dark:text-mist dark:shadow-none dark:hover:bg-[#27253B]"
+                    >
+                        <ArrowLeft size={16} />
+                    </Link>
+                ) : (
+                    <Link href="/" className="flex items-center gap-3">
+                        <Image
+                            src="/testing/profile.jpg"
+                            alt="Logo Gani Maulana"
+                            width={36}
+                            height={36}
+                            className="h-9 w-9 rounded-xl object-cover"
+                        />
+                        <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                            Gani Maulana
+                        </span>
+                    </Link>
+                )}
 
                 {/* Navigasi horizontal */}
                 <nav>

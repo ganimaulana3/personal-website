@@ -1,0 +1,110 @@
+"use client";
+
+import React, { useState } from 'react';
+import { useI18n } from "@/components/global/I18nProvider";
+import BackgroundFX from "./BackgroundFX";
+import { Briefcase, GraduationCap } from 'lucide-react';
+
+export type JourneyCategory = 'experience' | 'education';
+
+interface JourneyFilterTabsProps {
+    activeTab?: JourneyCategory;
+    onTabChange?: (tab: JourneyCategory) => void;
+}
+
+export default function JourneyContent({ activeTab, onTabChange }: JourneyFilterTabsProps) {
+    const { dict } = useI18n();
+
+    // State internal jika komponen digunakan tanpa state dari parent (uncontrolled)
+    const [internalTab, setInternalTab] = useState<JourneyCategory>('experience');
+    const currentTab = activeTab ?? internalTab;
+
+    const handleSelect = (tab: JourneyCategory) => {
+        setInternalTab(tab);
+        onTabChange?.(tab);
+    };
+
+    const tabs: { id: JourneyCategory; label: string; icon: React.ReactNode }[] = [
+        {
+            id: 'experience',
+            label: dict.home.careerTitle,
+            icon: <Briefcase className="h-4 w-4" />,
+        },
+        {
+            id: 'education',
+            label: dict.home.stats.education,
+            icon: <GraduationCap className="h-4 w-4" />,
+        },
+    ];
+
+    const items = currentTab === 'experience' ? dict.home.career : dict.home.education;
+
+    return (
+        <BackgroundFX>
+            <div className="relative z-10 py-4 md:py-10">
+                {/* Header halaman */}
+                <div className="flex items-center gap-2.5">
+                    <span
+                        className="select-none text-base font-black tracking-tighter text-brand transition-colors duration-300 dark:text-brand-soft sm:text-lg"
+                        aria-hidden="true"
+                    >
+                        //
+                    </span>
+                    <p className="text-xs font-semibold tracking-wider text-slate-500 transition-colors duration-300 dark:text-mist">
+                        My Career Journey
+                    </p>
+                </div>
+
+                {/* Judul Utama */}
+                <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 transition-colors duration-300 dark:text-white sm:text-4xl">
+                    Journey{' '}
+                    <span className="text-brand dark:text-brand-soft">Karir</span>
+                </h1>
+
+                {/* Deskripsi Singkat */}
+                <p className="mt-3 text-sm leading-relaxed text-slate-500 transition-colors duration-300 dark:text-mist sm:text-base">
+                    Perjalanan dan pencapaian saya dalam membangun solusi digital serta terus berkembang di dunia pengembangan perangkat lunak.
+                </p>
+
+                {/* Filter Tabs */}
+                <div
+                    role="tablist"
+                    aria-label="Filter kategori perjalanan karir"
+                    className="mt-6 flex items-center gap-3"
+                >
+                    {tabs.map((tab) => {
+                        const isActive = currentTab === tab.id;
+
+                        return (
+                            <button
+                                key={tab.id}
+                                role="tab"
+                                aria-selected={isActive}
+                                onClick={() => handleSelect(tab.id)}
+                                className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-200 ${isActive
+                                    ? 'bg-brand text-white shadow-lg shadow-brand/25'
+                                    : 'border border-slate-200 bg-white text-slate-600 hover:border-brand/40 hover:text-brand dark:border-line dark:bg-surface-2 dark:text-mist dark:hover:text-white'
+                                    }`}
+                            >
+                                {tab.icon}
+                                <span>{tab.label}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {/* Timeline — difilter oleh tab aktif */}
+                <div className="relative ml-2 mt-6 space-y-5 border-l-2 border-brand/30 pl-5">
+                    {items.map((item, index) => (
+                        <div key={index} className="relative">
+                            <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full bg-brand ring-4 ring-white dark:bg-brand-soft dark:ring-surface" />
+                            <p className="text-xs text-slate-500 dark:text-mist">{item.year}</p>
+                            <h3 className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">{item.title}</h3>
+                            <p className="text-xs italic text-slate-500 dark:text-mist">{item.subtitle}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </BackgroundFX>
+    );
+}

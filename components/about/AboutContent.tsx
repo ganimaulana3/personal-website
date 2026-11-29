@@ -1,8 +1,9 @@
 "use client"
 
 import { useI18n } from "@/components/global/I18nProvider";
-import { Code2, Palette, Zap, FolderClosed, Calendar, GraduationCap, Rocket, ArrowRight } from "lucide-react";
+import { Code2, Palette, Zap, FolderClosed, Calendar, GraduationCap, Rocket, ArrowRight, Briefcase } from "lucide-react";
 import BackgroundFX from "./BackgroundFX";
+import TimelineCard from "../TimelineCard";
 
 export default function AboutContent() {
     const { dict } = useI18n();
@@ -144,7 +145,7 @@ export default function AboutContent() {
                                 className="-rotate-6 select-none text-center font-serif text-xl font-bold italic leading-tight tracking-tight text-brand/85 transition-transform duration-300 hover:rotate-0 dark:text-brand-soft/90 sm:text-3xl md:text-4xl"
                                 aria-hidden="true"
                             >
-                                Keep
+                                {"</>"}
                                 <br />
                                 Coding!
                             </p>
@@ -152,7 +153,26 @@ export default function AboutContent() {
                     </div>
                 </div>
 
-                {/* 5. Bagian My Skills */}
+                {/* 5. Bagian Karir & Pendidikan */}
+                <div className="relative z-10 mt-8 md:mt-12">
+                    <div className="grid gap-4 sm:grid-cols-2 md:gap-6">
+                        {/* Karir */}
+                        <TimelineCard
+                            title={dict.home.careerTitle}
+                            icon={<Briefcase className="h-5 w-5" />}
+                            items={dict.home.career}
+                        />
+
+                        {/* Pendidikan */}
+                        <TimelineCard
+                            title={dict.home.educationTitle}
+                            icon={<GraduationCap className="h-5 w-5" />}
+                            items={dict.home.education}
+                        />
+                    </div>
+                </div>
+
+                {/* 6. Bagian My Skills */}
                 <div className="relative z-10 mt-8 md:mt-12">
                     {/* Judul Section */}
                     <div className="flex items-center gap-2.5">
@@ -198,7 +218,7 @@ export default function AboutContent() {
                     </div>
                 </div>
 
-                {/* 6. Bagian Banner CTA: Let's work together! */}
+                {/* 7. Bagian Banner CTA: Let's work together! */}
                 <div className="relative z-10 mt-8 md:mt-12">
                     <a
                         href="#contact"

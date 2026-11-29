@@ -7,6 +7,7 @@ export const enDictionary = {
         viewAll: "View All",
         changeLanguage: "Change language",
         toggleTheme: "Toggle theme",
+        back: "Back",
     },
     nav: {
         home: "Home",
@@ -40,6 +41,7 @@ export const enDictionary = {
             education: "Education",
             educationValue: "D3-TI",
         },
+        journeyTitle: "Journey",
         careerTitle: "Career Journey",
         educationTitle: "Education Journey",
         career: [

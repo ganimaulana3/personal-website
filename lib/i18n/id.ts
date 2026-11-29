@@ -7,6 +7,7 @@ export const idDictionary = {
         viewAll: "Lihat Semua",
         changeLanguage: "Ganti bahasa",
         toggleTheme: "Ganti tema",
+        back: "Kembali",
     },
     nav: {
         home: "Beranda",
@@ -40,6 +41,7 @@ export const idDictionary = {
             education: "Pendidikan",
             educationValue: "D3-TI",
         },
+        journeyTitle: "Perjalanan",
         careerTitle: "Perjalanan Karir",
         educationTitle: "Perjalanan Pendidikan",
         career: [
