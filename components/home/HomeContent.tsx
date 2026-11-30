@@ -40,7 +40,8 @@ const socials = [
 ];
 
 export default function HomeContent() {
-  const { dict } = useI18n();
+  const { dict, locale } = useI18n();
+  const isJp = locale === "jp";
 
   const stats = [
     {
@@ -165,11 +166,11 @@ export default function HomeContent() {
 
         {/* ===== STATS ===== */}
         <section className="grid grid-cols-3 gap-3 md:gap-4 !mb-5">
-          {stats.map((stat) => {
+          {stats.map((stat, i) => {
             const Icon = stat.icon;
             return (
               <div
-                key={stat.label}
+                key={i}
                 className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-colors dark:border-line dark:bg-surface md:p-5"
               >
                 {/* ===== Versi MOBILE ===== */}
@@ -178,7 +179,7 @@ export default function HomeContent() {
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center text-brand dark:text-brand-soft">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <p className={`font-extrabold text-slate-900 dark:text-slate-100 ${stat.valueClass ?? "text-lg"}`}>
+                    <p className={`font-extrabold text-slate-900 dark:text-slate-100 ${stat.valueClass ?? (isJp ? "text-sm" : "text-lg")}`}>
                       {stat.value}
                     </p>
                   </div>
@@ -192,11 +193,11 @@ export default function HomeContent() {
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center text-brand dark:text-brand-soft">
                     <Icon className="h-10 w-10" />
                   </div>
-                  <div>
-                    <p className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">
+                  <div className="min-w-0">
+                    <p className={`whitespace-nowrap font-extrabold text-slate-900 dark:text-slate-100 ${isJp ? "text-xl" : "text-2xl"}`}>
                       {stat.value}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-mist">{stat.label}</p>
+                    <p className="truncate text-xs text-slate-500 dark:text-mist">{stat.label}</p>
                   </div>
                 </div>
               </div>
