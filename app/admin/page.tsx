@@ -1,7 +1,16 @@
-export default function Page() {
+import { getCurrentUser } from "@/lib/auth/dal";
+import { logout } from "./auth/actions";
+
+export default async function AdminPage() {
+  const user = await getCurrentUser();
+  if (!user) return null; // sudah di-redirect oleh proxy
+
   return (
-    <div className="flex min-h-svh items-center justify-center">
-      <h1 className="text-2xl font-semibold">Admin Dashboard</h1>
+    <div>
+      <p>Halo, {user.name ?? user.email}</p>
+      <form action={logout}>
+        <button type="submit">Logout</button>
+      </form>
     </div>
   );
 }
