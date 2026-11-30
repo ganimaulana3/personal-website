@@ -151,7 +151,7 @@ export function ContactContent() {
             {/* Hero Section */}
             <section className="relative mt-6">
                 <div className="mx-auto max-w-6xl">
-                    <div className="flex flex-col items-start gap-4">
+                    <div className="flex flex-col items-start space-y-1.5">
 
                         {/* Sub-judul dengan aksen garis miring */}
                         <div className="flex items-center gap-2">

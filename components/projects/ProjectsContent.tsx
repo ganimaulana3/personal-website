@@ -181,7 +181,7 @@ export default function ProjectsContent() {
                     <div className="flex flex-col-reverse items-start justify-between gap-8 md:flex-row md:items-center">
 
                         {/* Kolom Kiri: Teks & Deskripsi */}
-                        <div className="z-10 flex max-w-xl flex-col gap-4">
+                        <div className="z-10 flex max-w-xl flex-col space-y-1.5">
                             {/* Sub-judul dengan aksen garis miring */}
                             <div className="flex items-center gap-2">
                                 <span
