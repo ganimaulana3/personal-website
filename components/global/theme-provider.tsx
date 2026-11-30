@@ -1,5 +1,6 @@
 "use client";
-import {createContext, useContext, useEffect, useState} from "react";
+import {createContext, useContext, useEffect, useSyncExternalStore} from "react";
+import { usePathname } from "next/navigation";
 
 type Theme = "light" | "dark";
 
@@ -8,29 +9,47 @@ const ThemeContext = createContext<{
     toggleTheme: () => void;
 } | undefined>(undefined);
 
+const listeners = new Set<() => void>();
+const THEME_EVENT = "theme-change";
+
 function readTheme(): Theme {
     const saved = localStorage.getItem("theme");
     if (saved === "dark" || saved === "light") return saved;
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+function subscribe(callback: () => void) {
+    listeners.add(callback);
+    window.addEventListener("storage", callback);
+    window.addEventListener(THEME_EVENT, callback);
+    return () => {
+        listeners.delete(callback);
+        window.removeEventListener("storage", callback);
+        window.removeEventListener(THEME_EVENT, callback);
+    };
+}
+
+function getSnapshot(): Theme {
+    return readTheme();
+}
+
+function getServerSnapshot(): Theme {
+    return "light";
+}
+
 export function ThemeProvider({children}: {children: React.ReactNode}) {
-    const [theme, setTheme] = useState<Theme>("light");
-    const [ready, setReady] = useState(false);
+    const pathname = usePathname();
+    const isAdmin = pathname?.startsWith("/admin") ?? false;
+    const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
     useEffect(() => {
-        setTheme(readTheme());
-        setReady(true);
-    }, []);
-
-    useEffect(() => {
-        if (!ready) return;
-        document.documentElement.classList.toggle("dark", theme === "dark");
-        localStorage.setItem("theme", theme);
-    }, [theme, ready]);
+        document.documentElement.classList.toggle("dark", !isAdmin && theme === "dark");
+    }, [theme, isAdmin]);
 
     const toggleTheme = () => {
-        setTheme((prev) => (prev === "light" ? "dark" : "light"));
+        const next: Theme = theme === "light" ? "dark" : "light";
+        localStorage.setItem("theme", next);
+        window.dispatchEvent(new Event(THEME_EVENT));
     };
 
     return (
