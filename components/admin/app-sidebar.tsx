@@ -1,5 +1,14 @@
 import Link from "next/link";
-import { LayoutDashboard, LogOut } from "lucide-react";
+import {
+    LayoutDashboard,
+    User,
+    FolderKanban,
+    Sparkles,
+    History,
+    Inbox,
+    ShieldCheck,
+    LogOut,
+} from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { logout } from "@/app/admin/auth/actions";
 import {
@@ -28,7 +37,6 @@ export async function AppSidebar() {
                 <SidebarGroup>
                     <SidebarGroupLabel>Menu</SidebarGroupLabel>
                     <SidebarGroupContent>
-
                         <SidebarMenu>
                             <SidebarMenuItem>
                                 <SidebarMenuButton asChild>
@@ -38,8 +46,63 @@ export async function AppSidebar() {
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild>
+                                    <Link href="/admin/profile">
+                                        <User />
+                                        Profile
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild>
+                                    <Link href="/admin/projects">
+                                        <FolderKanban />
+                                        Projects
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild>
+                                    <Link href="/admin/skills">
+                                        <Sparkles />
+                                        Skills
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild>
+                                    <Link href="/admin/timeline">
+                                        <History />
+                                        Timeline
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild>
+                                    <Link href="/admin/messages">
+                                        <Inbox />
+                                        Messages
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
                         </SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
 
+                <SidebarGroup>
+                    <SidebarGroupLabel>Account</SidebarGroupLabel>
+                    <SidebarGroupContent>
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild>
+                                    <Link href="/admin/account">
+                                        <ShieldCheck />
+                                        Account / Security
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
                     </SidebarGroupContent>
                 </SidebarGroup>
             </SidebarContent>
