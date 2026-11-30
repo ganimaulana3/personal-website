@@ -22,7 +22,7 @@ export default function AboutContent() {
     ];
     return (
         <BackgroundFX>
-            <div className="relative overflow-hidden py-4 md:py-10">
+            <div className="relative mt-6">
 
                 {/* ===== HERO: teks kiri + foto kanan ===== */}
                 <div className="relative">
@@ -32,9 +32,7 @@ export default function AboutContent() {
                             <span
                                 className="text-brand dark:text-brand-soft font-black text-base select-none tracking-tighter transition-colors duration-300"
                                 aria-hidden="true"
-                            >
-                                //
-                            </span>
+                            >{"//"}</span>
                             <h2 className="text-xs font-semibold text-slate-600 tracking-wide transition-colors duration-300 dark:text-mist sm:text-sm">
                                 {dict.home.aboutTitle}
                             </h2>
@@ -106,7 +104,7 @@ export default function AboutContent() {
                                     className="flex flex-col items-center justify-center px-2 text-center sm:px-4"
                                 >
                                     <Icon className="mb-2 h-6 w-6 text-brand dark:text-brand-soft sm:mb-3 sm:h-7 sm:w-7" />
-                                    <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl md:text-4xl">
+                                    <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl md:text-3xl">
                                         {stat.value}
                                     </span>
                                     <span className="mt-1 text-[11px] font-medium text-slate-500 dark:text-mist sm:text-xs md:text-sm">
@@ -125,10 +123,8 @@ export default function AboutContent() {
                         <span
                             className="select-none text-base font-black tracking-tighter text-brand transition-colors duration-300 dark:text-brand-soft sm:text-lg"
                             aria-hidden="true"
-                        >
-            //
-                        </span>
-                        <h3 className="text-base font-bold tracking-wide text-slate-800 transition-colors duration-300 dark:text-white sm:text-xl">
+                        >{"//"}</span>
+                        <h3 className="text-base font-semibold tracking-wide text-slate-800 transition-colors duration-300 dark:text-white sm:text-lg">
                             My Story
                         </h3>
                     </div>
@@ -179,10 +175,8 @@ export default function AboutContent() {
                         <span
                             className="select-none text-base font-black tracking-tighter text-brand transition-colors duration-300 dark:text-brand-soft sm:text-lg"
                             aria-hidden="true"
-                        >
-            //
-                        </span>
-                        <h3 className="text-base font-bold tracking-wide text-slate-800 transition-colors duration-300 dark:text-white sm:text-xl">
+                        >{"//"}</span>
+                        <h3 className="text-base font-semibold tracking-wide text-slate-800 transition-colors duration-300 dark:text-white sm:text-lg">
                             My Skills
                         </h3>
                     </div>
@@ -241,7 +235,7 @@ export default function AboutContent() {
                             </div>
 
                             <div className="space-y-1">
-                                <h3 className="text-sm font-bold text-slate-900 transition-colors duration-300 dark:text-white sm:text-lg">
+                                <h3 className="text-base font-semibold text-slate-900 transition-colors duration-300 dark:text-white sm:text-lg">
                                     Let&apos;s work together!
                                 </h3>
                                 <p className="max-w-md text-xs leading-relaxed text-slate-500 transition-colors duration-300 dark:text-mist sm:text-sm">

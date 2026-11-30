@@ -154,13 +154,18 @@ export function ContactContent() {
                     <div className="flex flex-col items-start gap-4">
 
                         {/* Sub-judul dengan aksen garis miring */}
-                        <div className="flex items-center gap-2 text-sm font-medium tracking-wide text-slate-500 transition-colors dark:text-mist">
-                            <span className="h-4 w-1.5 -skew-x-12 rounded-xs bg-brand" aria-hidden="true" />
-                            <span className="text-brand dark:text-brand-soft">Get in Touch</span>
+                        <div className="flex items-center gap-2">
+                            <span
+                                className="text-brand dark:text-brand-soft font-black text-base select-none tracking-tighter transition-colors duration-300"
+                                aria-hidden="true"
+                            >{"//"}</span>
+                            <h2 className="text-xs font-semibold text-slate-600 tracking-wide transition-colors duration-300 dark:text-mist sm:text-sm">
+                                Get in Touch
+                            </h2>
                         </div>
 
                         {/* Judul Utama */}
-                        <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 transition-colors dark:text-white sm:text-5xl lg:text-6xl">
+                        <h1 className="text-2xl font-bold leading-tight text-slate-900 transition-colors dark:text-white md:text-6xl md:font-extrabold md:leading-[1.05] md:tracking-tight">
                             Contact{" "}
                             <span className="bg-gradient-to-r from-brand to-brand-soft bg-clip-text text-transparent">
                                 Me
@@ -168,7 +173,7 @@ export function ContactContent() {
                         </h1>
 
                         {/* Deskripsi Ajakan */}
-                        <p className="max-w-md text-base leading-relaxed text-slate-500 transition-colors dark:text-mist sm:text-lg">
+                        <p className="max-w-md text-xs leading-relaxed text-slate-500 transition-colors dark:text-mist md:text-base">
                             Have a project in mind, a collaboration opportunity, or just want
                             to say hi? Feel free to reach out!
                         </p>
@@ -199,7 +204,7 @@ export function ContactContent() {
                                     </div>
 
                                     {/* Label */}
-                                    <span className="text-[10px] font-medium tracking-wider text-slate-400 uppercase transition-colors dark:text-mist sm:text-[11px]">
+                                    <span className="text-[10px] font-medium tracking-wider text-slate-400 uppercase transition-colors dark:text-mist sm:text-xs">
                                         {item.label}
                                     </span>
 
@@ -248,7 +253,7 @@ export function ContactContent() {
 
                                 {/* Judul: kiri atas, sedikit miring */}
                                 <div className="relative z-10 p-3 sm:p-7">
-                                    <h2 className="-rotate-3 origin-top-left text-[15px] leading-tight font-extrabold italic tracking-tight text-white min-[400px]:text-lg sm:rotate-0 sm:text-3xl sm:leading-snug">
+                                    <h2 className="-rotate-3 origin-top-left text-base leading-tight font-extrabold italic tracking-tight text-white min-[400px]:text-lg sm:rotate-0 sm:text-2xl sm:leading-snug">
                                         Let&apos;s Build{" "}
                                         <span className="text-brand-soft">Something Great</span>{" "}
                                         Together!
@@ -289,7 +294,7 @@ export function ContactContent() {
                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                         placeholder="Your Name *"
                                         aria-label="Your Name"
-                                        className="w-full min-w-0 bg-transparent text-xs text-slate-900 placeholder-slate-400 focus:outline-none dark:text-white dark:placeholder-mist/80 sm:text-base"
+                                        className="w-full min-w-0 bg-transparent text-xs text-slate-900 placeholder-slate-400 focus:outline-none dark:text-white dark:placeholder-mist/80 sm:text-sm"
                                     />
                                 </div>
 
@@ -307,7 +312,7 @@ export function ContactContent() {
                                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                         placeholder="Your Email *"
                                         aria-label="Your Email"
-                                        className="w-full min-w-0 bg-transparent text-xs text-slate-900 placeholder-slate-400 focus:outline-none dark:text-white dark:placeholder-mist/80 sm:text-base"
+                                        className="w-full min-w-0 bg-transparent text-xs text-slate-900 placeholder-slate-400 focus:outline-none dark:text-white dark:placeholder-mist/80 sm:text-sm"
                                     />
                                 </div>
 
@@ -324,14 +329,14 @@ export function ContactContent() {
                                         onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                                         placeholder="Your Message *"
                                         aria-label="Your Message"
-                                        className="h-full w-full min-w-0 resize-none bg-transparent text-xs text-slate-900 placeholder-slate-400 focus:outline-none dark:text-white dark:placeholder-mist/80 sm:min-h-0 sm:resize-y sm:text-base"
+                                        className="h-full w-full min-w-0 resize-none bg-transparent text-xs text-slate-900 placeholder-slate-400 focus:outline-none dark:text-white dark:placeholder-mist/80 sm:min-h-0 sm:resize-y sm:text-sm"
                                     />
                                 </div>
 
                                 {/* Tombol penuh, konten rata tengah */}
                                 <button
                                     type="submit"
-                                    className="group flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-brand to-brand-soft px-3 py-3 text-xs font-semibold text-white shadow-[0_10px_25px_-5px_rgba(124,93,250,0.5)] transition-all duration-300 hover:brightness-110 active:scale-[0.99] sm:gap-2.5 sm:px-6 sm:py-3.5 sm:text-base"
+                                    className="group flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-brand to-brand-soft px-3 py-3 text-xs font-semibold text-white shadow-[0_10px_25px_-5px_rgba(124,93,250,0.5)] transition-all duration-300 hover:brightness-110 active:scale-[0.99] sm:gap-2.5 sm:px-6 sm:py-3.5 sm:text-sm"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4 -rotate-12 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-5 sm:w-5">
                                         <path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />
@@ -353,11 +358,11 @@ export function ContactContent() {
                     <div className="space-y-2">
                         <div className="flex items-center gap-2.5">
                             <span aria-hidden="true" className="inline-block h-4 w-1.5 -skew-x-12 rounded-xs bg-brand" />
-                            <h2 className="text-lg font-bold tracking-tight text-slate-900 transition-colors dark:text-white sm:text-xl">
+                            <h2 className="text-base font-semibold tracking-tight text-slate-900 transition-colors dark:text-white sm:text-lg">
                                 Find Me On
                             </h2>
                         </div>
-                        <p className="text-sm text-slate-500 transition-colors dark:text-mist sm:text-base">
+                        <p className="text-xs text-slate-500 transition-colors dark:text-mist sm:text-sm">
                             Connect with me on social media:
                         </p>
                     </div>

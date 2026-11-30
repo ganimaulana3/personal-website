@@ -181,15 +181,20 @@ export default function ProjectsContent() {
                     <div className="flex flex-col-reverse items-start justify-between gap-8 md:flex-row md:items-center">
 
                         {/* Kolom Kiri: Teks & Deskripsi */}
-                        <div className="z-10 max-w-xl">
+                        <div className="z-10 flex max-w-xl flex-col gap-4">
                             {/* Sub-judul dengan aksen garis miring */}
-                            <div className="mb-3 flex items-center gap-2 text-sm font-medium tracking-wide text-slate-500 transition-colors dark:text-mist">
-                                <span className="font-bold text-brand dark:text-brand-soft">/</span>
-                                <span>My Projects</span>
+                            <div className="flex items-center gap-2">
+                                <span
+                                    className="text-brand dark:text-brand-soft font-black text-base select-none tracking-tighter transition-colors duration-300"
+                                    aria-hidden="true"
+                                >{"//"}</span>
+                                <h2 className="text-xs font-semibold text-slate-600 tracking-wide transition-colors duration-300 dark:text-mist sm:text-sm">
+                                    My Projects
+                                </h2>
                             </div>
 
                             {/* Judul Utama */}
-                            <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-slate-900 transition-colors dark:text-white sm:text-5xl lg:text-6xl">
+                            <h1 className="text-2xl font-bold leading-tight text-slate-900 transition-colors dark:text-white md:text-6xl md:font-extrabold md:leading-[1.05] md:tracking-tight">
                                 Proj
                                 <span className="bg-gradient-to-r from-brand to-brand-soft bg-clip-text text-transparent">
                                     ects
@@ -197,7 +202,7 @@ export default function ProjectsContent() {
                             </h1>
 
                             {/* Deskripsi Singkat */}
-                            <p className="text-base leading-relaxed text-slate-500 transition-colors dark:text-mist sm:text-lg">
+                            <p className="text-xs leading-relaxed text-slate-500 transition-colors dark:text-mist md:text-base">
                                 Kumpulan proyek yang pernah saya bangun selama perjalanan
                                 sebagai developer.
                             </p>
@@ -225,7 +230,7 @@ export default function ProjectsContent() {
                                     role="tab"
                                     aria-selected={isActive}
                                     onClick={() => setActiveCategory(category.id)}
-                                    className={`group flex shrink-0 cursor-pointer items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-200 ${isActive
+                                    className={`group flex shrink-0 cursor-pointer items-center gap-2.5 rounded-full border px-4 py-2 text-xs font-medium transition-all duration-200 sm:px-5 sm:py-2.5 sm:text-sm ${isActive
                                         ? "border-brand/50 bg-gradient-to-r from-brand to-brand-soft text-white shadow-[0_0_20px_rgba(124,93,250,0.4)]"
                                         : "border-slate-200 bg-white/80 text-slate-500 hover:border-brand/50 hover:bg-slate-50 hover:text-brand dark:border-line dark:bg-surface-2/80 dark:text-mist dark:hover:bg-surface-2 dark:hover:text-white"
                                         }`}
@@ -311,7 +316,7 @@ export default function ProjectsContent() {
                                                     </span>
                                                 )}
 
-                                                <h2 className="text-xl font-bold text-slate-900 transition-colors group-hover:text-brand dark:text-white dark:group-hover:text-brand-soft sm:text-2xl">
+                                                <h2 className="text-base font-semibold text-slate-900 transition-colors group-hover:text-brand dark:text-white dark:group-hover:text-brand-soft sm:text-lg">
                                                     {project.title}
                                                 </h2>
                                             </div>
@@ -340,7 +345,7 @@ export default function ProjectsContent() {
                                         </div>
 
                                         {/* Deskripsi Proyek */}
-                                        <p className="mb-5 line-clamp-2 text-sm leading-relaxed text-slate-500 transition-colors dark:text-mist sm:text-base">
+                                        <p className="mb-5 line-clamp-2 text-xs leading-relaxed text-slate-500 transition-colors dark:text-mist sm:text-sm">
                                             {project.description}
                                         </p>
                                     </div>
@@ -399,10 +404,10 @@ export default function ProjectsContent() {
 
                                 {/* Teks Judul & Sub-judul */}
                                 <div className="min-w-0">
-                                    <h2 className="mb-0.5 text-base font-bold text-white sm:text-lg">
+                                    <h2 className="mb-0.5 text-base font-semibold text-white sm:text-lg">
                                         Have a Project in Mind?
                                     </h2>
-                                    <p className="max-w-md truncate text-[11px] leading-relaxed text-white/80 sm:max-w-lg sm:text-xs">
+                                    <p className="max-w-md truncate text-xs leading-relaxed text-white/80 sm:max-w-lg sm:text-sm">
                                         Saya selalu terbuka untuk berkolaborasi dalam proyek menarik lainnya.
                                     </p>
                                 </div>
