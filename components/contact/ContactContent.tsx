@@ -236,7 +236,7 @@ export function ContactContent() {
                         <div className="grid grid-cols-12 gap-2.5 sm:gap-6 lg:gap-8">
 
                             {/* Sisi Kiri: Visual Banner portrait */}
-                            <div className="relative col-span-5 min-h-[250px] overflow-hidden rounded-2xl border border-white/10 bg-ink-900 sm:min-h-[340px] lg:min-h-full">
+                            <div className="relative col-span-5 min-h-[220px] overflow-hidden rounded-2xl border border-white/10 bg-ink-900 sm:min-h-[340px] lg:min-h-full">
                                 {/* Gambar penuh, menempel di bawah */}
                                 <img
                                     src="/assets/contact-banner-art.png"

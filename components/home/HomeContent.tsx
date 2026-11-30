@@ -171,19 +171,21 @@ export default function HomeContent() {
             return (
               <div
                 key={i}
-                className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-colors dark:border-line dark:bg-surface md:p-5"
+                className="flex h-full flex-col justify-center rounded-2xl border border-slate-200 bg-white px-2 py-3 shadow-sm transition-colors dark:border-line dark:bg-surface md:p-5"
               >
                 {/* ===== Versi MOBILE ===== */}
                 <div className="md:hidden">
-                  <div className="flex items-center gap-2">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center text-brand dark:text-brand-soft">
-                      <Icon className="h-5 w-5" />
+                  <div className="flex items-center justify-center gap-1.5">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center text-brand dark:text-brand-soft">
+                      <Icon className="h-4 w-4" />
                     </div>
-                    <p className={`font-extrabold text-slate-900 dark:text-slate-100 ${stat.valueClass ?? (isJp ? "text-sm" : "text-lg")}`}>
+                    <p
+                      className={`whitespace-nowrap font-extrabold text-slate-900 dark:text-slate-100 ${stat.valueClass ?? (isJp ? "text-xs" : "text-sm")}`}
+                    >
                       {stat.value}
                     </p>
                   </div>
-                  <p className="mt-1.5 text-[10px] leading-tight text-slate-500 dark:text-mist text-center">
+                  <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-500 dark:text-mist">
                     {stat.shortLabel ?? stat.label}
                   </p>
                 </div>

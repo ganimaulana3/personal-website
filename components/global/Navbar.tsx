@@ -182,7 +182,7 @@ export default function BottomNav() {
               <Link
                 href={href}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 rounded-2xl px-4 py-2 text-[11px] font-semibold transition-all duration-200 ${
+                className={`flex flex-col items-center gap-0.5 whitespace-nowrap rounded-2xl px-2 py-1.5 text-[10px] font-semibold transition-all duration-200 ${
                   isActive
                     ? "bg-brand text-white shadow-md shadow-brand/30"
                     : "text-slate-500 hover:text-slate-800 dark:text-mist dark:hover:text-slate-100"
