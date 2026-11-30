@@ -47,63 +47,111 @@ export default function BackgroundFX({
 
                 {/* Laptop and orbital illustration */}
                 <div className="absolute -right-[65px] top-[155px] h-[215px] w-[320px] sm:right-[-25px] sm:top-[145px] sm:h-[250px] sm:w-[370px] md:right-[2%] md:top-[130px] md:h-[290px] md:w-[430px] lg:right-[6%] lg:top-[115px] lg:h-[340px] lg:w-[500px] xl:right-[9%]">
-                    {/* Orbit rings */}
+
+                    {/* Back Orbit Rings (Bagian belakang orbit) */}
                     <svg
                         viewBox="0 0 500 320"
-                        className="absolute inset-0 h-full w-full overflow-visible"
+                        className="absolute inset-0 z-0 h-full w-full overflow-visible"
                         fill="none"
                     >
-                        <ellipse
-                            cx="250"
-                            cy="160"
-                            rx="225"
-                            ry="78"
-                            transform="rotate(-14 250 160)"
-                            stroke="#8E75FF"
-                            strokeWidth="1.4"
-                        />
+                        <defs>
+                            <linearGradient id="orbitGrad1" x1="25" y1="160" x2="475" y2="160" gradientUnits="userSpaceOnUse">
+                                <stop stopColor="#8E75FF" stopOpacity="0.2" />
+                                <stop offset="0.5" stopColor="#A78BFA" stopOpacity="0.9" />
+                                <stop offset="1" stopColor="#7C5DFA" stopOpacity="0.3" />
+                            </linearGradient>
+                            <linearGradient id="orbitGrad2" x1="45" y1="170" x2="455" y2="170" gradientUnits="userSpaceOnUse">
+                                <stop stopColor="#7C5DFA" stopOpacity="0.8" />
+                                <stop offset="0.5" stopColor="#C4B5FD" stopOpacity="0.2" />
+                                <stop offset="1" stopColor="#8E75FF" stopOpacity="0.8" />
+                            </linearGradient>
+                        </defs>
 
-                        <ellipse
-                            cx="250"
-                            cy="170"
-                            rx="205"
-                            ry="68"
-                            transform="rotate(7 250 170)"
-                            stroke="#7C5DFA"
-                            strokeWidth="1.2"
-                            opacity="0.65"
-                        />
+                        {/* Orbit 1 + Titik satelit yang menempel presisi */}
+                        <g transform="rotate(-14 250 160)">
+                            <ellipse
+                                cx="250"
+                                cy="160"
+                                rx="225"
+                                ry="76"
+                                stroke="url(#orbitGrad1)"
+                                strokeWidth="1.5"
+                            />
+                            {/* Titik tepat di ujung kiri & kanan sumbu elips */}
+                            <circle cx="25" cy="160" r="5" fill="#A78BFA" />
+                            <circle cx="25" cy="160" r="9" fill="#8E75FF" opacity="0.25" />
+                            <circle cx="475" cy="160" r="5.5" fill="#C4B5FD" />
+                        </g>
 
-                        <circle cx="25" cy="165" r="5.5" fill="#8E75FF" />
-                        <circle cx="465" cy="85" r="5.5" fill="#8E75FF" />
-                        <circle cx="55" cy="205" r="4.5" fill="#7C5DFA" />
-                        <circle cx="445" cy="230" r="4.5" fill="#7C5DFA" />
+                        {/* Orbit 2 + Titik satelit yang menempel presisi */}
+                        <g transform="rotate(8 250 165)">
+                            <ellipse
+                                cx="250"
+                                cy="165"
+                                rx="205"
+                                ry="66"
+                                stroke="url(#orbitGrad2)"
+                                strokeWidth="1.2"
+                                strokeDasharray="6 4"
+                            />
+                            <circle cx="45" cy="165" r="4" fill="#7C5DFA" />
+                            <circle cx="455" cy="165" r="4.5" fill="#9D75FF" />
+                        </g>
                     </svg>
 
                     {/* Laptop illustration */}
-                    <div className="absolute left-[22%] top-[12%] h-[72%] w-[63%] rotate-[9deg]">
-                        {/* Screen */}
-                        <div className="relative z-10 flex h-[88%] w-full items-center justify-center overflow-hidden rounded-t-xl rounded-b-md border border-[#A18AFF]/80 bg-gradient-to-br from-[#302252] via-[#171527] to-[#0C0B16] shadow-[0_0_35px_rgba(124,93,250,0.35)] sm:rounded-t-2xl">
-                            {/* Screen reflection */}
-                            <div className="absolute inset-0 bg-gradient-to-br from-white/[0.12] via-transparent to-transparent" />
+                    <div className="absolute left-[22%] top-[13%] z-10 h-[70%] w-[60%] rotate-[9deg]">
+                        {/* Lid / Screen Bezel */}
+                        <div className="relative z-10 flex h-[86%] w-full flex-col overflow-hidden rounded-t-xl border-[1.5px] border-[#BFA9FF]/80 bg-gradient-to-br from-[#2B1E4A] via-[#151226] to-[#0A0914] shadow-[0_0_40px_rgba(124,93,250,0.4)] sm:rounded-t-2xl">
+                            {/* Top Camera Notch / Dot */}
+                            <div className="flex h-3 w-full items-center justify-center pt-1">
+                                <div className="h-1 w-1 rounded-full bg-[#A78BFA]/60" />
+                            </div>
 
-                            {/* Code symbol */}
-                            <span className="relative z-10 text-4xl font-bold tracking-tight text-[#8E75FF] drop-shadow-[0_0_12px_rgba(124,93,250,0.8)] sm:text-5xl md:text-6xl">
-                                {"</>"}
-                            </span>
+                            {/* Inner Screen Display */}
+                            <div className="relative flex flex-1 items-center justify-center">
+                                {/* Diagonal Glass Reflection */}
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.06] to-white/[0.14]" />
 
-                            {/* Screen light */}
-                            <div className="absolute -bottom-10 left-1/2 h-24 w-32 -translate-x-1/2 rounded-full bg-[#7C5DFA]/20 blur-2xl" />
+                                {/* Code Symbol */}
+                                <span className="relative z-10 font-mono text-3xl font-bold tracking-tighter text-[#A78BFA] drop-shadow-[0_0_16px_rgba(139,92,246,0.9)] sm:text-4xl md:text-5xl">
+                                    {"</>"}
+                                </span>
+
+                                {/* Screen Bottom Ambient Glow */}
+                                <div className="absolute -bottom-8 left-1/2 h-20 w-28 -translate-x-1/2 rounded-full bg-[#7C5DFA]/30 blur-xl" />
+                            </div>
                         </div>
 
-                        {/* Keyboard base */}
-                        <div className="absolute -bottom-[10%] left-[-13%] h-[15%] w-[126%] rounded-b-xl border border-[#A18AFF]/60 bg-gradient-to-b from-[#8E75FF] via-[#453477] to-[#171525] shadow-[0_8px_25px_rgba(124,93,250,0.4)] [clip-path:polygon(8%_0%,92%_0%,100%_75%,0%_75%)]">
-                            <div className="absolute left-[35%] top-[5%] h-[35%] w-[30%] rounded-b-md bg-[#C4B5FD]/30" />
+                        {/* Keyboard Base / Deck (Tanpa clip-path agar border & rounded mulus) */}
+                        <div className="relative z-20 -ml-[11%] h-[11%] w-[122%] rounded-t-[2px] rounded-b-xl border-x border-b border-t border-[#C4B5FD]/70 bg-gradient-to-b from-[#9D75FF] via-[#53389E] to-[#1E1538] shadow-[0_12px_28px_rgba(124,93,250,0.5)]">
+                            {/* Thumb Notch (Lekukan pembuka laptop di tengah) */}
+                            <div className="mx-auto h-[32%] w-[22%] rounded-b-md border-x border-b border-[#E0D2FF]/40 bg-[#2E1E5B]/80" />
+                            {/* Metallic Edge Highlight */}
+                            <div className="absolute inset-x-2 top-0 h-[1px] bg-white/50" />
                         </div>
                     </div>
 
+                    {/* Front Orbit Arc (Bagian depan orbit yang melintas di depan bodi laptop untuk efek 3D) */}
+                    <svg
+                        viewBox="0 0 500 320"
+                        className="pointer-events-none absolute inset-0 z-20 h-full w-full overflow-visible"
+                        fill="none"
+                    >
+                        <g transform="rotate(-14 250 160)">
+                            {/* Busur depan bagian bawah elips */}
+                            <path
+                                d="M 25 160 A 225 76 0 0 0 475 160"
+                                stroke="#A78BFA"
+                                strokeWidth="1.6"
+                                strokeLinecap="round"
+                                opacity="0.85"
+                            />
+                        </g>
+                    </svg>
+
                     {/* Laptop ambient glow */}
-                    <div className="absolute bottom-[0%] left-[15%] h-12 w-[75%] rounded-full bg-[#7C5DFA]/30 blur-2xl" />
+                    <div className="absolute bottom-[4%] left-[18%] z-0 h-12 w-[68%] rounded-full bg-[#7C5DFA]/35 blur-2xl" />
                 </div>
 
                 {/* Right-side purple wave */}

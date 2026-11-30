@@ -1,5 +1,5 @@
-import PageHeading from "@/components/global/PageHeading";
+import { ContactContent } from "@/components/contact/ContactContent";
 
 export default function Contact() {
-  return <PageHeading navKey="contact" />;
+    return <ContactContent />;
 }
