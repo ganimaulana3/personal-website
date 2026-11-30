@@ -1,0 +1,60 @@
+import Link from "next/link";
+import { LayoutDashboard, LogOut } from "lucide-react";
+import { getCurrentUser } from "@/lib/auth/dal";
+import { logout } from "@/app/admin/auth/actions";
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarGroup,
+    SidebarGroupContent,
+    SidebarGroupLabel,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+} from "@/components/ui/sidebar";
+
+export async function AppSidebar() {
+    const user = await getCurrentUser();
+
+    return (
+        <Sidebar>
+            <SidebarHeader>
+                <div className="px-2 py-1 text-lg font-semibold">Admin</div>
+            </SidebarHeader>
+
+            <SidebarContent>
+                <SidebarGroup>
+                    <SidebarGroupLabel>Menu</SidebarGroupLabel>
+                    <SidebarGroupContent>
+
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild>
+                                    <Link href="/admin">
+                                        <LayoutDashboard />
+                                        Dashboard
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
+
+                    </SidebarGroupContent>
+                </SidebarGroup>
+            </SidebarContent>
+
+            <SidebarFooter>
+                <form action={logout}>
+                    <button
+                        type="submit"
+                        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sidebar-accent"
+                    >
+                        <LogOut className="size-4" />
+                        Logout
+                    </button>
+                </form>
+            </SidebarFooter>
+        </Sidebar>
+    );
+}
