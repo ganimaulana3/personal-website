@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useState } from "react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   ArrowRight,
   CodeXml,
@@ -104,6 +106,10 @@ export default function HomeContent({ profile }: { profile: ProfileData }) {
       { label: "TikTok", href: "https://tiktok.com/@username-kamu", icon: Tiktok },
     ];
 
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const resumeUrl = profile?.resumeUrl || "/resume.pdf";
+
+
   return (
     <BackgroundFX>
       <div className="md:hidden">
@@ -149,8 +155,8 @@ export default function HomeContent({ profile }: { profile: ProfileData }) {
             <div className="absolute -inset-4 rounded-full border border-dashed border-brand/40 md:-inset-6" />
             <div className="relative h-full w-full rounded-full border-2 border-brand/60 p-1.5 shadow-[0_0_40px_rgba(124,93,250,0.35)] dark:border-brand-soft/50 md:p-2">
               <Image
-                src="/testing/profile.jpg"
-                alt="Gani Maulana"
+                src={profile?.avatarUrl || "/testing/profile.jpg"}
+                alt={`${hero.name} ${hero.lastName}`}
                 fill
                 className="rounded-full object-cover"
                 sizes="(max-width: 768px) 160px, 200px"
@@ -203,8 +209,9 @@ export default function HomeContent({ profile }: { profile: ProfileData }) {
             {dict.hero.contactMe}
           </Link>
           <a
-            href="/resume.pdf"
-            download
+            href={profile?.resumeUrl || "/resume.pdf"}
+            
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-line dark:text-mist dark:hover:bg-white/5"
           >
             <Download size={16} />
@@ -271,14 +278,14 @@ export default function HomeContent({ profile }: { profile: ProfileData }) {
             <Send size={13} />
             {dict.hero.contactMeShort}
           </Link>
-          <a
-            href="/resume.pdf"
-            download
+          <button
+            type="button"
+            onClick={() => setResumeOpen(true)}
             className="btn-grid inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-300 px-2 py-2 text-[11px] font-semibold leading-none text-slate-700 shadow-sm transition-all hover:border-brand hover:text-brand dark:border-line dark:text-mist"
           >
             <Download size={13} />
             {dict.hero.downloadCvShort}
-          </a>
+          </button>
         </section>
 
         {/* Section Cards — masonry abstrak */}
@@ -332,6 +339,25 @@ export default function HomeContent({ profile }: { profile: ProfileData }) {
           </div>
         </section>
       </div>
+
+      <Sheet open={resumeOpen} onOpenChange={setResumeOpen}>
+        <SheetContent side="right" className="data-[side=right]:inset-x-0 data-[side=right]:inset-y-6 data-[side=right]:mx-auto data-[side=right]:h-auto data-[side=right]:w-[92vw] data-[side=right]:max-w-4xl data-[side=right]:rounded-2xl">
+          <SheetHeader className="border-b p-4">
+            {/* <SheetTitle className="flex items-center justify-between">
+              <span>{dict.hero.downloadCv}</span>
+              <a
+                href={resumeUrl}
+                download
+                className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white"
+              >
+                <Download size={14} />
+                Download
+              </a>
+            </SheetTitle> */}
+          </SheetHeader>
+          <iframe src={resumeUrl} className="min-h-0 flex-1" title="Resume preview" />
+        </SheetContent>
+      </Sheet>
     </BackgroundFX>
   );
 }
