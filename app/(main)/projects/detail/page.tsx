@@ -1,7 +1,5 @@
-import DetailContent from "@/components/projects/detail/DetailContent";
+import { notFound } from "next/navigation";
 
 export default function DetailPage() {
-    return (
-        <DetailContent />
-    )
+  notFound();
 }

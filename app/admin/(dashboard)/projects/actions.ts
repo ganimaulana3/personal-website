@@ -158,6 +158,8 @@ export async function saveProjectAction(
     sortOrder: Number.isFinite(payload.sortOrder) ? payload.sortOrder : 0,
   };
 
+  let previousSlug: string | null = null;
+
   try {
     const saved = await prisma.$transaction(async (tx) => {
       const slugConflict = await tx.project.findFirst({
@@ -166,6 +168,16 @@ export async function saveProjectAction(
       });
       if (slugConflict) {
         throw new Error("SLUG_TAKEN");
+      }
+
+      if (payload.id) {
+        previousSlug =
+          (
+            await tx.project.findUnique({
+              where: { id: payload.id },
+              select: { slug: true },
+            })
+          )?.slug ?? null;
       }
 
       let projectId: string;
@@ -231,6 +243,9 @@ export async function saveProjectAction(
     revalidatePath(`/admin/projects/${saved.id}`);
     revalidatePath("/projects");
     revalidatePath(`/projects/${saved.slug}`);
+    if (previousSlug && previousSlug !== saved.slug) {
+      revalidatePath(`/projects/${previousSlug}`);
+    }
 
     return {
       ok: true,
@@ -294,8 +309,9 @@ export async function deleteProjectAction(id: string) {
   const user = await getCurrentUser();
   if (!user) redirect("/admin/auth");
 
-  await prisma.project.delete({ where: { id } });
+  const deleted = await prisma.project.delete({ where: { id } });
   revalidatePath("/admin/projects");
   revalidatePath("/projects");
+  revalidatePath(`/projects/${deleted.slug}`);
   redirect("/admin/projects");
 }

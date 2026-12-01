@@ -1,30 +1,16 @@
 "use client";
 
-import BackgroundFX from "./BackgroundFX";
+import Link from "next/link";
 import { useState } from "react";
+import BackgroundFX from "./BackgroundFX";
+import ProjectVideoModal from "./ProjectVideoModal";
+import type { ProjectCategory, ProjectSummary } from "@/lib/projects";
 
-type CategoryId = "all" | "web" | "mobile" | "others";
+type CategoryId = "all" | ProjectCategory;
 interface CategoryItem {
     id: CategoryId;
     label: string;
     icon: React.ReactNode;
-}
-
-interface TechTag {
-    name: string;
-    color: string;
-}
-
-interface ProjectItem {
-    id: string;
-    title: string;
-    description: string;
-    category: Exclude<CategoryId, "all">;
-    featured?: boolean;
-    thumbnail: string;
-    link: string;
-    tags: TechTag[];
-    videoDuration?: string;
 }
 
 const CATEGORIES: CategoryItem[] = [
@@ -106,72 +92,18 @@ const CATEGORIES: CategoryItem[] = [
     },
 ];
 
-const PROJECTS: ProjectItem[] = [
-    {
-        id: "club-taekwondo",
-        title: "Club Taekwondo Web App",
-        description:
-            "Aplikasi manajemen klub taekwondo berbasis web dengan fitur kehadiran, iuran, dan honor pelatih.",
-        category: "web",
-        featured: true,
-        thumbnail: "/testing/test-1.jpg", // Ganti dengan path gambar proyekmu
-        link: "/projects/detail",
-        tags: [
-            { name: "Vue.js", color: "#42B883" },
-            { name: "Laravel", color: "#FF2D20" },
-            { name: "MySQL", color: "#4479A1" },
-        ],
-    },
-    {
-        id: "lapak-siswa",
-        title: "Lapak-Siswa",
-        description:
-            "Platform marketplace untuk jual beli perlengkapan sekolah dengan sistem pembayaran terintegrasi.",
-        category: "web",
-        thumbnail: "/testing/test-2.jpg",
-        link: "/projects/detail",
-        tags: [
-            { name: "CodeIgniter 4", color: "#EF4223" },
-            { name: "Bootstrap", color: "#7952B3" },
-            { name: "MySQL", color: "#4479A1" },
-        ],
-    },
-    {
-        id: "tokoku-mobile",
-        title: "TokoKu Mobile App",
-        description:
-            "Aplikasi e-commerce sederhana berbasis Flutter dengan fitur katalog, keranjang, dan pembayaran.",
-        category: "mobile",
-        thumbnail: "/testing/test-3.jpg",
-        link: "/projects/detail",
-        tags: [
-            { name: "Flutter", color: "#02569B" },
-            { name: "Firebase", color: "#FFCA28" },
-        ],
-    },
-    {
-        id: "lyric-video",
-        title: "Lyric Video Project",
-        description:
-            "Video lirik musik dengan konsep aesthetic dan efek visual modern.",
-        category: "others",
-        thumbnail: "/images/projects/lyric-video.png",
-        link: "/projects/detail",
-        videoDuration: "3:45",
-        tags: [
-            { name: "CapCut", color: "#FFFFFF" },
-            { name: "After Effects", color: "#9999FF" },
-        ],
-    },
-];
-
-export default function ProjectsContent() {
+export default function ProjectsContent({
+    projects,
+}: {
+    projects: ProjectSummary[];
+}) {
     const [activeCategory, setActiveCategory] = useState<CategoryId>("all");
+    const [playingProject, setPlayingProject] = useState<ProjectSummary | null>(null);
 
     const filteredProjects =
         activeCategory === "all"
-            ? PROJECTS
-            : PROJECTS.filter((project) => project.category === activeCategory);
+            ? projects
+            : projects.filter((project) => project.category === activeCategory);
 
     return (
         <BackgroundFX>
@@ -262,14 +194,16 @@ export default function ProjectsContent() {
                             >
                                 {/* Thumbnail Preview (Kiri) */}
                                 <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 sm:w-64 md:w-72 dark:border-line/80 dark:bg-ink-900">
-                                    <img
-                                        src={project.thumbnail}
-                                        alt={`Preview ${project.title}`}
-                                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                        onError={(e) => {
-                                            e.currentTarget.style.display = "none";
-                                        }}
-                                    />
+                                    {project.thumbnail && (
+                                        <img
+                                            src={project.thumbnail}
+                                            alt={`Preview ${project.title}`}
+                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                            onError={(e) => {
+                                                e.currentTarget.style.display = "none";
+                                            }}
+                                        />
+                                    )}
 
                                     {/* Placeholder dekoratif jika image belum diisi */}
                                     <div className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center bg-gradient-to-br from-brand/10 via-slate-100 to-slate-200 dark:from-brand/20 dark:via-surface-2 dark:to-ink-950">
@@ -278,22 +212,27 @@ export default function ProjectsContent() {
                                         </span>
                                     </div>
 
-                                    {/* Overlay Khusus Video (Tombol Play & Durasi) */}
-                                    {project.videoDuration && (
-                                        <>
-                                            <div className="absolute bottom-3 left-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-ink-950/75 text-white backdrop-blur-sm">
-                                                <svg
-                                                    viewBox="0 0 24 24"
-                                                    fill="currentColor"
-                                                    className="ml-0.5 h-3.5 w-3.5"
-                                                >
-                                                    <polygon points="5 3 19 12 5 21 5 3" />
-                                                </svg>
-                                            </div>
-                                            <span className="absolute right-3 bottom-3 rounded-md bg-ink-950/80 px-2 py-0.5 font-mono text-xs font-medium text-white backdrop-blur-sm">
-                                                {project.videoDuration}
-                                            </span>
-                                        </>
+                                    {/* Overlay Video: tombol play + badge durasi */}
+                                    {project.videoUrl && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setPlayingProject(project)}
+                                            aria-label={`Putar video ${project.title}`}
+                                            className="absolute bottom-3 left-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-ink-950/75 text-white backdrop-blur-sm transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-brand"
+                                        >
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="currentColor"
+                                                className="ml-0.5 h-4 w-4"
+                                            >
+                                                <polygon points="5 3 19 12 5 21 5 3" />
+                                            </svg>
+                                        </button>
+                                    )}
+                                    {project.videoUrl && project.videoDuration && (
+                                        <span className="absolute right-3 bottom-3 rounded-md bg-ink-950/80 px-2 py-0.5 font-mono text-xs font-medium text-white backdrop-blur-sm">
+                                            {project.videoDuration}
+                                        </span>
                                     )}
                                 </div>
 
@@ -322,10 +261,8 @@ export default function ProjectsContent() {
                                             </div>
 
                                             {/* Tombol Action Kanan Atas */}
-                                            <a
-                                                href={project.link}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
+                                            <Link
+                                                href={project.detailPath}
                                                 aria-label={`Buka detail ${project.title}`}
                                                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-all duration-200 hover:border-brand hover:bg-brand hover:text-white dark:border-line dark:bg-surface-2 dark:text-mist"
                                             >
@@ -341,7 +278,7 @@ export default function ProjectsContent() {
                                                     <line x1="7" y1="17" x2="17" y2="7" />
                                                     <polyline points="7 7 17 7 17 17" />
                                                 </svg>
-                                            </a>
+                                            </Link>
                                         </div>
 
                                         {/* Deskripsi Proyek */}
@@ -359,7 +296,7 @@ export default function ProjectsContent() {
                                             >
                                                 <span
                                                     className="h-2 w-2 rounded-full"
-                                                    style={{ backgroundColor: tag.color }}
+                                                    style={{ backgroundColor: tag.color ?? "#6b7280" }}
                                                 />
                                                 {tag.name}
                                             </span>
@@ -368,6 +305,11 @@ export default function ProjectsContent() {
                                 </div>
                             </article>
                         ))}
+                        {filteredProjects.length === 0 && (
+                            <p className="rounded-2xl border border-dashed border-slate-200 px-5 py-10 text-center text-sm text-slate-500 dark:border-line dark:text-mist">
+                                Belum ada project untuk kategori ini.
+                            </p>
+                        )}
                     </div>
                 </div>
             </section>
@@ -436,6 +378,15 @@ export default function ProjectsContent() {
                     </div>
                 </div>
             </section>
+
+            {playingProject && (
+                <ProjectVideoModal
+                    videoUrl={playingProject.videoUrl}
+                    title={playingProject.title}
+                    duration={playingProject.videoDuration}
+                    onClose={() => setPlayingProject(null)}
+                />
+            )}
         </BackgroundFX>
     )
 }

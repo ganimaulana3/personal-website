@@ -1,5 +1,5 @@
 "use client";
-import {createContext, useContext, useEffect, useSyncExternalStore} from "react";
+import {createContext, Suspense, useContext, useEffect, useSyncExternalStore} from "react";
 import { usePathname } from "next/navigation";
 
 type Theme = "light" | "dark";
@@ -38,13 +38,7 @@ function getServerSnapshot(): Theme {
 }
 
 export function ThemeProvider({children}: {children: React.ReactNode}) {
-    const pathname = usePathname();
-    const isAdmin = pathname?.startsWith("/admin") ?? false;
     const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-
-    useEffect(() => {
-        document.documentElement.classList.toggle("dark", !isAdmin && theme === "dark");
-    }, [theme, isAdmin]);
 
     const toggleTheme = () => {
         const next: Theme = theme === "light" ? "dark" : "light";
@@ -55,8 +49,22 @@ export function ThemeProvider({children}: {children: React.ReactNode}) {
     return (
         <ThemeContext.Provider value={{theme, toggleTheme}}>
             {children}
+            <Suspense fallback={null}>
+                <ThemePathnameSync theme={theme} />
+            </Suspense>
         </ThemeContext.Provider>
     );
+}
+
+function ThemePathnameSync({ theme }: { theme: Theme }) {
+    const pathname = usePathname();
+    const isAdmin = pathname?.startsWith("/admin") ?? false;
+
+    useEffect(() => {
+        document.documentElement.classList.toggle("dark", !isAdmin && theme === "dark");
+    }, [theme, isAdmin]);
+
+    return null;
 }
 
 export function useTheme() {
