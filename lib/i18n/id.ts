@@ -1,6 +1,6 @@
 export const idDictionary = {
     meta: {
-        title: "Gani Maulana",
+        title: "Gani Maulana | Personal Website",
         description: "Saya seorang D3 Teknik Informatika yang bersemangat dalam membangun aplikasi modern, baik di web maupun mobile.",
     },
     common: {

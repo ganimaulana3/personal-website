@@ -51,7 +51,10 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-  User: 'User'
+  User: 'User',
+  Profile: 'Profile',
+  ProfileTranslation: 'ProfileTranslation',
+  SocialLink: 'SocialLink'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -81,6 +84,54 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const ProfileScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  location: 'location',
+  responseTime: 'responseTime',
+  avatarUrl: 'avatarUrl',
+  resumeUrl: 'resumeUrl',
+  isAvailable: 'isAvailable',
+  highlightedSkills: 'highlightedSkills',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
+
+
+export const ProfileTranslationScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  locale: 'locale',
+  metaTitle: 'metaTitle',
+  metaDescription: 'metaDescription',
+  greeting: 'greeting',
+  firstName: 'firstName',
+  lastName: 'lastName',
+  nameSuffix: 'nameSuffix',
+  tagline: 'tagline',
+  description: 'description',
+  availableText: 'availableText',
+  aboutText: 'aboutText'
+} as const
+
+export type ProfileTranslationScalarFieldEnum = (typeof ProfileTranslationScalarFieldEnum)[keyof typeof ProfileTranslationScalarFieldEnum]
+
+
+export const SocialLinkScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  platform: 'platform',
+  url: 'url',
+  iconKey: 'iconKey',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive'
+} as const
+
+export type SocialLinkScalarFieldEnum = (typeof SocialLinkScalarFieldEnum)[keyof typeof SocialLinkScalarFieldEnum]
 
 
 export const SortOrder = {

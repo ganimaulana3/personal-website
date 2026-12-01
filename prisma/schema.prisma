@@ -16,3 +16,50 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model Profile {
+  id                String              @id @default(cuid())
+  email             String              @unique
+  location          String?
+  responseTime      String?
+  avatarUrl         String?
+  resumeUrl         String?
+  isAvailable       Boolean             @default(true)
+  highlightedSkills String[]            // floating chips: "Next JS", "Laravel", dst
+  socials           SocialLink[]
+  translations      ProfileTranslation[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+}
+
+model ProfileTranslation {
+  id              String  @id @default(cuid())
+  profileId       String
+  locale          String  // "id" | "en" | "jp" — samakan dengan locales di lib/i18n
+  metaTitle       String?
+  metaDescription String?
+  greeting        String?  // "Hi, I'm"
+  firstName       String?  // "Gani "
+  lastName        String?  // "Maulana"
+  nameSuffix      String?  // lastGreeting — biasanya kosong, tapi ada di dict
+  tagline         String?  // "Web & Mobile Developer"
+  description     String?  // hero.description
+  availableText   String?  // teks badge "Available for new projects"
+  aboutText       String?  // home.aboutText — dipakai di home card & halaman about
+  profile         Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, locale])
+}
+
+model SocialLink {
+  id        String   @id @default(cuid())
+  profileId String
+  platform  String   // "github" | "linkedin" | "instagram" | "tiktok" | "youtube" | "discord"
+  url       String
+  iconKey   String?  // kunci untuk mapping ke komponen ikon di kode
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, sortOrder])
+}
