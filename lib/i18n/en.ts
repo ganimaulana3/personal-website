@@ -1,6 +1,6 @@
 export const enDictionary = {
     meta: {
-        title: "Gani Maulana",
+        title: "Gani Maulana | Personal Website",
         description: "I am an Associate Degree (D3) student in Informatics Engineering passionate about building modern applications, both on web and mobile.",
     },
     common: {

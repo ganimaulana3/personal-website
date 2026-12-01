@@ -1,6 +1,6 @@
 export const jpDictionary = {
     meta: {
-        title: "Gani Maulana",
+        title: "Gani Maulana | Personal Website",
         description: "Webおよびモバイルの両方で、モダンなアプリケーション開発に情熱を注ぐ情報工学準学士（D3）課程の学生です。",
     },
     common: {
