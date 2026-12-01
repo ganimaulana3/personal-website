@@ -1,7 +1,7 @@
 export const jpDictionary = {
     meta: {
         title: "Gani Maulana | Personal Website",
-        description: "Webおよびモバイルの両方で、モダンなアプリケーション開発に情熱を注ぐ情報工学準学士（D3）課程の学生です。",
+        description: "情報工学を専攻する学生（準学士課程）です。Webとモバイルの両分野で、モダンなアプリケーソン開発に力を入れています",
     },
     common: {
         viewAll: "すべて見る",

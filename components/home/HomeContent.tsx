@@ -11,6 +11,7 @@ import {
   Briefcase,
   Send,
   UserRound,
+  Globe,
 } from "lucide-react";
 import { Github, Linkedin, Instagram, Tiktok } from "@/components/ShadcnIcons";
 import ShiningStars from "@/components/ShiningStars";
@@ -19,8 +20,7 @@ import BackgroundFX from "@/components/home/BackgroundFX";
 import TimelineCard from "@/components/TimelineCard";
 import SkillsCard from "@/components/SkillsCard";
 import { useI18n } from "@/components/global/I18nProvider";
-
-const floatingChips = ["Next JS", "Laravel", "PostgreSQL", "Prisma ORM"];
+import type { getProfile } from "@/lib/profile";
 
 // Slot posisi di sekitar foto — tambah slot bebas, chip akan otomatis mengisi
 const chipSlots = [
@@ -32,14 +32,20 @@ const chipSlots = [
   "-right-14 top-2/3",
 ];
 
-const socials = [
-  { label: "GitHub", href: "https://github.com/username-kamu", icon: Github },
-  { label: "LinkedIn", href: "https://linkedin.com/in/username-kamu", icon: Linkedin },
-  { label: "Instagram", href: "https://instagram.com/username-kamu", icon: Instagram },
-  { label: "TikTok", href: "https://tiktok.com/@username-kamu", icon: Tiktok },
-];
+const socialIcons: Record<string, typeof Github> = {
+  github: Github,
+  linkedin: Linkedin,
+  instagram: Instagram,
+  tiktok: Tiktok,
+};
 
-export default function HomeContent() {
+function iconFor(key: string) {
+  return socialIcons[key.toLowerCase()] ?? Send; // fallback icon generik
+}
+
+type ProfileData = Awaited<ReturnType<typeof getProfile>>;
+
+export default function HomeContent({ profile }: { profile: ProfileData }) {
   const { dict, locale } = useI18n();
   const isJp = locale === "jp";
 
@@ -63,6 +69,41 @@ export default function HomeContent() {
     },
   ];
 
+  const translation =
+    profile?.translations?.find((t) => t.locale === locale) ??
+    profile?.translations?.find((t) => t.locale === "id") ??
+    profile?.translations?.[0];
+
+  const hero = {
+    available: translation?.availableText ?? dict.hero.available,
+    greeting: translation?.greeting ?? dict.hero.greeting,
+    name: (translation?.firstName ?? dict.hero.name).trim(),
+    lastName: (translation?.lastName ?? dict.hero.lastName).replace(/^[\s・]+/, ""),
+    lastGreeting: translation?.nameSuffix ?? dict.hero.lastGreeting,
+    tagline: translation?.tagline ?? dict.hero.tagline,
+    description: translation?.description ?? dict.hero.description,
+  };
+
+  const nameSeparator = isJp ? "・" : " ";
+
+  const floatingChips = profile?.highlightedSkills?.length
+    ? profile.highlightedSkills
+    : ["Next JS", "Laravel", "PostgreSQL", "Prisma ORM"];
+
+  const socials = profile?.socials?.length
+    ? profile.socials.map((s) => ({
+      label: s.platform,                                    // untuk aria-label
+      href: s.url,
+      icon: socialIcons[(s.iconKey ?? s.platform).toLowerCase()] ?? Globe,
+    }))
+    : [
+      // fallback hardcoded yang sudah ada
+      { label: "GitHub", href: "https://github.com/username-kamu", icon: Github },
+      { label: "LinkedIn", href: "https://linkedin.com/in/username-kamu", icon: Linkedin },
+      { label: "Instagram", href: "https://instagram.com/username-kamu", icon: Instagram },
+      { label: "TikTok", href: "https://tiktok.com/@username-kamu", icon: Tiktok },
+    ];
+
   return (
     <BackgroundFX>
       <div className="md:hidden">
@@ -75,19 +116,26 @@ export default function HomeContent() {
           <div className="min-w-0 flex-1 space-y-2 md:space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-              {dict.hero.available}
+              {hero.available}
             </div>
             <p className="text-sm text-slate-500 transition-colors duration-300 dark:text-mist">
-              {dict.hero.greeting}
+              {hero.greeting}
             </p>
-            <h1 className="text-2xl font-bold leading-tight md:text-6xl md:font-extrabold md:leading-[1.05] md:tracking-tight">
-              {dict.hero.name}<span className="text-brand dark:text-brand-soft">{dict.hero.lastName}</span>{dict.hero.lastGreeting}
+            <h1
+              key={locale}
+              className="animate-in fade-in slide-in-from-bottom-1 text-2xl font-bold leading-tight md:text-6xl md:font-extrabold md:leading-[1.05] md:tracking-tight"
+            >
+              {hero.name}
+              <span className="text-brand dark:text-brand-soft">
+                {nameSeparator}{hero.lastName}
+              </span>
+              {hero.lastGreeting}
             </h1>
             <p className="inline-block border-b-2 border-brand dark:border-brand pb-1 text-xs font-medium text-slate-700 transition-colors duration-300 dark:text-mist md:text-sm">
-              {dict.hero.tagline}
+              {hero.tagline}
             </p>
             <p className="max-w-xl pt-1 text-xs leading-relaxed text-slate-500 transition-colors duration-300 dark:text-mist md:text-base">
-              {dict.hero.description}
+              {hero.description}
             </p>
           </div>
 
