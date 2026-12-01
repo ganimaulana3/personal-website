@@ -17,6 +17,8 @@ model User {
   updatedAt DateTime @updatedAt
 }
 
+// Schema Profile
+
 model Profile {
   id                String              @id @default(cuid())
   email             String              @unique
@@ -62,4 +64,53 @@ model SocialLink {
   profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@index([profileId, sortOrder])
+}
+
+// Schema Project
+
+model Project {
+  id           String   @id @default(cuid())
+  slug         String   @unique        // untuk /projects/[slug]
+  title        String
+  description  String
+  category     String   // "web" | "mobile" | "others"
+  thumbnail    String?
+  link         String?                  // live demo / external link
+  featured     Boolean  @default(false)
+  videoUrl     String?                  // dipakai bersama videoDuration
+  videoDuration String?
+  startDate    String?                  // "2024 – 2025"
+  role         String?                  // "Web Developer Intern"
+  isPublished  Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  images       ProjectImage[]           // mockup slides + gallery
+  tags         ProjectTag[]
+  features     ProjectFeature[]
+}
+
+model ProjectImage {
+  id        String  @id @default(cuid())
+  projectId String
+  url       String
+  alt       String?
+  kind      String  @default("gallery") // "mockup" | "gallery"
+  sortOrder Int     @default(0)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ProjectTag {
+  id        String  @id @default(cuid())
+  projectId String
+  name      String
+  color     String?                     // hex, mis. "#42B883"
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ProjectFeature {
+  id        String  @id @default(cuid())
+  projectId String
+  text      String                          // KEY_FEATURES / MY_CONTRIBUTIONS
+  kind      String  @default("feature")     // "feature" | "contribution"
+  sortOrder Int     @default(0)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 }

@@ -61,3 +61,23 @@ export type ProfileTranslation = Prisma.ProfileTranslationModel
  * 
  */
 export type SocialLink = Prisma.SocialLinkModel
+/**
+ * Model Project
+ * 
+ */
+export type Project = Prisma.ProjectModel
+/**
+ * Model ProjectImage
+ * 
+ */
+export type ProjectImage = Prisma.ProjectImageModel
+/**
+ * Model ProjectTag
+ * 
+ */
+export type ProjectTag = Prisma.ProjectTagModel
+/**
+ * Model ProjectFeature
+ * 
+ */
+export type ProjectFeature = Prisma.ProjectFeatureModel

@@ -13,6 +13,7 @@ const AVATAR_MIME_TO_EXT: Record<string, string> = {
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5MB
 const MAX_RESUME_BYTES = 10 * 1024 * 1024; // 10MB
+const MAX_PROJECT_IMAGE_BYTES = 8 * 1024 * 1024; // 8MB
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -61,6 +62,20 @@ export async function POST(request: Request) {
         );
       }
       ext = ".pdf";
+    } else if (kind === "project-image") {
+      ext = AVATAR_MIME_TO_EXT[file.type] ?? "";
+      if (!ext) {
+        return NextResponse.json(
+          { error: "Format gambar harus JPG, PNG, WEBP, atau GIF" },
+          { status: 400 }
+        );
+      }
+      if (file.size > MAX_PROJECT_IMAGE_BYTES) {
+        return NextResponse.json(
+          { error: "Ukuran gambar maksimal 8MB" },
+          { status: 400 }
+        );
+      }
     } else {
       return NextResponse.json(
         { error: "Jenis upload tidak valid" },
@@ -68,7 +83,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "profile");
+    const uploadDir = path.join(
+      process.cwd(),
+      "public",
+      "uploads",
+      kind === "project-image" ? "projects" : "profile"
+    );
     await mkdir(uploadDir, { recursive: true });
 
     const filename = `${kind}-${randomUUID()}${ext}`;
@@ -76,7 +96,9 @@ export async function POST(request: Request) {
     const bytes = Buffer.from(await file.arrayBuffer());
     await writeFile(targetPath, bytes);
 
-    return NextResponse.json({ url: `/uploads/profile/${filename}` });
+    return NextResponse.json({
+      url: `/uploads/${kind === "project-image" ? "projects" : "profile"}/${filename}`,
+    });
   } catch (error) {
     console.error("Upload error:", error);
     return NextResponse.json(

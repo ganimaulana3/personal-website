@@ -54,7 +54,11 @@ export const ModelName = {
   User: 'User',
   Profile: 'Profile',
   ProfileTranslation: 'ProfileTranslation',
-  SocialLink: 'SocialLink'
+  SocialLink: 'SocialLink',
+  Project: 'Project',
+  ProjectImage: 'ProjectImage',
+  ProjectTag: 'ProjectTag',
+  ProjectFeature: 'ProjectFeature'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -132,6 +136,59 @@ export const SocialLinkScalarFieldEnum = {
 } as const
 
 export type SocialLinkScalarFieldEnum = (typeof SocialLinkScalarFieldEnum)[keyof typeof SocialLinkScalarFieldEnum]
+
+
+export const ProjectScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  description: 'description',
+  category: 'category',
+  thumbnail: 'thumbnail',
+  link: 'link',
+  featured: 'featured',
+  videoUrl: 'videoUrl',
+  videoDuration: 'videoDuration',
+  startDate: 'startDate',
+  role: 'role',
+  isPublished: 'isPublished',
+  sortOrder: 'sortOrder'
+} as const
+
+export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+
+
+export const ProjectImageScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  url: 'url',
+  alt: 'alt',
+  kind: 'kind',
+  sortOrder: 'sortOrder'
+} as const
+
+export type ProjectImageScalarFieldEnum = (typeof ProjectImageScalarFieldEnum)[keyof typeof ProjectImageScalarFieldEnum]
+
+
+export const ProjectTagScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  name: 'name',
+  color: 'color'
+} as const
+
+export type ProjectTagScalarFieldEnum = (typeof ProjectTagScalarFieldEnum)[keyof typeof ProjectTagScalarFieldEnum]
+
+
+export const ProjectFeatureScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  text: 'text',
+  kind: 'kind',
+  sortOrder: 'sortOrder'
+} as const
+
+export type ProjectFeatureScalarFieldEnum = (typeof ProjectFeatureScalarFieldEnum)[keyof typeof ProjectFeatureScalarFieldEnum]
 
 
 export const SortOrder = {
