@@ -210,7 +210,6 @@ export default function HomeContent({ profile }: { profile: ProfileData }) {
           </Link>
           <a
             href={profile?.resumeUrl || "/resume.pdf"}
-            
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-line dark:text-mist dark:hover:bg-white/5"
           >
