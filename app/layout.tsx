@@ -1,6 +1,8 @@
 import Script from "next/script";
 import { Plus_Jakarta_Sans, Noto_Sans_JP, Geist } from "next/font/google";
 import "@/app/globals.css";
+import "devicon/devicon.min.css";
+import "@/app/devicon-dark.css";
 import { ThemeProvider } from "@/components/global/theme-provider";
 import { cn } from "@/lib/utils";
 

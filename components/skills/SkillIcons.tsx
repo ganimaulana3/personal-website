@@ -5,11 +5,21 @@ export {
   Laravel,
   Nextjs,
   ReactIcon,
+  RadixUI,
+  Lucide,
+  DndKit,
+  ReactDropzone,
   Tailwind,
   MySQL,
   Github,
   PostgreSQL,
 } from "../CustomIcons";
+
+export {
+  ServerCog as ServerActions,
+  Webhook as ApiRoutes,
+  KeyRound as Jose,
+} from "lucide-react";
 
 type IconProps = SVGProps<SVGSVGElement> & {
   size?: number | string;

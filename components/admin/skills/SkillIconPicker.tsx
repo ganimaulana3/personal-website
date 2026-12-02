@@ -9,6 +9,12 @@ import {
   SKILL_ICON_KEYS,
 } from "@/components/skills/skillIconRegistry";
 
+const RESULT_LIMIT = 120;
+
+function iconLabel(key: string) {
+  return key.startsWith("devicon-") ? key.slice("devicon-".length) : key;
+}
+
 export function SkillIconPicker({
   value,
   onChange,
@@ -20,8 +26,10 @@ export function SkillIconPicker({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return SKILL_ICON_KEYS;
-    return SKILL_ICON_KEYS.filter((k) => k.toLowerCase().includes(q));
+    const matches = q
+      ? SKILL_ICON_KEYS.filter((k) => k.toLowerCase().includes(q))
+      : SKILL_ICON_KEYS;
+    return matches.slice(0, RESULT_LIMIT);
   }, [query]);
 
   const SelectedIcon = getSkillIcon(value);
@@ -84,15 +92,18 @@ export function SkillIconPicker({
                 )}
               >
                 <Icon size={20} />
-                <span className="w-full truncate text-center">{key}</span>
+                <span className="w-full truncate text-center">
+                  {iconLabel(key)}
+                </span>
               </button>
             );
           })
         )}
       </div>
       <p className="text-[11px] text-muted-foreground">
-        {filtered.length} icon tersedia dari{" "}
-        <code className="rounded bg-muted px-1">SkillIcons.tsx</code>.
+        {filtered.length >= RESULT_LIMIT
+          ? `Menampilkan ${RESULT_LIMIT} icon pertama — persempit pencarian.`
+          : `${SKILL_ICON_KEYS.length} icon tersedia (custom + Devicon).`}
       </p>
     </div>
   );

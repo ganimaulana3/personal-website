@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentType, type SVGProps } from "react";
+import { useState, type ComponentType } from "react";
 import {
   CircleHelp,
   LayoutGrid,
@@ -12,6 +12,7 @@ import BackgroundFX from "./BackgroundFX";
 import {
   getLucideIcon,
   getSkillIcon,
+  type SkillIconComponent,
 } from "./skillIconRegistry";
 import {
   resolveSkillCategoryLabel,
@@ -20,14 +21,10 @@ import {
   type SkillsPageData,
 } from "@/lib/skills";
 
-type SkillIcon = ComponentType<
-  SVGProps<SVGSVGElement> & { size?: number | string }
->;
-
 interface ViewSkill {
   key: string;
   name: string;
-  icon: SkillIcon;
+  icon: SkillIconComponent;
   level: number;
   categorySlug: string | null;
 }
@@ -45,9 +42,9 @@ interface ViewCategory {
 }
 
 // ---------- Fallback icon ----------
-// Dipakai saat skill.iconKey tidak dikenal di SkillIcons.tsx.
+// Dipakai saat skill.iconKey tidak dikenal di registry icon.
 
-const FALLBACK_ICON = CircleHelp as unknown as SkillIcon;
+const FALLBACK_ICON = CircleHelp as unknown as SkillIconComponent;
 
 // ---------- Proficiency overview ----------
 
@@ -79,7 +76,7 @@ function toViewSkill(skill: SkillData): ViewSkill {
   return {
     key: skill.id,
     name: skill.name,
-    icon: (getSkillIcon(skill.iconKey) ?? FALLBACK_ICON) as SkillIcon,
+    icon: getSkillIcon(skill.iconKey) ?? FALLBACK_ICON,
     level: skill.level,
     categorySlug: skill.category?.slug ?? null,
   };
@@ -254,7 +251,7 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
                       />
 
                       <div className="flex h-9 w-9 items-center justify-center transition-transform duration-200 group-hover:scale-110 sm:h-10 sm:w-10">
-                        <Icon className="h-7 w-7 text-slate-800 dark:text-white sm:h-8 sm:w-8" />
+                        <Icon className="h-7 w-7 text-[28px] text-slate-800 dark:text-white sm:h-8 sm:w-8 sm:text-[32px]" />
                       </div>
 
                       <span className="w-full truncate text-center text-[11px] font-medium text-slate-700 dark:text-slate-200 sm:text-xs">

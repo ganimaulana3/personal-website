@@ -16,7 +16,7 @@ import {
   type SkillGroupRecord,
   type SkillRecord,
 } from "@/lib/skills";
-import { SKILL_ICON_MAP } from "@/components/skills/skillIconRegistry";
+import { isSkillIconKey } from "@/components/skills/skillIconRegistry";
 import type { Prisma } from "@/generated/prisma/client";
 import type {
   DeleteResult,
@@ -93,8 +93,8 @@ export async function saveSkillAction(
   }
 
   const iconKey = toNullable(payload.iconKey);
-  if (iconKey && !SKILL_ICON_MAP[iconKey]) {
-    fieldErrors.iconKey = "Icon key tidak dikenal di SkillIcons.";
+  if (iconKey && !isSkillIconKey(iconKey)) {
+    fieldErrors.iconKey = "Icon key tidak dikenal.";
   }
 
   const color = toNullable(payload.color);

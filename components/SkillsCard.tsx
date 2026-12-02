@@ -46,7 +46,7 @@ export default function SkillsCard({ skills }: { skills?: SkillData[] }) {
                 key={name}
                 className="flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-brand/50 hover:text-brand dark:border-line dark:bg-surface-2 dark:text-mist dark:hover:text-brand-soft"
               >
-                <Icon className="h-4 w-4 shrink-0 text-brand dark:text-brand-soft" />
+                <Icon size={16} className="shrink-0 text-brand dark:text-brand-soft" />
                 <span className="truncate">{name}</span>
               </div>
             );
