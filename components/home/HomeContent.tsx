@@ -15,7 +15,7 @@ import {
   UserRound,
   Globe,
 } from "lucide-react";
-import { Github, Linkedin, Instagram, Tiktok } from "@/components/ShadcnIcons";
+import { Github, Linkedin, Instagram, Tiktok, Youtube, Discord } from "@/components/ShadcnIcons";
 import ShiningStars from "@/components/ShiningStars";
 import ShootingStars from "@/components/ShootingStars";
 import BackgroundFX from "@/components/home/BackgroundFX";
@@ -44,6 +44,8 @@ const socialIcons: Record<string, typeof Github> = {
   linkedin: Linkedin,
   instagram: Instagram,
   tiktok: Tiktok,
+  youtube: Youtube,
+  discord: Discord,
 };
 
 function iconFor(key: string) {
@@ -101,6 +103,8 @@ export default function HomeContent({
 
   const nameSeparator = isJp ? "・" : " ";
 
+  const isAvailable = profile?.isAvailable ?? true;
+
   const floatingChips = profile?.highlightedSkills?.length
     ? profile.highlightedSkills
     : ["Next JS", "Laravel", "PostgreSQL", "Prisma ORM"];
@@ -133,10 +137,12 @@ export default function HomeContent({
         {/* ===== HERO ===== */}
         <section className="relative flex items-center gap-5 !mb-5 md:grid md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
           <div className="min-w-0 flex-1 space-y-2 md:space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-              {hero.available}
-            </div>
+            {isAvailable && (
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                {hero.available}
+              </div>
+            )}
             <p className="text-sm text-slate-500 transition-colors duration-300 dark:text-mist">
               {hero.greeting}
             </p>
