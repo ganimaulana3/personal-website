@@ -1,5 +1,9 @@
-import PageHeading from "@/components/global/PageHeading";
+import SkillsContent from "@/components/skills/SkillsContent";
 
 export default function Skills() {
-  return <PageHeading navKey="skills" />;
+  return (
+    <>
+      <SkillsContent />
+    </>
+  );
 }
