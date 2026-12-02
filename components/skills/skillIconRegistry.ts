@@ -1,6 +1,7 @@
 import * as SkillIcons from "./SkillIcons";
 import { DEVICON_ICON_KEYS } from "./deviconIconKeys";
 import { icons as lucideIcons, type LucideIcon } from "lucide-react";
+import { Icon as IconifyIcon } from "@iconify/react";
 import { createElement, type ComponentType } from "react";
 
 export interface SkillIconProps {
@@ -111,6 +112,31 @@ function getDeviconIcon(key: string): SkillIconComponent {
   return Icon;
 }
 
+// Iconify: iconKey "iconify:<prefix>:<name>" (mis. "iconify:lucide:code").
+// Dirender via @iconify/react — icon monochrome memakai currentColor,
+// jadi otomatis mengikuti theme terang/gelap.
+export const ICONIFY_KEY_PREFIX = "iconify:";
+const ICONIFY_KEY_REGEX = /^iconify:[a-z0-9-]+:[a-z0-9._-]+$/i;
+const iconifyIconCache = new Map<string, SkillIconComponent>();
+
+function getIconifyIcon(key: string): SkillIconComponent | null {
+  if (!ICONIFY_KEY_REGEX.test(key)) return null;
+  const iconId = key.slice(ICONIFY_KEY_PREFIX.length);
+  const cached = iconifyIconCache.get(iconId);
+  if (cached) return cached;
+
+  const Icon: SkillIconComponent = ({ size, className }) =>
+    createElement(IconifyIcon, {
+      icon: iconId,
+      width: size ?? 24,
+      height: size ?? 24,
+      className,
+    });
+
+  iconifyIconCache.set(iconId, Icon);
+  return Icon;
+}
+
 export const SKILL_ICON_KEYS = [
   ...Object.keys(SKILL_ICON_MAP)
     .filter((key) => /^[A-Z]/.test(key))
@@ -125,7 +151,9 @@ export function getSkillIcon(
   if (!key) return null;
   return (
     SKILL_ICON_MAP[key] ??
-    (DEVICON_ICON_KEY_SET.has(key) ? getDeviconIcon(key) : null)
+    (DEVICON_ICON_KEY_SET.has(key)
+      ? getDeviconIcon(key)
+      : getIconifyIcon(key))
   );
 }
 
