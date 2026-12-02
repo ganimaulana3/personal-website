@@ -5,16 +5,29 @@ import Link from 'next/link';
 import { useI18n } from "@/components/global/I18nProvider";
 import BackgroundFX from "./BackgroundFX";
 import { ArrowRight, Briefcase, GraduationCap } from 'lucide-react';
+import {
+    resolveTimelineText,
+    type TimelineItemData,
+} from "@/lib/timeline";
 
 export type JourneyCategory = 'experience' | 'education';
 
 interface JourneyFilterTabsProps {
     activeTab?: JourneyCategory;
     onTabChange?: (tab: JourneyCategory) => void;
+    items?: TimelineItemData[];
 }
 
-export default function JourneyContent({ activeTab, onTabChange }: JourneyFilterTabsProps) {
-    const { dict } = useI18n();
+interface DisplayItem {
+    key: string;
+    href: string;
+    year: string;
+    title: string;
+    subtitle: string;
+}
+
+export default function JourneyContent({ activeTab, onTabChange, items: timelineItems }: JourneyFilterTabsProps) {
+    const { dict, locale } = useI18n();
 
     // State internal jika komponen digunakan tanpa state dari parent (uncontrolled)
     const [internalTab, setInternalTab] = useState<JourneyCategory>('experience');
@@ -38,7 +51,28 @@ export default function JourneyContent({ activeTab, onTabChange }: JourneyFilter
         },
     ];
 
-    const items = currentTab === 'experience' ? dict.home.career : dict.home.education;
+    // "experience" di UI == type "career" di database
+    const dbType = currentTab === 'experience' ? 'career' : 'education';
+    const dbItems = (timelineItems ?? []).filter((i) => i.type === dbType);
+
+    // Fallback ke dictionary jika tabel timeline masih kosong
+    const items: DisplayItem[] = dbItems.length
+        ? dbItems.map((item) => ({
+            key: item.id,
+            href: `/about/journey/detail-journey?id=${item.id}`,
+            year: item.year,
+            title: resolveTimelineText(item, locale, "title") ?? "",
+            subtitle: resolveTimelineText(item, locale, "subtitle") ?? "",
+        }))
+        : (currentTab === 'experience' ? dict.home.career : dict.home.education).map(
+            (item, index) => ({
+                key: `dict-${index}`,
+                href: `/about/journey/detail-journey?tab=${currentTab}&item=${index}`,
+                year: item.year,
+                title: item.title,
+                subtitle: item.subtitle,
+            })
+        );
 
     return (
         <BackgroundFX>
@@ -49,7 +83,7 @@ export default function JourneyContent({ activeTab, onTabChange }: JourneyFilter
                         className="select-none text-base font-black tracking-tighter text-brand transition-colors duration-300 dark:text-brand-soft sm:text-lg"
                         aria-hidden="true"
                     >
-                        //
+                        {"//"}
                     </span>
                     <p className="text-xs font-semibold tracking-wider text-slate-500 transition-colors duration-300 dark:text-mist">
                         My Career Journey
@@ -97,10 +131,10 @@ export default function JourneyContent({ activeTab, onTabChange }: JourneyFilter
                 {/* Timeline — difilter oleh tab aktif */}
                 <div className="relative mt-6">
                     <div className="relative ml-2 space-y-3 border-l-2 border-brand/30 pl-5">
-                        {items.map((item, index) => (
+                        {items.map((item) => (
                             <Link
-                                key={index}
-                                href={`/about/journey/detail-journey?tab=${currentTab}&item=${index}`}
+                                key={item.key}
+                                href={item.href}
                                 className="group relative block rounded-lg px-3 py-2 -mx-3 transition-colors duration-300 hover:bg-brand/5 dark:hover:bg-brand/10"
                             >
                                 <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full bg-brand ring-4 ring-white transition-transform duration-300 group-hover:scale-125 dark:bg-brand-soft dark:ring-surface" />

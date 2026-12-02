@@ -23,6 +23,10 @@ import TimelineCard from "@/components/TimelineCard";
 import SkillsCard from "@/components/SkillsCard";
 import { useI18n } from "@/components/global/I18nProvider";
 import type { getProfile } from "@/lib/profile";
+import {
+  getTimelinePreviewItems,
+  type TimelineItemData,
+} from "@/lib/timeline";
 
 // Slot posisi di sekitar foto — tambah slot bebas, chip akan otomatis mengisi
 const chipSlots = [
@@ -47,7 +51,13 @@ function iconFor(key: string) {
 
 type ProfileData = Awaited<ReturnType<typeof getProfile>>;
 
-export default function HomeContent({ profile }: { profile: ProfileData }) {
+export default function HomeContent({
+  profile,
+  timelineItems,
+}: {
+  profile: ProfileData;
+  timelineItems?: TimelineItemData[];
+}) {
   const { dict, locale } = useI18n();
   const isJp = locale === "jp";
 
@@ -294,7 +304,7 @@ export default function HomeContent({ profile }: { profile: ProfileData }) {
             <TimelineCard
               title={dict.home.careerTitle}
               icon={<Briefcase className="h-5 w-5" />}
-              items={dict.home.career}
+              items={getTimelinePreviewItems(timelineItems, "career", locale, 2, dict.home.career)}
             />
           </div>
 
@@ -303,7 +313,7 @@ export default function HomeContent({ profile }: { profile: ProfileData }) {
             <TimelineCard
               title={dict.home.educationTitle}
               icon={<GraduationCap className="h-5 w-5" />}
-              items={dict.home.education}
+              items={getTimelinePreviewItems(timelineItems, "education", locale, 2, dict.home.education)}
             />
           </div>
 

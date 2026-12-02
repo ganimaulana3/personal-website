@@ -109,3 +109,29 @@ export function resolveTimelineText(
   const value = getTimelineTranslation(item, locale)?.[field];
   return value?.trim() ? value : item[field];
 }
+
+export interface TimelineCardItem {
+  year: string;
+  title: string;
+  subtitle: string;
+}
+
+// Preview N item untuk TimelineCard di home/about — fallback ke dict
+// jika tabel timeline kosong untuk tipe tersebut.
+export function getTimelinePreviewItems(
+  items: TimelineItemData[] | undefined,
+  type: TimelineType,
+  locale: Locale,
+  limit = 2,
+  fallback?: readonly { year: string; title: string; subtitle: string }[]
+): TimelineCardItem[] {
+  const dbItems = (items ?? []).filter((i) => i.type === type);
+  if (dbItems.length > 0) {
+    return dbItems.slice(0, limit).map((item) => ({
+      year: item.year,
+      title: resolveTimelineText(item, locale, "title") ?? "",
+      subtitle: resolveTimelineText(item, locale, "subtitle") ?? "",
+    }));
+  }
+  return (fallback ?? []).slice(0, limit).map((item) => ({ ...item }));
+}

@@ -4,9 +4,17 @@ import { useI18n } from "@/components/global/I18nProvider";
 import { Code2, Palette, Zap, FolderClosed, Calendar, GraduationCap, Rocket, ArrowRight, Briefcase } from "lucide-react";
 import BackgroundFX from "./BackgroundFX";
 import TimelineCard from "../TimelineCard";
+import {
+    getTimelinePreviewItems,
+    type TimelineItemData,
+} from "@/lib/timeline";
 
-export default function AboutContent() {
-    const { dict } = useI18n();
+export default function AboutContent({
+    timelineItems,
+}: {
+    timelineItems?: TimelineItemData[];
+}) {
+    const { dict, locale } = useI18n();
 
     // Data badge (bisa juga dipindahkan ke file dictionary i18n jika perlu)
     const badges = [
@@ -156,14 +164,14 @@ export default function AboutContent() {
                         <TimelineCard
                             title={dict.home.careerTitle}
                             icon={<Briefcase className="h-5 w-5" />}
-                            items={dict.home.career}
+                            items={getTimelinePreviewItems(timelineItems, "career", locale, 2, dict.home.career)}
                         />
 
                         {/* Pendidikan */}
                         <TimelineCard
                             title={dict.home.educationTitle}
                             icon={<GraduationCap className="h-5 w-5" />}
-                            items={dict.home.education}
+                            items={getTimelinePreviewItems(timelineItems, "education", locale, 2, dict.home.education)}
                         />
                     </div>
                 </div>
