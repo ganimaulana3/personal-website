@@ -198,3 +198,87 @@ export function sortByOrder<T extends { sortOrder: number; id: string }>(
     (a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id)
   );
 }
+
+// ---------- Frontend view-models (halaman publik) ----------
+// Pola sama dengan timeline: field base = locale default ("id"),
+// translations hanya untuk locale non-default. Resolusi dilakukan di client
+// via useI18n().locale — lihat resolveSkillGroupTitle/dst.
+
+export interface SkillGroupContent {
+  id: string;
+  slug: string;
+  title: string;
+  translations: SkillGroupTranslationData[];
+  items: SkillData[];
+}
+
+export interface SkillsPageData {
+  categories: SkillCategoryData[];
+  groups: SkillGroupContent[];
+  skills: SkillData[];
+}
+
+export interface SkillGroupContentRecord {
+  id: string;
+  slug: string;
+  title: string;
+  translations: { locale: string; title: string }[];
+}
+
+export function toSkillGroupContent(
+  group: SkillGroupContentRecord,
+  items: SkillData[] = []
+): SkillGroupContent {
+  return {
+    id: group.id,
+    slug: group.slug,
+    title: group.title,
+    translations: group.translations
+      .filter((t) => (locales as readonly string[]).includes(t.locale))
+      .map((t) => ({ locale: t.locale as Locale, title: t.title }))
+      .sort((a, b) => a.locale.localeCompare(b.locale)),
+    items: sortByOrder(items),
+  };
+}
+
+export function resolveSkillGroupTitle(
+  group: Pick<SkillGroupContent, "title" | "translations">,
+  locale: Locale
+): string {
+  if (locale === DEFAULT_SKILL_LOCALE) return group.title;
+  const title = group.translations.find((t) => t.locale === locale)?.title;
+  return title?.trim() ? title : group.title;
+}
+
+export function resolveSkillCategoryLabel(
+  category: Pick<SkillCategoryData, "label" | "translations">,
+  locale: Locale
+): string {
+  if (locale === DEFAULT_SKILL_LOCALE) return category.label;
+  const label = category.translations.find(
+    (t) => t.locale === locale
+  )?.label;
+  return label?.trim() ? label : category.label;
+}
+
+// Skill.color adalah hex (#RGB/#RRGGBB) dari DB — Tailwind tidak bisa
+// men-generate class dari nilai runtime, jadi badge di UI pakai inline style.
+// Helper ini menambahkan alpha channel untuk warna background tint.
+export function hexWithAlpha(hex: string, alpha: number): string | null {
+  const match = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.exec(hex.trim());
+  if (!match) return null;
+
+  let digits = match[1];
+  if (digits.length === 3) {
+    digits = digits
+      .split("")
+      .map((c) => c + c)
+      .join("");
+  }
+
+  const clamped = Math.min(1, Math.max(0, alpha));
+  const alphaHex = Math.round(clamped * 255)
+    .toString(16)
+    .padStart(2, "0");
+  return `#${digits}${alphaHex}`;
+}

@@ -23,6 +23,7 @@ import TimelineCard from "@/components/TimelineCard";
 import SkillsCard from "@/components/SkillsCard";
 import { useI18n } from "@/components/global/I18nProvider";
 import type { getProfile } from "@/lib/profile";
+import type { SkillData } from "@/lib/skills";
 import {
   getTimelinePreviewItems,
   type TimelineItemData,
@@ -54,9 +55,11 @@ type ProfileData = Awaited<ReturnType<typeof getProfile>>;
 export default function HomeContent({
   profile,
   timelineItems,
+  skills,
 }: {
   profile: ProfileData;
   timelineItems?: TimelineItemData[];
+  skills?: SkillData[];
 }) {
   const { dict, locale } = useI18n();
   const isJp = locale === "jp";
@@ -344,7 +347,7 @@ export default function HomeContent({
 
           {/* Skills — di bawah About dalam urutan DOM */}
           <div className="mb-4 break-inside-avoid md:mb-6">
-            <SkillsCard />
+            <SkillsCard skills={skills} />
           </div>
         </section>
       </div>

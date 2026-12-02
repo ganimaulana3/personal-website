@@ -2,149 +2,132 @@
 
 import { useState, type ComponentType, type SVGProps } from "react";
 import {
-  Code2,
+  CircleHelp,
   LayoutGrid,
-  MoreHorizontal,
-  PenTool,
   Rocket,
   Star,
-  Wrench,
 } from "lucide-react";
+import { useI18n } from "@/components/global/I18nProvider";
 import BackgroundFX from "./BackgroundFX";
 import {
-  Axios,
-  Bootstrap,
-  CodeIgniter,
-  Figma,
-  Flutter,
-  Git,
-  GitHubMark,
-  Java,
-  JavaScript,
-  Laravel,
-  MySQL,
-  Nextjs,
-  PHP,
-  Postman,
-  Python,
-  ReactIcon,
-  Tailwind,
-  TypeScript,
-  VSCode,
-  Vuejs,
-} from "./SkillIcons";
+  getLucideIcon,
+  getSkillIcon,
+} from "./skillIconRegistry";
+import {
+  resolveSkillCategoryLabel,
+  resolveSkillGroupTitle,
+  type SkillData,
+  type SkillsPageData,
+} from "@/lib/skills";
 
-type CategoryId = "all" | "programming" | "tools" | "design" | "others";
+type SkillIcon = ComponentType<
+  SVGProps<SVGSVGElement> & { size?: number | string }
+>;
 
-interface CategoryItem {
-  id: CategoryId;
+interface ViewSkill {
+  key: string;
+  name: string;
+  icon: SkillIcon;
+  level: number;
+  categorySlug: string | null;
+}
+
+interface ViewGroup {
+  id: string;
+  title: string;
+  items: ViewSkill[];
+}
+
+interface ViewCategory {
+  id: string;
   label: string;
   icon: ComponentType<{ className?: string }>;
 }
 
-interface SkillItem {
-  name: string;
-  icon: ComponentType<SVGProps<SVGSVGElement> & { size?: number | string }>;
-  level: number;
-  category: Exclude<CategoryId, "all">;
-}
+// ---------- Fallback icon ----------
+// Dipakai saat skill.iconKey tidak dikenal di SkillIcons.tsx.
 
-interface SkillGroup {
-  id: string;
-  title: string;
-  badge: string;
-  items: SkillItem[];
-}
+const FALLBACK_ICON = CircleHelp as unknown as SkillIcon;
 
-const CATEGORIES: CategoryItem[] = [
-  { id: "all", label: "All", icon: LayoutGrid },
-  { id: "programming", label: "Programming", icon: Code2 },
-  { id: "tools", label: "Tools", icon: Wrench },
-  { id: "design", label: "Design", icon: PenTool },
-  { id: "others", label: "Others", icon: MoreHorizontal },
-];
+// ---------- Proficiency overview ----------
 
-const SKILL_GROUPS: SkillGroup[] = [
-  {
-    id: "technical",
-    title: "Technical Skills",
-    badge: "20+ Skills",
-    items: [
-      { name: "PHP", icon: PHP, level: 88, category: "programming" },
-      { name: "JavaScript", icon: JavaScript, level: 90, category: "programming" },
-      { name: "TypeScript", icon: TypeScript, level: 85, category: "programming" },
-      { name: "Java", icon: Java, level: 72, category: "programming" },
-      { name: "Python", icon: Python, level: 78, category: "programming" },
-      { name: "Laravel", icon: Laravel, level: 90, category: "programming" },
-      { name: "CodeIgniter", icon: CodeIgniter, level: 80, category: "programming" },
-      { name: "Next.js", icon: Nextjs, level: 88, category: "programming" },
-      { name: "Vue.js", icon: Vuejs, level: 75, category: "programming" },
-      { name: "Flutter", icon: Flutter, level: 70, category: "programming" },
-    ],
-  },
-  {
-    id: "framework",
-    title: "Framework & Library",
-    badge: "6+ Skills",
-    items: [
-      { name: "React", icon: ReactIcon, level: 88, category: "programming" },
-      { name: "Tailwind CSS", icon: Tailwind, level: 92, category: "design" },
-      { name: "Bootstrap", icon: Bootstrap, level: 85, category: "design" },
-      { name: "MySQL", icon: MySQL, level: 85, category: "others" },
-      { name: "Axios", icon: Axios, level: 82, category: "programming" },
-    ],
-  },
-  {
-    id: "tools",
-    title: "Tools & Others",
-    badge: "10+ Skills",
-    items: [
-      { name: "Git", icon: Git, level: 88, category: "tools" },
-      { name: "GitHub", icon: GitHubMark, level: 90, category: "tools" },
-      { name: "VS Code", icon: VSCode, level: 95, category: "tools" },
-      { name: "Figma", icon: Figma, level: 82, category: "design" },
-      { name: "Postman", icon: Postman, level: 85, category: "tools" },
-    ],
-  },
-];
-
-const PROFICIENCY_BREAKDOWN = [
+const PROFICIENCY_BANDS = [
   {
     label: "Advanced",
     range: "(70–100%)",
-    percent: "45%",
     dotClass: "bg-brand-soft shadow-[0_0_8px_rgba(142,117,255,0.8)]",
+    match: (level: number) => level >= 70,
   },
   {
     label: "Intermediate",
     range: "(40–69%)",
-    percent: "40%",
     dotClass: "bg-brand",
+    match: (level: number) => level >= 40 && level < 70,
   },
   {
     label: "Basic",
     range: "(1–39%)",
-    percent: "15%",
     dotClass: "bg-slate-400 dark:bg-mist/50",
+    match: (level: number) => level > 0 && level < 40,
   },
-];
+] as const;
 
-const OVERALL_PROFICIENCY = 85;
 const RING_RADIUS = 44;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-const RING_OFFSET =
-  RING_CIRCUMFERENCE - (OVERALL_PROFICIENCY / 100) * RING_CIRCUMFERENCE;
 
-export default function SkillsContent() {
-  const [activeCategory, setActiveCategory] = useState<CategoryId>("all");
+function toViewSkill(skill: SkillData): ViewSkill {
+  return {
+    key: skill.id,
+    name: skill.name,
+    icon: (getSkillIcon(skill.iconKey) ?? FALLBACK_ICON) as SkillIcon,
+    level: skill.level,
+    categorySlug: skill.category?.slug ?? null,
+  };
+}
 
-  const visibleGroups = SKILL_GROUPS.map((group) => ({
-    ...group,
-    items:
-      activeCategory === "all"
-        ? group.items
-        : group.items.filter((item) => item.category === activeCategory),
-  })).filter((group) => group.items.length > 0);
+export default function SkillsContent({ data }: { data?: SkillsPageData }) {
+  const { locale } = useI18n();
+  const [activeCategory, setActiveCategory] = useState("all");
+
+  const categories: ViewCategory[] = [
+    { id: "all", label: "All", icon: LayoutGrid },
+    ...(data?.categories ?? [])
+      .filter((c) => c.slug !== "all")
+      .map((c) => ({
+        id: c.slug,
+        label: resolveSkillCategoryLabel(c, locale),
+        icon: (getLucideIcon(c.iconKey) ?? LayoutGrid) as ComponentType<{
+          className?: string;
+        }>,
+      })),
+  ];
+
+  const groups: ViewGroup[] = (data?.groups ?? []).map((group) => ({
+    id: group.slug,
+    title: resolveSkillGroupTitle(group, locale),
+    items: group.items.map(toViewSkill),
+  }));
+
+  const visibleGroups = groups
+    .map((group) => ({
+      ...group,
+      items:
+        activeCategory === "all"
+          ? group.items
+          : group.items.filter((item) => item.categorySlug === activeCategory),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  // Statistik diambil dari semua skill aktif (bukan hanya yang sedang terfilter).
+  const proficiencySkills = data?.skills ?? [];
+  const totalSkills = proficiencySkills.length;
+  const overallProficiency = totalSkills
+    ? Math.round(
+        proficiencySkills.reduce((sum, s) => sum + s.level, 0) / totalSkills
+      )
+    : 0;
+  const ringOffset =
+    RING_CIRCUMFERENCE - (overallProficiency / 100) * RING_CIRCUMFERENCE;
 
   return (
     <BackgroundFX>
@@ -178,14 +161,15 @@ export default function SkillsContent() {
           </div>
         </section>
 
-        {/* Category Filter Tabs */}
+        {/* Category Filter Tabs — hanya jika ada kategori selain "All" */}
+        {groups.length > 0 && categories.length > 1 && (
         <section>
           <div
             role="tablist"
             aria-label="Filter skill categories"
             className="flex items-center gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-3"
           >
-            {CATEGORIES.map((category) => {
+            {categories.map((category) => {
               const Icon = category.icon;
               const isActive = activeCategory === category.id;
 
@@ -215,8 +199,22 @@ export default function SkillsContent() {
             })}
           </div>
         </section>
+        )}
 
         {/* Skill Groups */}
+        {groups.length === 0 ? (
+          <section className="rounded-2xl border border-dashed border-slate-200 bg-white/60 p-8 text-center dark:border-line dark:bg-surface/60">
+            <p className="text-sm text-slate-500 dark:text-mist">
+              No skills published yet.
+            </p>
+          </section>
+        ) : visibleGroups.length === 0 ? (
+          <section className="rounded-2xl border border-dashed border-slate-200 bg-white/60 p-8 text-center dark:border-line dark:bg-surface/60">
+            <p className="text-sm text-slate-500 dark:text-mist">
+              No skills in this category.
+            </p>
+          </section>
+        ) : (
         <div className="space-y-6 md:space-y-8">
           {visibleGroups.map((group) => (
             <section key={group.id} className="space-y-3.5">
@@ -235,9 +233,7 @@ export default function SkillsContent() {
                 </div>
 
                 <span className="rounded-full border border-slate-200 bg-white/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 backdrop-blur-md dark:border-line dark:bg-surface-2/80 dark:text-mist sm:px-3 sm:py-1 sm:text-xs">
-                  {activeCategory === "all"
-                    ? group.badge
-                    : `${group.items.length} Skills`}
+                  {group.items.length} Skills
                 </span>
               </div>
 
@@ -247,7 +243,7 @@ export default function SkillsContent() {
                   const Icon = skill.icon;
                   return (
                     <div
-                      key={skill.name}
+                      key={skill.key}
                       title={`${skill.name} — ${skill.level}%`}
                       className="group relative flex flex-col items-center justify-between gap-2.5 overflow-hidden rounded-xl border border-slate-200/90 bg-white/85 px-2.5 py-3 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-[0_6px_20px_rgba(124,93,250,0.12)] dark:border-line dark:bg-surface/90 dark:hover:border-brand-soft/60 dark:hover:shadow-[0_6px_20px_rgba(124,93,250,0.18)] sm:px-3 sm:py-4"
                     >
@@ -279,8 +275,10 @@ export default function SkillsContent() {
             </section>
           ))}
         </div>
+        )}
 
-        {/* Skill Proficiency Overview Card */}
+        {/* Skill Proficiency Overview Card — disembunyikan jika belum ada skill */}
+        {totalSkills > 0 && (
         <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white/85 p-5 shadow-lg backdrop-blur-md transition-colors duration-300 dark:border-line dark:bg-surface/90 dark:shadow-brand/5 sm:p-6 md:p-7">
           {/* Subtle top purple glow */}
           <div
@@ -310,7 +308,7 @@ export default function SkillsContent() {
                   <svg
                     className="h-full w-full -rotate-90"
                     viewBox="0 0 104 104"
-                    aria-label={`${OVERALL_PROFICIENCY}% Overall Proficiency`}
+                    aria-label={`${overallProficiency}% Overall Proficiency`}
                   >
                     <defs>
                       <linearGradient
@@ -342,13 +340,13 @@ export default function SkillsContent() {
                       strokeWidth="8"
                       strokeLinecap="round"
                       strokeDasharray={RING_CIRCUMFERENCE}
-                      strokeDashoffset={RING_OFFSET}
+                      strokeDashoffset={ringOffset}
                     />
                   </svg>
 
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                     <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-xl">
-                      {OVERALL_PROFICIENCY}%
+                      {overallProficiency}%
                     </span>
                     <span className="max-w-[64px] text-[9px] font-medium leading-tight text-slate-500 dark:text-mist">
                       Overall Proficiency
@@ -359,30 +357,38 @@ export default function SkillsContent() {
 
               {/* Breakdown List */}
               <div className="w-full space-y-2.5 sm:min-w-[200px]">
-                {PROFICIENCY_BREAKDOWN.map((item) => (
-                  <div
-                    key={item.label}
-                    className="flex items-center justify-between gap-4 text-xs sm:text-sm"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={`h-2 w-2 shrink-0 rounded-full ${item.dotClass}`}
-                        aria-hidden="true"
-                      />
-                      <div className="flex flex-col leading-tight sm:flex-row sm:items-baseline sm:gap-1.5">
-                        <span className="font-medium text-slate-700 dark:text-slate-200">
-                          {item.label}
-                        </span>
-                        <span className="text-[11px] text-slate-400 dark:text-mist/80">
-                          {item.range}
-                        </span>
+                {PROFICIENCY_BANDS.map((band) => {
+                  const count = proficiencySkills.filter((s) =>
+                    band.match(s.level)
+                  ).length;
+                  const percent = totalSkills
+                    ? `${Math.round((count / totalSkills) * 100)}%`
+                    : "0%";
+                  return (
+                    <div
+                      key={band.label}
+                      className="flex items-center justify-between gap-4 text-xs sm:text-sm"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className={`h-2 w-2 shrink-0 rounded-full ${band.dotClass}`}
+                          aria-hidden="true"
+                        />
+                        <div className="flex flex-col leading-tight sm:flex-row sm:items-baseline sm:gap-1.5">
+                          <span className="font-medium text-slate-700 dark:text-slate-200">
+                            {band.label}
+                          </span>
+                          <span className="text-[11px] text-slate-400 dark:text-mist/80">
+                            {band.range}
+                          </span>
+                        </div>
                       </div>
+                      <span className="font-semibold text-slate-800 dark:text-white">
+                        {percent}
+                      </span>
                     </div>
-                    <span className="font-semibold text-slate-800 dark:text-white">
-                      {item.percent}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -406,6 +412,7 @@ export default function SkillsContent() {
             </div>
           </div>
         </section>
+        )}
       </div>
     </BackgroundFX>
   );

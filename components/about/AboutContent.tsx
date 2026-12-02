@@ -8,11 +8,35 @@ import {
     getTimelinePreviewItems,
     type TimelineItemData,
 } from "@/lib/timeline";
+import { hexWithAlpha, type SkillData } from "@/lib/skills";
+import type { CSSProperties } from "react";
+
+interface AboutSkill {
+    name: string;
+    badge: string;
+    badgeClassName?: string;
+    badgeStyle?: CSSProperties;
+}
+
+function toAboutSkill(skill: SkillData): AboutSkill {
+    return {
+        name: skill.name,
+        badge: skill.badge ?? skill.name.replace(/[^a-zA-Z0-9]/g, "").slice(0, 2),
+        badgeStyle: skill.color
+            ? {
+                  backgroundColor: hexWithAlpha(skill.color, 0.15) ?? undefined,
+                  color: skill.color,
+              }
+            : undefined,
+    };
+}
 
 export default function AboutContent({
     timelineItems,
+    skills,
 }: {
     timelineItems?: TimelineItemData[];
+    skills?: SkillData[];
 }) {
     const { dict, locale } = useI18n();
 
@@ -28,6 +52,12 @@ export default function AboutContent({
         { value: "2+", label: "Years Experience", icon: Calendar },
         { value: "D3", label: "Education", icon: GraduationCap },
     ];
+
+    // Prioritaskan skill featured; sisanya tetap ditampilkan sebagai cadangan.
+    const dbSkills = skills?.length
+        ? [...skills.filter((s) => s.isFeatured), ...skills.filter((s) => !s.isFeatured)]
+        : [];
+    const skillItems: AboutSkill[] = dbSkills.slice(0, 10).map(toAboutSkill);
     return (
         <BackgroundFX>
             <div className="relative mt-6">
@@ -190,25 +220,20 @@ export default function AboutContent({
                     </div>
 
                     {/* Daftar Grid Skills (5 kolom di desktop/tablet, otomatis rapi di HP) */}
+                    {skillItems.length === 0 ? (
+                        <p className="mt-4 text-xs text-slate-400 dark:text-mist/70">
+                            No skills listed yet.
+                        </p>
+                    ) : (
                     <div className="mt-4 flex flex-wrap gap-2.5 sm:grid sm:grid-cols-3 sm:gap-3 md:grid-cols-5">
-                        {[
-                            { name: "PHP", badge: "php", color: "bg-[#777BB4]/20 text-[#8892BF]" },
-                            { name: "Laravel", badge: "Lv", color: "bg-[#FF2D20]/15 text-[#FF2D20]" },
-                            { name: "Next.js", badge: "N", color: "bg-white/10 text-slate-900 dark:text-white" },
-                            { name: "Vue.js", badge: "V", color: "bg-[#42B883]/15 text-[#42B883]" },
-                            { name: "JavaScript", badge: "JS", color: "bg-[#F7DF1E]/20 text-[#D4B800] dark:text-[#F7DF1E]" },
-                            { name: "Java", badge: "Jv", color: "bg-[#EA2D2E]/15 text-[#F89820]" },
-                            { name: "MySQL", badge: "SQL", color: "bg-[#00758F]/20 text-[#4479A1]" },
-                            { name: "TypeScript", badge: "TS", color: "bg-[#3178C6]/20 text-[#3178C6]" },
-                            { name: "Figma", badge: "Fg", color: "bg-[#A259FF]/20 text-[#A259FF]" },
-                            { name: "Git", badge: "Gt", color: "bg-[#F05032]/20 text-[#F05032]" },
-                        ].map((skill, index) => (
+                        {skillItems.map((skill, index) => (
                             <div
                                 key={index}
                                 className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/50 dark:border-line dark:bg-surface/90 dark:hover:border-brand-soft/60"
                             >
                                 <span
-                                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-extrabold tracking-tighter ${skill.color}`}
+                                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-extrabold tracking-tighter ${skill.badgeClassName ?? ""}`}
+                                    style={skill.badgeStyle}
                                 >
                                     {skill.badge}
                                 </span>
@@ -218,6 +243,7 @@ export default function AboutContent({
                             </div>
                         ))}
                     </div>
+                    )}
                 </div>
 
                 {/* 7. Bagian Banner CTA: Let's work together! */}
