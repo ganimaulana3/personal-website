@@ -163,3 +163,70 @@ model TimelineItemTranslation {
   timelineItem    TimelineItem @relation(fields: [timelineItemId], references: [id], onDelete: Cascade)
   @@unique([timelineItemId, locale])
 }
+
+//Schema Skills
+
+model SkillGroup {
+  id           String               @id @default(cuid())
+  slug         String               @unique   // "technical" | "framework" | "tools"
+  title        String                         // fallback/default locale
+  sortOrder    Int                  @default(0)
+  isActive     Boolean              @default(true)
+  skills       Skill[]
+  translations SkillGroupTranslation[]
+
+  @@index([sortOrder])
+}
+
+model SkillGroupTranslation {
+  id        String     @id @default(cuid())
+  groupId   String
+  locale    String     // "id" | "en" | "jp"
+  title     String
+  group     SkillGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, locale])
+}
+
+model SkillCategory {
+  id           String                   @id @default(cuid())
+  slug         String                   @unique   // "programming" | "tools" | "design" | "others"
+  label        String                             // fallback/default locale
+  iconKey      String?                            // lucide icon name, mis. "Wrench"
+  sortOrder    Int                  @default(0)
+  isActive     Boolean              @default(true)
+  skills       Skill[]
+  translations SkillCategoryTranslation[]
+
+  @@index([sortOrder])
+}
+
+model SkillCategoryTranslation {
+  id         String         @id @default(cuid())
+  categoryId String
+  locale     String         // "id" | "en" | "jp"
+  label      String
+  category   SkillCategory  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, locale])
+}
+
+model Skill {
+  id         String          @id @default(cuid())
+  name       String
+  level      Int             @default(0)   // 0-100 → progress bar
+  iconKey    String?                   // mapping ke components/skills/SkillIcons.tsx
+  badge      String?                   // "Lv", "TS" — masih dipakai AboutContent grid
+  color      String?                   // warna badge — AboutContent grid
+  categoryId String?
+  groupId    String?
+  group      SkillGroup?     @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  category   SkillCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  sortOrder  Int             @default(0)
+  isFeatured Boolean         @default(false)   // SkillsCard di home
+  isActive   Boolean         @default(true)
+
+  @@index([groupId])
+  @@index([categoryId])
+  @@index([sortOrder])
+}

@@ -101,3 +101,28 @@ export type TimelineItem = Prisma.TimelineItemModel
  * 
  */
 export type TimelineItemTranslation = Prisma.TimelineItemTranslationModel
+/**
+ * Model SkillGroup
+ * 
+ */
+export type SkillGroup = Prisma.SkillGroupModel
+/**
+ * Model SkillGroupTranslation
+ * 
+ */
+export type SkillGroupTranslation = Prisma.SkillGroupTranslationModel
+/**
+ * Model SkillCategory
+ * 
+ */
+export type SkillCategory = Prisma.SkillCategoryModel
+/**
+ * Model SkillCategoryTranslation
+ * 
+ */
+export type SkillCategoryTranslation = Prisma.SkillCategoryTranslationModel
+/**
+ * Model Skill
+ * 
+ */
+export type Skill = Prisma.SkillModel

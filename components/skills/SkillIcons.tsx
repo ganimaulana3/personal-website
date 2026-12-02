@@ -7,6 +7,8 @@ export {
   ReactIcon,
   Tailwind,
   MySQL,
+  Github,
+  PostgreSQL,
 } from "../CustomIcons";
 
 type IconProps = SVGProps<SVGSVGElement> & {

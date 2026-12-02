@@ -408,7 +408,12 @@ export const ModelName = {
   ProjectTranslation: 'ProjectTranslation',
   ProjectFeatureTranslation: 'ProjectFeatureTranslation',
   TimelineItem: 'TimelineItem',
-  TimelineItemTranslation: 'TimelineItemTranslation'
+  TimelineItemTranslation: 'TimelineItemTranslation',
+  SkillGroup: 'SkillGroup',
+  SkillGroupTranslation: 'SkillGroupTranslation',
+  SkillCategory: 'SkillCategory',
+  SkillCategoryTranslation: 'SkillCategoryTranslation',
+  Skill: 'Skill'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -424,7 +429,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation"
+    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation" | "skillGroup" | "skillGroupTranslation" | "skillCategory" | "skillCategoryTranslation" | "skill"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1316,6 +1321,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SkillGroup: {
+      payload: Prisma.$SkillGroupPayload<ExtArgs>
+      fields: Prisma.SkillGroupFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SkillGroupFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SkillGroupFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupPayload>
+        }
+        findFirst: {
+          args: Prisma.SkillGroupFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SkillGroupFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupPayload>
+        }
+        findMany: {
+          args: Prisma.SkillGroupFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupPayload>[]
+        }
+        create: {
+          args: Prisma.SkillGroupCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupPayload>
+        }
+        createMany: {
+          args: Prisma.SkillGroupCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SkillGroupCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupPayload>[]
+        }
+        delete: {
+          args: Prisma.SkillGroupDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupPayload>
+        }
+        update: {
+          args: Prisma.SkillGroupUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupPayload>
+        }
+        deleteMany: {
+          args: Prisma.SkillGroupDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SkillGroupUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SkillGroupUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupPayload>[]
+        }
+        upsert: {
+          args: Prisma.SkillGroupUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupPayload>
+        }
+        aggregate: {
+          args: Prisma.SkillGroupAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSkillGroup>
+        }
+        groupBy: {
+          args: Prisma.SkillGroupGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SkillGroupGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SkillGroupCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SkillGroupCountAggregateOutputType> | number
+        }
+      }
+    }
+    SkillGroupTranslation: {
+      payload: Prisma.$SkillGroupTranslationPayload<ExtArgs>
+      fields: Prisma.SkillGroupTranslationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SkillGroupTranslationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupTranslationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SkillGroupTranslationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupTranslationPayload>
+        }
+        findFirst: {
+          args: Prisma.SkillGroupTranslationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupTranslationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SkillGroupTranslationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupTranslationPayload>
+        }
+        findMany: {
+          args: Prisma.SkillGroupTranslationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupTranslationPayload>[]
+        }
+        create: {
+          args: Prisma.SkillGroupTranslationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupTranslationPayload>
+        }
+        createMany: {
+          args: Prisma.SkillGroupTranslationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SkillGroupTranslationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupTranslationPayload>[]
+        }
+        delete: {
+          args: Prisma.SkillGroupTranslationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupTranslationPayload>
+        }
+        update: {
+          args: Prisma.SkillGroupTranslationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupTranslationPayload>
+        }
+        deleteMany: {
+          args: Prisma.SkillGroupTranslationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SkillGroupTranslationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SkillGroupTranslationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupTranslationPayload>[]
+        }
+        upsert: {
+          args: Prisma.SkillGroupTranslationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillGroupTranslationPayload>
+        }
+        aggregate: {
+          args: Prisma.SkillGroupTranslationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSkillGroupTranslation>
+        }
+        groupBy: {
+          args: Prisma.SkillGroupTranslationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SkillGroupTranslationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SkillGroupTranslationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SkillGroupTranslationCountAggregateOutputType> | number
+        }
+      }
+    }
+    SkillCategory: {
+      payload: Prisma.$SkillCategoryPayload<ExtArgs>
+      fields: Prisma.SkillCategoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SkillCategoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SkillCategoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryPayload>
+        }
+        findFirst: {
+          args: Prisma.SkillCategoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SkillCategoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryPayload>
+        }
+        findMany: {
+          args: Prisma.SkillCategoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryPayload>[]
+        }
+        create: {
+          args: Prisma.SkillCategoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryPayload>
+        }
+        createMany: {
+          args: Prisma.SkillCategoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SkillCategoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryPayload>[]
+        }
+        delete: {
+          args: Prisma.SkillCategoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryPayload>
+        }
+        update: {
+          args: Prisma.SkillCategoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.SkillCategoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SkillCategoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SkillCategoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.SkillCategoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryPayload>
+        }
+        aggregate: {
+          args: Prisma.SkillCategoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSkillCategory>
+        }
+        groupBy: {
+          args: Prisma.SkillCategoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SkillCategoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SkillCategoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SkillCategoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    SkillCategoryTranslation: {
+      payload: Prisma.$SkillCategoryTranslationPayload<ExtArgs>
+      fields: Prisma.SkillCategoryTranslationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SkillCategoryTranslationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryTranslationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SkillCategoryTranslationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryTranslationPayload>
+        }
+        findFirst: {
+          args: Prisma.SkillCategoryTranslationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryTranslationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SkillCategoryTranslationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryTranslationPayload>
+        }
+        findMany: {
+          args: Prisma.SkillCategoryTranslationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryTranslationPayload>[]
+        }
+        create: {
+          args: Prisma.SkillCategoryTranslationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryTranslationPayload>
+        }
+        createMany: {
+          args: Prisma.SkillCategoryTranslationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SkillCategoryTranslationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryTranslationPayload>[]
+        }
+        delete: {
+          args: Prisma.SkillCategoryTranslationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryTranslationPayload>
+        }
+        update: {
+          args: Prisma.SkillCategoryTranslationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryTranslationPayload>
+        }
+        deleteMany: {
+          args: Prisma.SkillCategoryTranslationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SkillCategoryTranslationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SkillCategoryTranslationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryTranslationPayload>[]
+        }
+        upsert: {
+          args: Prisma.SkillCategoryTranslationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillCategoryTranslationPayload>
+        }
+        aggregate: {
+          args: Prisma.SkillCategoryTranslationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSkillCategoryTranslation>
+        }
+        groupBy: {
+          args: Prisma.SkillCategoryTranslationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SkillCategoryTranslationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SkillCategoryTranslationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SkillCategoryTranslationCountAggregateOutputType> | number
+        }
+      }
+    }
+    Skill: {
+      payload: Prisma.$SkillPayload<ExtArgs>
+      fields: Prisma.SkillFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SkillFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SkillFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillPayload>
+        }
+        findFirst: {
+          args: Prisma.SkillFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SkillFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillPayload>
+        }
+        findMany: {
+          args: Prisma.SkillFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillPayload>[]
+        }
+        create: {
+          args: Prisma.SkillCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillPayload>
+        }
+        createMany: {
+          args: Prisma.SkillCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SkillCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillPayload>[]
+        }
+        delete: {
+          args: Prisma.SkillDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillPayload>
+        }
+        update: {
+          args: Prisma.SkillUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillPayload>
+        }
+        deleteMany: {
+          args: Prisma.SkillDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SkillUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SkillUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillPayload>[]
+        }
+        upsert: {
+          args: Prisma.SkillUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SkillPayload>
+        }
+        aggregate: {
+          args: Prisma.SkillAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSkill>
+        }
+        groupBy: {
+          args: Prisma.SkillGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SkillGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SkillCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SkillCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1515,6 +1890,66 @@ export const TimelineItemTranslationScalarFieldEnum = {
 } as const
 
 export type TimelineItemTranslationScalarFieldEnum = (typeof TimelineItemTranslationScalarFieldEnum)[keyof typeof TimelineItemTranslationScalarFieldEnum]
+
+
+export const SkillGroupScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive'
+} as const
+
+export type SkillGroupScalarFieldEnum = (typeof SkillGroupScalarFieldEnum)[keyof typeof SkillGroupScalarFieldEnum]
+
+
+export const SkillGroupTranslationScalarFieldEnum = {
+  id: 'id',
+  groupId: 'groupId',
+  locale: 'locale',
+  title: 'title'
+} as const
+
+export type SkillGroupTranslationScalarFieldEnum = (typeof SkillGroupTranslationScalarFieldEnum)[keyof typeof SkillGroupTranslationScalarFieldEnum]
+
+
+export const SkillCategoryScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  label: 'label',
+  iconKey: 'iconKey',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive'
+} as const
+
+export type SkillCategoryScalarFieldEnum = (typeof SkillCategoryScalarFieldEnum)[keyof typeof SkillCategoryScalarFieldEnum]
+
+
+export const SkillCategoryTranslationScalarFieldEnum = {
+  id: 'id',
+  categoryId: 'categoryId',
+  locale: 'locale',
+  label: 'label'
+} as const
+
+export type SkillCategoryTranslationScalarFieldEnum = (typeof SkillCategoryTranslationScalarFieldEnum)[keyof typeof SkillCategoryTranslationScalarFieldEnum]
+
+
+export const SkillScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  level: 'level',
+  iconKey: 'iconKey',
+  badge: 'badge',
+  color: 'color',
+  categoryId: 'categoryId',
+  groupId: 'groupId',
+  sortOrder: 'sortOrder',
+  isFeatured: 'isFeatured',
+  isActive: 'isActive'
+} as const
+
+export type SkillScalarFieldEnum = (typeof SkillScalarFieldEnum)[keyof typeof SkillScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1772,6 +2207,11 @@ export type GlobalOmitConfig = {
   projectFeatureTranslation?: Prisma.ProjectFeatureTranslationOmit
   timelineItem?: Prisma.TimelineItemOmit
   timelineItemTranslation?: Prisma.TimelineItemTranslationOmit
+  skillGroup?: Prisma.SkillGroupOmit
+  skillGroupTranslation?: Prisma.SkillGroupTranslationOmit
+  skillCategory?: Prisma.SkillCategoryOmit
+  skillCategoryTranslation?: Prisma.SkillCategoryTranslationOmit
+  skill?: Prisma.SkillOmit
 }
 
 /* Types for Logging */

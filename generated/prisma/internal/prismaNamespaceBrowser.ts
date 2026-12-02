@@ -62,7 +62,12 @@ export const ModelName = {
   ProjectTranslation: 'ProjectTranslation',
   ProjectFeatureTranslation: 'ProjectFeatureTranslation',
   TimelineItem: 'TimelineItem',
-  TimelineItemTranslation: 'TimelineItemTranslation'
+  TimelineItemTranslation: 'TimelineItemTranslation',
+  SkillGroup: 'SkillGroup',
+  SkillGroupTranslation: 'SkillGroupTranslation',
+  SkillCategory: 'SkillCategory',
+  SkillCategoryTranslation: 'SkillCategoryTranslation',
+  Skill: 'Skill'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -241,6 +246,66 @@ export const TimelineItemTranslationScalarFieldEnum = {
 } as const
 
 export type TimelineItemTranslationScalarFieldEnum = (typeof TimelineItemTranslationScalarFieldEnum)[keyof typeof TimelineItemTranslationScalarFieldEnum]
+
+
+export const SkillGroupScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive'
+} as const
+
+export type SkillGroupScalarFieldEnum = (typeof SkillGroupScalarFieldEnum)[keyof typeof SkillGroupScalarFieldEnum]
+
+
+export const SkillGroupTranslationScalarFieldEnum = {
+  id: 'id',
+  groupId: 'groupId',
+  locale: 'locale',
+  title: 'title'
+} as const
+
+export type SkillGroupTranslationScalarFieldEnum = (typeof SkillGroupTranslationScalarFieldEnum)[keyof typeof SkillGroupTranslationScalarFieldEnum]
+
+
+export const SkillCategoryScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  label: 'label',
+  iconKey: 'iconKey',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive'
+} as const
+
+export type SkillCategoryScalarFieldEnum = (typeof SkillCategoryScalarFieldEnum)[keyof typeof SkillCategoryScalarFieldEnum]
+
+
+export const SkillCategoryTranslationScalarFieldEnum = {
+  id: 'id',
+  categoryId: 'categoryId',
+  locale: 'locale',
+  label: 'label'
+} as const
+
+export type SkillCategoryTranslationScalarFieldEnum = (typeof SkillCategoryTranslationScalarFieldEnum)[keyof typeof SkillCategoryTranslationScalarFieldEnum]
+
+
+export const SkillScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  level: 'level',
+  iconKey: 'iconKey',
+  badge: 'badge',
+  color: 'color',
+  categoryId: 'categoryId',
+  groupId: 'groupId',
+  sortOrder: 'sortOrder',
+  isFeatured: 'isFeatured',
+  isActive: 'isActive'
+} as const
+
+export type SkillScalarFieldEnum = (typeof SkillScalarFieldEnum)[keyof typeof SkillScalarFieldEnum]
 
 
 export const SortOrder = {
