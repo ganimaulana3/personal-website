@@ -291,6 +291,7 @@ export type ProjectWhereInput = {
   images?: Prisma.ProjectImageListRelationFilter
   tags?: Prisma.ProjectTagListRelationFilter
   features?: Prisma.ProjectFeatureListRelationFilter
+  translations?: Prisma.ProjectTranslationListRelationFilter
 }
 
 export type ProjectOrderByWithRelationInput = {
@@ -311,6 +312,7 @@ export type ProjectOrderByWithRelationInput = {
   images?: Prisma.ProjectImageOrderByRelationAggregateInput
   tags?: Prisma.ProjectTagOrderByRelationAggregateInput
   features?: Prisma.ProjectFeatureOrderByRelationAggregateInput
+  translations?: Prisma.ProjectTranslationOrderByRelationAggregateInput
 }
 
 export type ProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -334,6 +336,7 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   images?: Prisma.ProjectImageListRelationFilter
   tags?: Prisma.ProjectTagListRelationFilter
   features?: Prisma.ProjectFeatureListRelationFilter
+  translations?: Prisma.ProjectTranslationListRelationFilter
 }, "id" | "slug">
 
 export type ProjectOrderByWithAggregationInput = {
@@ -396,6 +399,7 @@ export type ProjectCreateInput = {
   images?: Prisma.ProjectImageCreateNestedManyWithoutProjectInput
   tags?: Prisma.ProjectTagCreateNestedManyWithoutProjectInput
   features?: Prisma.ProjectFeatureCreateNestedManyWithoutProjectInput
+  translations?: Prisma.ProjectTranslationCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateInput = {
@@ -416,6 +420,7 @@ export type ProjectUncheckedCreateInput = {
   images?: Prisma.ProjectImageUncheckedCreateNestedManyWithoutProjectInput
   tags?: Prisma.ProjectTagUncheckedCreateNestedManyWithoutProjectInput
   features?: Prisma.ProjectFeatureUncheckedCreateNestedManyWithoutProjectInput
+  translations?: Prisma.ProjectTranslationUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUpdateInput = {
@@ -436,6 +441,7 @@ export type ProjectUpdateInput = {
   images?: Prisma.ProjectImageUpdateManyWithoutProjectNestedInput
   tags?: Prisma.ProjectTagUpdateManyWithoutProjectNestedInput
   features?: Prisma.ProjectFeatureUpdateManyWithoutProjectNestedInput
+  translations?: Prisma.ProjectTranslationUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateInput = {
@@ -456,6 +462,7 @@ export type ProjectUncheckedUpdateInput = {
   images?: Prisma.ProjectImageUncheckedUpdateManyWithoutProjectNestedInput
   tags?: Prisma.ProjectTagUncheckedUpdateManyWithoutProjectNestedInput
   features?: Prisma.ProjectFeatureUncheckedUpdateManyWithoutProjectNestedInput
+  translations?: Prisma.ProjectTranslationUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyInput = {
@@ -615,6 +622,20 @@ export type ProjectUpdateOneRequiredWithoutFeaturesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutFeaturesInput, Prisma.ProjectUpdateWithoutFeaturesInput>, Prisma.ProjectUncheckedUpdateWithoutFeaturesInput>
 }
 
+export type ProjectCreateNestedOneWithoutTranslationsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutTranslationsInput, Prisma.ProjectUncheckedCreateWithoutTranslationsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutTranslationsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutTranslationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutTranslationsInput, Prisma.ProjectUncheckedCreateWithoutTranslationsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutTranslationsInput
+  upsert?: Prisma.ProjectUpsertWithoutTranslationsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutTranslationsInput, Prisma.ProjectUpdateWithoutTranslationsInput>, Prisma.ProjectUncheckedUpdateWithoutTranslationsInput>
+}
+
 export type ProjectCreateWithoutImagesInput = {
   id?: string
   slug: string
@@ -632,6 +653,7 @@ export type ProjectCreateWithoutImagesInput = {
   sortOrder?: number
   tags?: Prisma.ProjectTagCreateNestedManyWithoutProjectInput
   features?: Prisma.ProjectFeatureCreateNestedManyWithoutProjectInput
+  translations?: Prisma.ProjectTranslationCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutImagesInput = {
@@ -651,6 +673,7 @@ export type ProjectUncheckedCreateWithoutImagesInput = {
   sortOrder?: number
   tags?: Prisma.ProjectTagUncheckedCreateNestedManyWithoutProjectInput
   features?: Prisma.ProjectFeatureUncheckedCreateNestedManyWithoutProjectInput
+  translations?: Prisma.ProjectTranslationUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutImagesInput = {
@@ -686,6 +709,7 @@ export type ProjectUpdateWithoutImagesInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   tags?: Prisma.ProjectTagUpdateManyWithoutProjectNestedInput
   features?: Prisma.ProjectFeatureUpdateManyWithoutProjectNestedInput
+  translations?: Prisma.ProjectTranslationUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutImagesInput = {
@@ -705,6 +729,7 @@ export type ProjectUncheckedUpdateWithoutImagesInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   tags?: Prisma.ProjectTagUncheckedUpdateManyWithoutProjectNestedInput
   features?: Prisma.ProjectFeatureUncheckedUpdateManyWithoutProjectNestedInput
+  translations?: Prisma.ProjectTranslationUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTagsInput = {
@@ -724,6 +749,7 @@ export type ProjectCreateWithoutTagsInput = {
   sortOrder?: number
   images?: Prisma.ProjectImageCreateNestedManyWithoutProjectInput
   features?: Prisma.ProjectFeatureCreateNestedManyWithoutProjectInput
+  translations?: Prisma.ProjectTranslationCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTagsInput = {
@@ -743,6 +769,7 @@ export type ProjectUncheckedCreateWithoutTagsInput = {
   sortOrder?: number
   images?: Prisma.ProjectImageUncheckedCreateNestedManyWithoutProjectInput
   features?: Prisma.ProjectFeatureUncheckedCreateNestedManyWithoutProjectInput
+  translations?: Prisma.ProjectTranslationUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTagsInput = {
@@ -778,6 +805,7 @@ export type ProjectUpdateWithoutTagsInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   images?: Prisma.ProjectImageUpdateManyWithoutProjectNestedInput
   features?: Prisma.ProjectFeatureUpdateManyWithoutProjectNestedInput
+  translations?: Prisma.ProjectTranslationUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTagsInput = {
@@ -797,6 +825,7 @@ export type ProjectUncheckedUpdateWithoutTagsInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   images?: Prisma.ProjectImageUncheckedUpdateManyWithoutProjectNestedInput
   features?: Prisma.ProjectFeatureUncheckedUpdateManyWithoutProjectNestedInput
+  translations?: Prisma.ProjectTranslationUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutFeaturesInput = {
@@ -816,6 +845,7 @@ export type ProjectCreateWithoutFeaturesInput = {
   sortOrder?: number
   images?: Prisma.ProjectImageCreateNestedManyWithoutProjectInput
   tags?: Prisma.ProjectTagCreateNestedManyWithoutProjectInput
+  translations?: Prisma.ProjectTranslationCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutFeaturesInput = {
@@ -835,6 +865,7 @@ export type ProjectUncheckedCreateWithoutFeaturesInput = {
   sortOrder?: number
   images?: Prisma.ProjectImageUncheckedCreateNestedManyWithoutProjectInput
   tags?: Prisma.ProjectTagUncheckedCreateNestedManyWithoutProjectInput
+  translations?: Prisma.ProjectTranslationUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutFeaturesInput = {
@@ -870,6 +901,7 @@ export type ProjectUpdateWithoutFeaturesInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   images?: Prisma.ProjectImageUpdateManyWithoutProjectNestedInput
   tags?: Prisma.ProjectTagUpdateManyWithoutProjectNestedInput
+  translations?: Prisma.ProjectTranslationUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutFeaturesInput = {
@@ -889,6 +921,103 @@ export type ProjectUncheckedUpdateWithoutFeaturesInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   images?: Prisma.ProjectImageUncheckedUpdateManyWithoutProjectNestedInput
   tags?: Prisma.ProjectTagUncheckedUpdateManyWithoutProjectNestedInput
+  translations?: Prisma.ProjectTranslationUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutTranslationsInput = {
+  id?: string
+  slug: string
+  title: string
+  description: string
+  category: string
+  thumbnail?: string | null
+  link?: string | null
+  featured?: boolean
+  videoUrl?: string | null
+  videoDuration?: string | null
+  startDate?: string | null
+  role?: string | null
+  isPublished?: boolean
+  sortOrder?: number
+  images?: Prisma.ProjectImageCreateNestedManyWithoutProjectInput
+  tags?: Prisma.ProjectTagCreateNestedManyWithoutProjectInput
+  features?: Prisma.ProjectFeatureCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutTranslationsInput = {
+  id?: string
+  slug: string
+  title: string
+  description: string
+  category: string
+  thumbnail?: string | null
+  link?: string | null
+  featured?: boolean
+  videoUrl?: string | null
+  videoDuration?: string | null
+  startDate?: string | null
+  role?: string | null
+  isPublished?: boolean
+  sortOrder?: number
+  images?: Prisma.ProjectImageUncheckedCreateNestedManyWithoutProjectInput
+  tags?: Prisma.ProjectTagUncheckedCreateNestedManyWithoutProjectInput
+  features?: Prisma.ProjectFeatureUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutTranslationsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutTranslationsInput, Prisma.ProjectUncheckedCreateWithoutTranslationsInput>
+}
+
+export type ProjectUpsertWithoutTranslationsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutTranslationsInput, Prisma.ProjectUncheckedUpdateWithoutTranslationsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutTranslationsInput, Prisma.ProjectUncheckedCreateWithoutTranslationsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutTranslationsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutTranslationsInput, Prisma.ProjectUncheckedUpdateWithoutTranslationsInput>
+}
+
+export type ProjectUpdateWithoutTranslationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoDuration?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  images?: Prisma.ProjectImageUpdateManyWithoutProjectNestedInput
+  tags?: Prisma.ProjectTagUpdateManyWithoutProjectNestedInput
+  features?: Prisma.ProjectFeatureUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutTranslationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoDuration?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  images?: Prisma.ProjectImageUncheckedUpdateManyWithoutProjectNestedInput
+  tags?: Prisma.ProjectTagUncheckedUpdateManyWithoutProjectNestedInput
+  features?: Prisma.ProjectFeatureUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 
@@ -900,12 +1029,14 @@ export type ProjectCountOutputType = {
   images: number
   tags: number
   features: number
+  translations: number
 }
 
 export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   images?: boolean | ProjectCountOutputTypeCountImagesArgs
   tags?: boolean | ProjectCountOutputTypeCountTagsArgs
   features?: boolean | ProjectCountOutputTypeCountFeaturesArgs
+  translations?: boolean | ProjectCountOutputTypeCountTranslationsArgs
 }
 
 /**
@@ -939,6 +1070,13 @@ export type ProjectCountOutputTypeCountFeaturesArgs<ExtArgs extends runtime.Type
   where?: Prisma.ProjectFeatureWhereInput
 }
 
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountTranslationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProjectTranslationWhereInput
+}
+
 
 export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -958,6 +1096,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   images?: boolean | Prisma.Project$imagesArgs<ExtArgs>
   tags?: boolean | Prisma.Project$tagsArgs<ExtArgs>
   features?: boolean | Prisma.Project$featuresArgs<ExtArgs>
+  translations?: boolean | Prisma.Project$translationsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -1017,6 +1156,7 @@ export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   images?: boolean | Prisma.Project$imagesArgs<ExtArgs>
   tags?: boolean | Prisma.Project$tagsArgs<ExtArgs>
   features?: boolean | Prisma.Project$featuresArgs<ExtArgs>
+  translations?: boolean | Prisma.Project$translationsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1028,6 +1168,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     images: Prisma.$ProjectImagePayload<ExtArgs>[]
     tags: Prisma.$ProjectTagPayload<ExtArgs>[]
     features: Prisma.$ProjectFeaturePayload<ExtArgs>[]
+    translations: Prisma.$ProjectTranslationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1441,6 +1582,7 @@ export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.
   images<T extends Prisma.Project$imagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$imagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tags<T extends Prisma.Project$tagsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$tagsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectTagPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   features<T extends Prisma.Project$featuresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$featuresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectFeaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  translations<T extends Prisma.Project$translationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$translationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectTranslationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1946,6 +2088,30 @@ export type Project$featuresArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.ProjectFeatureScalarFieldEnum | Prisma.ProjectFeatureScalarFieldEnum[]
+}
+
+/**
+ * Project.translations
+ */
+export type Project$translationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProjectTranslation
+   */
+  select?: Prisma.ProjectTranslationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProjectTranslation
+   */
+  omit?: Prisma.ProjectTranslationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectTranslationInclude<ExtArgs> | null
+  where?: Prisma.ProjectTranslationWhereInput
+  orderBy?: Prisma.ProjectTranslationOrderByWithRelationInput | Prisma.ProjectTranslationOrderByWithRelationInput[]
+  cursor?: Prisma.ProjectTranslationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProjectTranslationScalarFieldEnum | Prisma.ProjectTranslationScalarFieldEnum[]
 }
 
 /**

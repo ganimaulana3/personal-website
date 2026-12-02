@@ -3,11 +3,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ProjectForm } from "@/components/admin/projects/ProjectForm";
 import { prisma } from "@/lib/prisma";
 import { connection } from "next/server";
-import type {
-  ProjectCategory,
-  ProjectFeatureInput,
-  ProjectFormPayload,
-  ProjectImageInput,
+import {
+  toFeatureTranslationsMap,
+  toProjectTranslationsMap,
+  type ProjectCategory,
+  type ProjectFeatureInput,
+  type ProjectFormPayload,
+  type ProjectImageInput,
 } from "../types";
 
 async function EditProjectLoader({ id }: { id: string }) {
@@ -16,7 +18,12 @@ async function EditProjectLoader({ id }: { id: string }) {
   const [project, existingTags] = await Promise.all([
     prisma.project.findUnique({
       where: { id },
-      include: { images: true, tags: true, features: true },
+      include: {
+        images: true,
+        tags: true,
+        translations: true,
+        features: { include: { translations: true } },
+      },
     }),
     prisma.projectTag.findMany({
       select: { name: true },
@@ -52,6 +59,7 @@ async function EditProjectLoader({ id }: { id: string }) {
       text: f.text,
       kind: f.kind === "contribution" ? "contribution" : "feature",
       sortOrder: f.sortOrder,
+      translations: toFeatureTranslationsMap(f.translations),
     }));
 
   const initialData: ProjectFormPayload = {
@@ -77,6 +85,7 @@ async function EditProjectLoader({ id }: { id: string }) {
       color: t.color ?? "",
     })),
     features,
+    translations: toProjectTranslationsMap(project.translations),
   };
 
   return (

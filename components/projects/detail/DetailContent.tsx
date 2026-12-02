@@ -17,7 +17,9 @@ import {
     ArrowRight,
 } from "lucide-react";
 import BackgroundFX from "./BackgroundFX";
+import { useI18n } from "@/components/global/I18nProvider";
 import { getProjectVideo } from "@/lib/project-video";
+import { pickByLocale } from "@/lib/project-i18n";
 import type { ProjectDetail, ProjectImageItem } from "@/lib/projects";
 
 /** Reusable section heading. */
@@ -45,6 +47,13 @@ function SectionHeading({
 export default function DetailContent({ project }: { project: ProjectDetail }) {
     const [activeSlide, setActiveSlide] = useState(0);
     const [selectedImage, setSelectedImage] = useState<ProjectImageItem | null>(null);
+    const { locale } = useI18n();
+
+    const translation = pickByLocale(project.translations, locale);
+    const title = translation?.title ?? project.title;
+    const description = translation?.description ?? project.description;
+    const role = translation?.role ?? project.role;
+    const startDate = translation?.startDate ?? project.startDate;
 
     const slides: ProjectImageItem[] =
         project.mockups.length > 0
@@ -56,7 +65,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                         {
                             id: "thumbnail",
                             url: project.thumbnail,
-                            alt: project.title,
+                            alt: title,
                             kind: "mockup",
                             sortOrder: 0,
                         },
@@ -66,14 +75,18 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
     const activeSlideItem = slides[activeSlideIndex];
     const galleryImages =
         project.gallery.length > 0 ? project.gallery : project.mockups;
-    const keyFeatures = project.keyFeatures.map((feature) => feature.text);
-    const contributions = project.contributions.map((feature) => feature.text);
+    const keyFeatures = project.keyFeatures.map(
+        (feature) => pickByLocale(feature.translations, locale)?.text ?? feature.text
+    );
+    const contributions = project.contributions.map(
+        (feature) => pickByLocale(feature.translations, locale)?.text ?? feature.text
+    );
     const projectVideo = getProjectVideo(project.videoUrl);
 
     const handleShare = async () => {
         const shareData = {
-            title: project.title,
-            text: `Lihat detail proyek ${project.title}`,
+            title: title,
+            text: `Lihat detail proyek ${title}`,
             url: window.location.href,
         };
 
@@ -109,14 +122,14 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             {activeSlideItem ? (
                                 <Image
                                     src={activeSlideItem.url}
-                                    alt={activeSlideItem.alt ?? project.title}
+                                    alt={activeSlideItem.alt ?? title}
                                     fill
                                     className="object-cover transition-all duration-300"
                                     sizes="(max-width: 672px) 100vw, 672px"
                                 />
                             ) : (
                                 <div className="flex h-full items-center justify-center bg-gradient-to-br from-brand/10 via-slate-100 to-slate-200 p-6 text-center text-sm text-slate-500 dark:from-brand/20 dark:via-surface-2 dark:to-ink-950 dark:text-mist">
-                                    {project.title}
+                                    {title}
                                 </div>
                             )}
                         </div>
@@ -160,11 +173,11 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                         )}
 
                         <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-                            {project.title}
+                            {title}
                         </h1>
 
                         <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-slate-500 dark:text-mist sm:text-base">
-                            {project.description}
+                            {description}
                         </p>
                     </section>
 
@@ -204,7 +217,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                 <div className="min-w-0">
                                     <p className="text-xs text-slate-400 dark:text-mist">Periode</p>
                                     <p className="mt-0.5 truncate text-sm font-semibold text-slate-900 dark:text-white">
-                                        {project.startDate ?? "—"}
+                                        {startDate ?? "—"}
                                     </p>
                                 </div>
                             </div>
@@ -217,7 +230,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                 <div className="min-w-0">
                                     <p className="text-xs text-slate-400 dark:text-mist">Peran</p>
                                     <p className="mt-0.5 truncate text-sm font-semibold text-slate-900 dark:text-white">
-                                        {project.role ?? "—"}
+                                        {role ?? "—"}
                                     </p>
                                 </div>
                             </div>
@@ -270,7 +283,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                 ) : (
                                     <iframe
                                         src={projectVideo.embedUrl}
-                                        title={`${project.title} demo video`}
+                                        title={`${title} demo video`}
                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                         allowFullScreen
                                         className="h-full w-full"
@@ -296,7 +309,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     Project Overview
                                 </h2>
                                 <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-mist sm:text-base">
-                                    {project.description}
+                                    {description}
                                 </p>
                             </div>
                         </div>
@@ -349,7 +362,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     >
                                         <Image
                                             src={item.url}
-                                            alt={item.alt ?? project.title}
+                                            alt={item.alt ?? title}
                                             fill
                                             className="object-cover transition-transform duration-300 group-hover:scale-105"
                                             sizes="(max-width: 640px) 230px, 33vw"
@@ -387,14 +400,14 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <div className="relative max-h-[80vh] w-full" style={{ minHeight: "300px" }}>
                                         <Image
                                             src={selectedImage.url}
-                                            alt={selectedImage.alt ?? project.title}
+                                            alt={selectedImage.alt ?? title}
                                             fill
                                             className="object-contain"
                                             sizes="(max-width: 896px) 100vw, 896px"
                                         />
                                     </div>
                                     <p className="border-t border-slate-100 bg-white px-4 py-3 text-xs text-slate-500 dark:border-line dark:bg-surface dark:text-mist sm:text-sm">
-                                        {selectedImage.alt ?? project.title}
+                                        {selectedImage.alt ?? title}
                                     </p>
                                 </div>
                             </div>

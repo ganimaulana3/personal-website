@@ -86,6 +86,7 @@ model Project {
   images       ProjectImage[]           // mockup slides + gallery
   tags         ProjectTag[]
   features     ProjectFeature[]
+  translations ProjectTranslation[]
 }
 
 model ProjectImage {
@@ -112,5 +113,29 @@ model ProjectFeature {
   text      String                          // KEY_FEATURES / MY_CONTRIBUTIONS
   kind      String  @default("feature")     // "feature" | "contribution"
   sortOrder Int     @default(0)
+  translations ProjectFeatureTranslation[]
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ProjectTranslation {
+  id          String   @id @default(cuid())
+  projectId   String
+  locale      String   // "id" | "en" | "jp" — samakan dengan lib/i18n
+  title       String?
+  description String?
+  role        String?
+  startDate   String?
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+ 
+  @@unique([projectId, locale])
+}
+
+model ProjectFeatureTranslation {
+  id        String         @id @default(cuid())
+  featureId String
+  locale    String         // "id" | "en" | "jp"
+  text      String
+  feature   ProjectFeature @relation(fields: [featureId], references: [id], onDelete: Cascade)
+ 
+  @@unique([featureId, locale])
 }

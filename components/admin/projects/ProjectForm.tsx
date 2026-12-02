@@ -12,6 +12,7 @@ import {
   Save,
   Sparkles,
   ListChecks,
+  Globe,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -27,6 +28,7 @@ import { MediaSection } from "./MediaSection";
 import { TagsSection } from "./TagsSection";
 import { FeaturesSection } from "./FeaturesSection";
 import { SettingsSection } from "./SettingsSection";
+import { TranslationsSection } from "./TranslationsSection";
 
 interface ProjectFormProps {
   initialData: ProjectFormPayload;
@@ -230,6 +232,10 @@ export function ProjectForm({ initialData, tagSuggestions = [] }: ProjectFormPro
                 <ListChecks className="size-3.5" />
                 Features ({featureCount})
               </TabsTrigger>
+              <TabsTrigger value="translations">
+                <Globe className="size-3.5" />
+                Terjemahan
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="content" className="mt-4">
@@ -250,6 +256,20 @@ export function ProjectForm({ initialData, tagSuggestions = [] }: ProjectFormPro
 
             <TabsContent value="features" className="mt-4">
               <FeaturesSection features={form.features} onChange={setFeatures} />
+            </TabsContent>
+
+            <TabsContent value="translations" className="mt-4">
+              <TranslationsSection
+                translations={form.translations}
+                onChange={(locale, patch) =>
+                  updateField({
+                    translations: {
+                      ...form.translations,
+                      [locale]: { ...form.translations[locale], ...patch },
+                    },
+                  })
+                }
+              />
             </TabsContent>
           </Tabs>
         </div>

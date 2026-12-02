@@ -2,14 +2,29 @@ import { io } from "next/cache";
 import type {
   Project,
   ProjectFeature,
+  ProjectFeatureTranslation,
   ProjectImage,
   ProjectTag,
+  ProjectTranslation,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
 export type ProjectCategory = "web" | "mobile" | "others";
 export type ProjectImageKind = "mockup" | "gallery";
 export type ProjectFeatureKind = "feature" | "contribution";
+
+export interface ProjectTranslationItem {
+  locale: string;
+  title: string | null;
+  description: string | null;
+  role: string | null;
+  startDate: string | null;
+}
+
+export interface ProjectFeatureTranslationItem {
+  locale: string;
+  text: string;
+}
 
 export interface ProjectTagItem {
   id: string;
@@ -30,6 +45,7 @@ export interface ProjectFeatureItem {
   text: string;
   kind: ProjectFeatureKind;
   sortOrder: number;
+  translations: ProjectFeatureTranslationItem[];
 }
 
 export interface ProjectSummary {
@@ -45,6 +61,7 @@ export interface ProjectSummary {
   videoDuration: string | null;
   detailPath: string;
   tags: ProjectTagItem[];
+  translations: ProjectTranslationItem[];
 }
 
 export interface ProjectDetail extends ProjectSummary {
@@ -57,16 +74,27 @@ export interface ProjectDetail extends ProjectSummary {
 }
 
 type ProjectTagRecord = Pick<ProjectTag, "id" | "name" | "color">;
+type ProjectTranslationRecord = Pick<
+  ProjectTranslation,
+  "locale" | "title" | "description" | "role" | "startDate"
+>;
 type ProjectImageRecord = Pick<
   ProjectImage,
   "id" | "url" | "alt" | "kind" | "sortOrder"
 >;
+type ProjectFeatureTranslationRecord = Pick<
+  ProjectFeatureTranslation,
+  "locale" | "text"
+>;
 type ProjectFeatureRecord = Pick<
   ProjectFeature,
   "id" | "text" | "kind" | "sortOrder"
->;
+> & { translations: ProjectFeatureTranslationRecord[] };
 
-type ProjectWithTags = Project & { tags: ProjectTagRecord[] };
+type ProjectWithTags = Project & {
+  tags: ProjectTagRecord[];
+  translations: ProjectTranslationRecord[];
+};
 type ProjectWithRelations = ProjectWithTags & {
   images: ProjectImageRecord[];
   features: ProjectFeatureRecord[];
@@ -112,6 +140,27 @@ function mapTag(tag: ProjectTagRecord): ProjectTagItem {
   };
 }
 
+function mapProjectTranslation(
+  translation: ProjectTranslationRecord
+): ProjectTranslationItem {
+  return {
+    locale: translation.locale,
+    title: translation.title,
+    description: translation.description,
+    role: translation.role,
+    startDate: translation.startDate,
+  };
+}
+
+function mapFeatureTranslation(
+  translation: ProjectFeatureTranslationRecord
+): ProjectFeatureTranslationItem {
+  return {
+    locale: translation.locale,
+    text: translation.text,
+  };
+}
+
 function mapImage(image: ProjectImageRecord): ProjectImageItem {
   return {
     id: image.id,
@@ -128,6 +177,9 @@ function mapFeature(feature: ProjectFeatureRecord): ProjectFeatureItem {
     text: feature.text,
     kind: toFeatureKind(feature.kind),
     sortOrder: feature.sortOrder,
+    translations: [...feature.translations]
+      .sort((a, b) => a.locale.localeCompare(b.locale))
+      .map(mapFeatureTranslation),
   };
 }
 
@@ -150,6 +202,9 @@ function toSummaryBase(
     tags: [...project.tags]
       .sort((a, b) => a.name.localeCompare(b.name))
       .map(mapTag),
+    translations: [...project.translations]
+      .sort((a, b) => a.locale.localeCompare(b.locale))
+      .map(mapProjectTranslation),
   };
 }
 
@@ -193,6 +248,7 @@ export async function getPublishedProjects(): Promise<ProjectSummary[]> {
     orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
     include: {
       tags: { orderBy: { name: "asc" } },
+      translations: true,
     },
   });
 
@@ -208,11 +264,13 @@ export async function getProjectBySlug(
     where: { slug },
     include: {
       tags: { orderBy: { name: "asc" } },
+      translations: true,
       images: {
         orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
       },
       features: {
         orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+        include: { translations: true },
       },
     },
   });

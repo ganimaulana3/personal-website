@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "cn";
+import { locales, type Locale } from "@/lib/i18n";
 import type {
   ProjectFeatureInput,
   ProjectFeatureKind,
@@ -39,16 +40,22 @@ function nextKey() {
 function SortableFeatureItem({
   feature,
   index,
+  locale,
   onUpdate,
   onRemove,
 }: {
   feature: ProjectFeatureInput;
   index: number;
+  locale: Locale;
   onUpdate: (patch: Partial<ProjectFeatureInput>) => void;
   onRemove: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: feature.clientKey });
+  const isBaseLocale = locale === "id";
+  const textValue = isBaseLocale
+    ? feature.text
+    : (feature.translations?.[locale] ?? "");
 
   return (
     <div
@@ -72,9 +79,22 @@ function SortableFeatureItem({
         {String(index + 1).padStart(2, "0")}
       </span>
       <Textarea
-        value={feature.text}
-        onChange={(e) => onUpdate({ text: e.target.value })}
-        placeholder="e.g. Built authentication system with JWT refresh rotation"
+        value={textValue}
+        onChange={(e) =>
+          isBaseLocale
+            ? onUpdate({ text: e.target.value })
+            : onUpdate({
+                translations: {
+                  ...(feature.translations ?? {}),
+                  [locale]: e.target.value,
+                },
+              })
+        }
+        placeholder={
+          isBaseLocale
+            ? "e.g. Built authentication system with JWT refresh rotation"
+            : `Terjemahan ${locale.toUpperCase()} (opsional)`
+        }
         rows={1}
         className="min-h-9 flex-1 resize-none border-0 bg-transparent px-1 shadow-none focus-visible:ring-0"
       />
@@ -92,6 +112,7 @@ function SortableFeatureItem({
 
 export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
   const [activeKind, setActiveKind] = React.useState<ProjectFeatureKind>("feature");
+  const [activeLocale, setActiveLocale] = React.useState<Locale>("id");
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const kindFeatures = React.useMemo(
@@ -118,6 +139,7 @@ export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
         text: "",
         kind: activeKind,
         sortOrder: Number.MAX_SAFE_INTEGER,
+        translations: {},
       },
     ]);
   }
@@ -185,8 +207,34 @@ export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
             My Contributions ({counts.contribution})
           </button>
         </div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">Bahasa:</span>
+          <div className="flex gap-1 rounded-lg bg-muted p-1">
+            {locales.map((locale) => (
+              <button
+                key={locale}
+                type="button"
+                onClick={() => setActiveLocale(locale)}
+                className={cn(
+                  "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                  activeLocale === locale
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {locale.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </div>
       </CardHeader>
       <CardContent className="space-y-3">
+        {activeLocale !== "id" && (
+          <p className="text-xs text-muted-foreground">
+            Mengedit terjemahan {activeLocale.toUpperCase()} — kosongkan untuk
+            fallback ke teks utama.
+          </p>
+        )}
         {kindFeatures.length > 0 ? (
           <DndContext
             sensors={sensors}
@@ -203,6 +251,7 @@ export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
                     key={f.clientKey}
                     feature={f}
                     index={idx}
+                    locale={activeLocale}
                     onUpdate={(patch) => updateFeature(f.clientKey, patch)}
                     onRemove={() => removeFeature(f.clientKey)}
                   />

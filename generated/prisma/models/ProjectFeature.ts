@@ -216,6 +216,7 @@ export type ProjectFeatureWhereInput = {
   text?: Prisma.StringFilter<"ProjectFeature"> | string
   kind?: Prisma.StringFilter<"ProjectFeature"> | string
   sortOrder?: Prisma.IntFilter<"ProjectFeature"> | number
+  translations?: Prisma.ProjectFeatureTranslationListRelationFilter
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
 }
 
@@ -225,6 +226,7 @@ export type ProjectFeatureOrderByWithRelationInput = {
   text?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  translations?: Prisma.ProjectFeatureTranslationOrderByRelationAggregateInput
   project?: Prisma.ProjectOrderByWithRelationInput
 }
 
@@ -237,6 +239,7 @@ export type ProjectFeatureWhereUniqueInput = Prisma.AtLeast<{
   text?: Prisma.StringFilter<"ProjectFeature"> | string
   kind?: Prisma.StringFilter<"ProjectFeature"> | string
   sortOrder?: Prisma.IntFilter<"ProjectFeature"> | number
+  translations?: Prisma.ProjectFeatureTranslationListRelationFilter
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
 }, "id">
 
@@ -269,6 +272,7 @@ export type ProjectFeatureCreateInput = {
   text: string
   kind?: string
   sortOrder?: number
+  translations?: Prisma.ProjectFeatureTranslationCreateNestedManyWithoutFeatureInput
   project: Prisma.ProjectCreateNestedOneWithoutFeaturesInput
 }
 
@@ -278,6 +282,7 @@ export type ProjectFeatureUncheckedCreateInput = {
   text: string
   kind?: string
   sortOrder?: number
+  translations?: Prisma.ProjectFeatureTranslationUncheckedCreateNestedManyWithoutFeatureInput
 }
 
 export type ProjectFeatureUpdateInput = {
@@ -285,6 +290,7 @@ export type ProjectFeatureUpdateInput = {
   text?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  translations?: Prisma.ProjectFeatureTranslationUpdateManyWithoutFeatureNestedInput
   project?: Prisma.ProjectUpdateOneRequiredWithoutFeaturesNestedInput
 }
 
@@ -294,6 +300,7 @@ export type ProjectFeatureUncheckedUpdateInput = {
   text?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  translations?: Prisma.ProjectFeatureTranslationUncheckedUpdateManyWithoutFeatureNestedInput
 }
 
 export type ProjectFeatureCreateManyInput = {
@@ -361,6 +368,11 @@ export type ProjectFeatureSumOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
 }
 
+export type ProjectFeatureScalarRelationFilter = {
+  is?: Prisma.ProjectFeatureWhereInput
+  isNot?: Prisma.ProjectFeatureWhereInput
+}
+
 export type ProjectFeatureCreateNestedManyWithoutProjectInput = {
   create?: Prisma.XOR<Prisma.ProjectFeatureCreateWithoutProjectInput, Prisma.ProjectFeatureUncheckedCreateWithoutProjectInput> | Prisma.ProjectFeatureCreateWithoutProjectInput[] | Prisma.ProjectFeatureUncheckedCreateWithoutProjectInput[]
   connectOrCreate?: Prisma.ProjectFeatureCreateOrConnectWithoutProjectInput | Prisma.ProjectFeatureCreateOrConnectWithoutProjectInput[]
@@ -403,11 +415,26 @@ export type ProjectFeatureUncheckedUpdateManyWithoutProjectNestedInput = {
   deleteMany?: Prisma.ProjectFeatureScalarWhereInput | Prisma.ProjectFeatureScalarWhereInput[]
 }
 
+export type ProjectFeatureCreateNestedOneWithoutTranslationsInput = {
+  create?: Prisma.XOR<Prisma.ProjectFeatureCreateWithoutTranslationsInput, Prisma.ProjectFeatureUncheckedCreateWithoutTranslationsInput>
+  connectOrCreate?: Prisma.ProjectFeatureCreateOrConnectWithoutTranslationsInput
+  connect?: Prisma.ProjectFeatureWhereUniqueInput
+}
+
+export type ProjectFeatureUpdateOneRequiredWithoutTranslationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectFeatureCreateWithoutTranslationsInput, Prisma.ProjectFeatureUncheckedCreateWithoutTranslationsInput>
+  connectOrCreate?: Prisma.ProjectFeatureCreateOrConnectWithoutTranslationsInput
+  upsert?: Prisma.ProjectFeatureUpsertWithoutTranslationsInput
+  connect?: Prisma.ProjectFeatureWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectFeatureUpdateToOneWithWhereWithoutTranslationsInput, Prisma.ProjectFeatureUpdateWithoutTranslationsInput>, Prisma.ProjectFeatureUncheckedUpdateWithoutTranslationsInput>
+}
+
 export type ProjectFeatureCreateWithoutProjectInput = {
   id?: string
   text: string
   kind?: string
   sortOrder?: number
+  translations?: Prisma.ProjectFeatureTranslationCreateNestedManyWithoutFeatureInput
 }
 
 export type ProjectFeatureUncheckedCreateWithoutProjectInput = {
@@ -415,6 +442,7 @@ export type ProjectFeatureUncheckedCreateWithoutProjectInput = {
   text: string
   kind?: string
   sortOrder?: number
+  translations?: Prisma.ProjectFeatureTranslationUncheckedCreateNestedManyWithoutFeatureInput
 }
 
 export type ProjectFeatureCreateOrConnectWithoutProjectInput = {
@@ -454,6 +482,54 @@ export type ProjectFeatureScalarWhereInput = {
   sortOrder?: Prisma.IntFilter<"ProjectFeature"> | number
 }
 
+export type ProjectFeatureCreateWithoutTranslationsInput = {
+  id?: string
+  text: string
+  kind?: string
+  sortOrder?: number
+  project: Prisma.ProjectCreateNestedOneWithoutFeaturesInput
+}
+
+export type ProjectFeatureUncheckedCreateWithoutTranslationsInput = {
+  id?: string
+  projectId: string
+  text: string
+  kind?: string
+  sortOrder?: number
+}
+
+export type ProjectFeatureCreateOrConnectWithoutTranslationsInput = {
+  where: Prisma.ProjectFeatureWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectFeatureCreateWithoutTranslationsInput, Prisma.ProjectFeatureUncheckedCreateWithoutTranslationsInput>
+}
+
+export type ProjectFeatureUpsertWithoutTranslationsInput = {
+  update: Prisma.XOR<Prisma.ProjectFeatureUpdateWithoutTranslationsInput, Prisma.ProjectFeatureUncheckedUpdateWithoutTranslationsInput>
+  create: Prisma.XOR<Prisma.ProjectFeatureCreateWithoutTranslationsInput, Prisma.ProjectFeatureUncheckedCreateWithoutTranslationsInput>
+  where?: Prisma.ProjectFeatureWhereInput
+}
+
+export type ProjectFeatureUpdateToOneWithWhereWithoutTranslationsInput = {
+  where?: Prisma.ProjectFeatureWhereInput
+  data: Prisma.XOR<Prisma.ProjectFeatureUpdateWithoutTranslationsInput, Prisma.ProjectFeatureUncheckedUpdateWithoutTranslationsInput>
+}
+
+export type ProjectFeatureUpdateWithoutTranslationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  project?: Prisma.ProjectUpdateOneRequiredWithoutFeaturesNestedInput
+}
+
+export type ProjectFeatureUncheckedUpdateWithoutTranslationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
 export type ProjectFeatureCreateManyProjectInput = {
   id?: string
   text: string
@@ -466,6 +542,7 @@ export type ProjectFeatureUpdateWithoutProjectInput = {
   text?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  translations?: Prisma.ProjectFeatureTranslationUpdateManyWithoutFeatureNestedInput
 }
 
 export type ProjectFeatureUncheckedUpdateWithoutProjectInput = {
@@ -473,6 +550,7 @@ export type ProjectFeatureUncheckedUpdateWithoutProjectInput = {
   text?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  translations?: Prisma.ProjectFeatureTranslationUncheckedUpdateManyWithoutFeatureNestedInput
 }
 
 export type ProjectFeatureUncheckedUpdateManyWithoutProjectInput = {
@@ -483,6 +561,35 @@ export type ProjectFeatureUncheckedUpdateManyWithoutProjectInput = {
 }
 
 
+/**
+ * Count Type ProjectFeatureCountOutputType
+ */
+
+export type ProjectFeatureCountOutputType = {
+  translations: number
+}
+
+export type ProjectFeatureCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  translations?: boolean | ProjectFeatureCountOutputTypeCountTranslationsArgs
+}
+
+/**
+ * ProjectFeatureCountOutputType without action
+ */
+export type ProjectFeatureCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProjectFeatureCountOutputType
+   */
+  select?: Prisma.ProjectFeatureCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ProjectFeatureCountOutputType without action
+ */
+export type ProjectFeatureCountOutputTypeCountTranslationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProjectFeatureTranslationWhereInput
+}
+
 
 export type ProjectFeatureSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -490,7 +597,9 @@ export type ProjectFeatureSelect<ExtArgs extends runtime.Types.Extensions.Intern
   text?: boolean
   kind?: boolean
   sortOrder?: boolean
+  translations?: boolean | Prisma.ProjectFeature$translationsArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.ProjectFeatureCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectFeature"]>
 
 export type ProjectFeatureSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -521,7 +630,9 @@ export type ProjectFeatureSelectScalar = {
 
 export type ProjectFeatureOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "text" | "kind" | "sortOrder", ExtArgs["result"]["projectFeature"]>
 export type ProjectFeatureInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  translations?: boolean | Prisma.ProjectFeature$translationsArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.ProjectFeatureCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProjectFeatureIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
@@ -533,6 +644,7 @@ export type ProjectFeatureIncludeUpdateManyAndReturn<ExtArgs extends runtime.Typ
 export type $ProjectFeaturePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ProjectFeature"
   objects: {
+    translations: Prisma.$ProjectFeatureTranslationPayload<ExtArgs>[]
     project: Prisma.$ProjectPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -935,6 +1047,7 @@ readonly fields: ProjectFeatureFieldRefs;
  */
 export interface Prisma__ProjectFeatureClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  translations<T extends Prisma.ProjectFeature$translationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectFeature$translationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectFeatureTranslationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1368,6 +1481,30 @@ export type ProjectFeatureDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many ProjectFeatures to delete.
    */
   limit?: number
+}
+
+/**
+ * ProjectFeature.translations
+ */
+export type ProjectFeature$translationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProjectFeatureTranslation
+   */
+  select?: Prisma.ProjectFeatureTranslationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProjectFeatureTranslation
+   */
+  omit?: Prisma.ProjectFeatureTranslationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectFeatureTranslationInclude<ExtArgs> | null
+  where?: Prisma.ProjectFeatureTranslationWhereInput
+  orderBy?: Prisma.ProjectFeatureTranslationOrderByWithRelationInput | Prisma.ProjectFeatureTranslationOrderByWithRelationInput[]
+  cursor?: Prisma.ProjectFeatureTranslationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProjectFeatureTranslationScalarFieldEnum | Prisma.ProjectFeatureTranslationScalarFieldEnum[]
 }
 
 /**

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import BackgroundFX from "./BackgroundFX";
 import ProjectVideoModal from "./ProjectVideoModal";
+import { useI18n } from "@/components/global/I18nProvider";
+import { pickByLocale } from "@/lib/project-i18n";
 import type { ProjectCategory, ProjectSummary } from "@/lib/projects";
 
 type CategoryId = "all" | ProjectCategory;
@@ -99,11 +101,21 @@ export default function ProjectsContent({
 }) {
     const [activeCategory, setActiveCategory] = useState<CategoryId>("all");
     const [playingProject, setPlayingProject] = useState<ProjectSummary | null>(null);
+    const { locale } = useI18n();
 
     const filteredProjects =
         activeCategory === "all"
             ? projects
             : projects.filter((project) => project.category === activeCategory);
+
+    const visibleProjects = filteredProjects.map((project) => {
+        const translation = pickByLocale(project.translations, locale);
+        return {
+            ...project,
+            title: translation?.title ?? project.title,
+            description: translation?.description ?? project.description,
+        };
+    });
 
     return (
         <BackgroundFX>
@@ -187,7 +199,7 @@ export default function ProjectsContent({
             <section className="relative mt-6">
                 <div className="mx-auto max-w-6xl">
                     <div className="flex flex-col gap-5">
-                        {filteredProjects.map((project) => (
+                        {visibleProjects.map((project) => (
                             <article
                                 key={project.id}
                                 className="group relative flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white/90 p-4 transition-all duration-300 hover:border-brand/60 hover:bg-slate-50 hover:shadow-[0_8px_30px_rgba(124,93,250,0.12)] dark:border-line dark:bg-surface/90 dark:hover:bg-surface sm:flex-row sm:items-center sm:p-5"
@@ -305,7 +317,7 @@ export default function ProjectsContent({
                                 </div>
                             </article>
                         ))}
-                        {filteredProjects.length === 0 && (
+                        {visibleProjects.length === 0 && (
                             <p className="rounded-2xl border border-dashed border-slate-200 px-5 py-10 text-center text-sm text-slate-500 dark:border-line dark:text-mist">
                                 Belum ada project untuk kategori ini.
                             </p>

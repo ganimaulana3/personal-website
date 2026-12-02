@@ -404,7 +404,9 @@ export const ModelName = {
   Project: 'Project',
   ProjectImage: 'ProjectImage',
   ProjectTag: 'ProjectTag',
-  ProjectFeature: 'ProjectFeature'
+  ProjectFeature: 'ProjectFeature',
+  ProjectTranslation: 'ProjectTranslation',
+  ProjectFeatureTranslation: 'ProjectFeatureTranslation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -420,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "project" | "projectImage" | "projectTag" | "projectFeature"
+    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectTranslation" | "projectFeatureTranslation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1016,6 +1018,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ProjectTranslation: {
+      payload: Prisma.$ProjectTranslationPayload<ExtArgs>
+      fields: Prisma.ProjectTranslationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProjectTranslationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTranslationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProjectTranslationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTranslationPayload>
+        }
+        findFirst: {
+          args: Prisma.ProjectTranslationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTranslationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProjectTranslationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTranslationPayload>
+        }
+        findMany: {
+          args: Prisma.ProjectTranslationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTranslationPayload>[]
+        }
+        create: {
+          args: Prisma.ProjectTranslationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTranslationPayload>
+        }
+        createMany: {
+          args: Prisma.ProjectTranslationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProjectTranslationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTranslationPayload>[]
+        }
+        delete: {
+          args: Prisma.ProjectTranslationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTranslationPayload>
+        }
+        update: {
+          args: Prisma.ProjectTranslationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTranslationPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProjectTranslationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProjectTranslationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProjectTranslationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTranslationPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProjectTranslationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTranslationPayload>
+        }
+        aggregate: {
+          args: Prisma.ProjectTranslationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProjectTranslation>
+        }
+        groupBy: {
+          args: Prisma.ProjectTranslationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectTranslationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProjectTranslationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectTranslationCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProjectFeatureTranslation: {
+      payload: Prisma.$ProjectFeatureTranslationPayload<ExtArgs>
+      fields: Prisma.ProjectFeatureTranslationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProjectFeatureTranslationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureTranslationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProjectFeatureTranslationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureTranslationPayload>
+        }
+        findFirst: {
+          args: Prisma.ProjectFeatureTranslationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureTranslationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProjectFeatureTranslationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureTranslationPayload>
+        }
+        findMany: {
+          args: Prisma.ProjectFeatureTranslationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureTranslationPayload>[]
+        }
+        create: {
+          args: Prisma.ProjectFeatureTranslationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureTranslationPayload>
+        }
+        createMany: {
+          args: Prisma.ProjectFeatureTranslationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProjectFeatureTranslationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureTranslationPayload>[]
+        }
+        delete: {
+          args: Prisma.ProjectFeatureTranslationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureTranslationPayload>
+        }
+        update: {
+          args: Prisma.ProjectFeatureTranslationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureTranslationPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProjectFeatureTranslationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProjectFeatureTranslationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProjectFeatureTranslationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureTranslationPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProjectFeatureTranslationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureTranslationPayload>
+        }
+        aggregate: {
+          args: Prisma.ProjectFeatureTranslationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProjectFeatureTranslation>
+        }
+        groupBy: {
+          args: Prisma.ProjectFeatureTranslationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectFeatureTranslationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProjectFeatureTranslationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectFeatureTranslationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1167,6 +1317,29 @@ export const ProjectFeatureScalarFieldEnum = {
 } as const
 
 export type ProjectFeatureScalarFieldEnum = (typeof ProjectFeatureScalarFieldEnum)[keyof typeof ProjectFeatureScalarFieldEnum]
+
+
+export const ProjectTranslationScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  locale: 'locale',
+  title: 'title',
+  description: 'description',
+  role: 'role',
+  startDate: 'startDate'
+} as const
+
+export type ProjectTranslationScalarFieldEnum = (typeof ProjectTranslationScalarFieldEnum)[keyof typeof ProjectTranslationScalarFieldEnum]
+
+
+export const ProjectFeatureTranslationScalarFieldEnum = {
+  id: 'id',
+  featureId: 'featureId',
+  locale: 'locale',
+  text: 'text'
+} as const
+
+export type ProjectFeatureTranslationScalarFieldEnum = (typeof ProjectFeatureTranslationScalarFieldEnum)[keyof typeof ProjectFeatureTranslationScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1420,6 +1593,8 @@ export type GlobalOmitConfig = {
   projectImage?: Prisma.ProjectImageOmit
   projectTag?: Prisma.ProjectTagOmit
   projectFeature?: Prisma.ProjectFeatureOmit
+  projectTranslation?: Prisma.ProjectTranslationOmit
+  projectFeatureTranslation?: Prisma.ProjectFeatureTranslationOmit
 }
 
 /* Types for Logging */

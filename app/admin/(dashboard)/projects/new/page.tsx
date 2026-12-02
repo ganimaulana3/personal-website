@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ProjectForm } from "@/components/admin/projects/ProjectForm";
-import type { ProjectFormPayload } from "../types";
+import { emptyProjectTranslations, type ProjectFormPayload } from "../types";
 
 const EMPTY_FORM: ProjectFormPayload = {
   slug: "",
@@ -20,6 +20,7 @@ const EMPTY_FORM: ProjectFormPayload = {
   images: [],
   tags: [],
   features: [],
+  translations: emptyProjectTranslations(),
 };
 
 export default async function NewProjectPage() {

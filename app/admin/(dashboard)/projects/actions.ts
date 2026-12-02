@@ -4,12 +4,15 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
-import type {
-  ProjectCategory,
-  ProjectFeatureInput,
-  ProjectFormPayload,
-  ProjectImageInput,
-  SaveProjectResult,
+import {
+  PROJECT_TRANSLATION_LOCALES,
+  toFeatureTranslationsMap,
+  toProjectTranslationsMap,
+  type ProjectCategory,
+  type ProjectFeatureInput,
+  type ProjectFormPayload,
+  type ProjectImageInput,
+  type SaveProjectResult,
 } from "./types";
 
 const CATEGORIES: ProjectCategory[] = ["web", "mobile", "others"];
@@ -110,6 +113,7 @@ function cleanFeatures(features: ProjectFeatureInput[]) {
       text: f.text.trim(),
       kind: FEATURE_KINDS.has(f.kind) ? f.kind : "feature",
       sortOrder: index,
+      translations: f.translations,
     }))
     .filter((f) => f.text.length > 0);
 }
@@ -226,16 +230,68 @@ export async function saveProjectAction(
       });
       for (const f of features) {
         const data = { text: f.text, kind: f.kind, sortOrder: f.sortOrder };
+        let featureId: string;
         if (f.id) {
-          await tx.projectFeature.update({ where: { id: f.id }, data });
+          const updated = await tx.projectFeature.update({
+            where: { id: f.id },
+            data,
+          });
+          featureId = updated.id;
         } else {
-          await tx.projectFeature.create({ data: { ...data, projectId } });
+          const created = await tx.projectFeature.create({
+            data: { ...data, projectId },
+          });
+          featureId = created.id;
         }
+
+        for (const locale of PROJECT_TRANSLATION_LOCALES) {
+          const text = f.translations?.[locale]?.trim();
+          if (!text) {
+            await tx.projectFeatureTranslation.deleteMany({
+              where: { featureId, locale },
+            });
+            continue;
+          }
+          await tx.projectFeatureTranslation.upsert({
+            where: { featureId_locale: { featureId, locale } },
+            create: { featureId, locale, text },
+            update: { text },
+          });
+        }
+      }
+
+      for (const locale of PROJECT_TRANSLATION_LOCALES) {
+        const t = payload.translations?.[locale];
+        const data = {
+          title: toNullable(t?.title),
+          description: toNullable(t?.description),
+          role: toNullable(t?.role),
+          startDate: toNullable(t?.startDate),
+        };
+        const hasContent = Boolean(
+          data.title || data.description || data.role || data.startDate
+        );
+        if (!hasContent) {
+          await tx.projectTranslation.deleteMany({
+            where: { projectId, locale },
+          });
+          continue;
+        }
+        await tx.projectTranslation.upsert({
+          where: { projectId_locale: { projectId, locale } },
+          create: { projectId, locale, ...data },
+          update: data,
+        });
       }
 
       return tx.project.findUniqueOrThrow({
         where: { id: projectId },
-        include: { images: true, tags: true, features: true },
+        include: {
+          images: true,
+          tags: true,
+          translations: true,
+          features: { include: { translations: true } },
+        },
       });
     });
 
@@ -289,7 +345,9 @@ export async function saveProjectAction(
             text: f.text,
             kind: (f.kind === "contribution" ? "contribution" : "feature") as ProjectFeatureInput["kind"],
             sortOrder: f.sortOrder,
+            translations: toFeatureTranslationsMap(f.translations),
           })),
+        translations: toProjectTranslationsMap(saved.translations),
       },
     };
   } catch (error) {
