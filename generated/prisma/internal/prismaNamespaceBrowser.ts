@@ -60,7 +60,9 @@ export const ModelName = {
   ProjectTag: 'ProjectTag',
   ProjectFeature: 'ProjectFeature',
   ProjectTranslation: 'ProjectTranslation',
-  ProjectFeatureTranslation: 'ProjectFeatureTranslation'
+  ProjectFeatureTranslation: 'ProjectFeatureTranslation',
+  TimelineItem: 'TimelineItem',
+  TimelineItemTranslation: 'TimelineItemTranslation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -214,6 +216,31 @@ export const ProjectFeatureTranslationScalarFieldEnum = {
 } as const
 
 export type ProjectFeatureTranslationScalarFieldEnum = (typeof ProjectFeatureTranslationScalarFieldEnum)[keyof typeof ProjectFeatureTranslationScalarFieldEnum]
+
+
+export const TimelineItemScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  year: 'year',
+  title: 'title',
+  subtitle: 'subtitle',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type TimelineItemScalarFieldEnum = (typeof TimelineItemScalarFieldEnum)[keyof typeof TimelineItemScalarFieldEnum]
+
+
+export const TimelineItemTranslationScalarFieldEnum = {
+  id: 'id',
+  timelineItemId: 'timelineItemId',
+  locale: 'locale',
+  title: 'title',
+  subtitle: 'subtitle',
+  description: 'description'
+} as const
+
+export type TimelineItemTranslationScalarFieldEnum = (typeof TimelineItemTranslationScalarFieldEnum)[keyof typeof TimelineItemTranslationScalarFieldEnum]
 
 
 export const SortOrder = {

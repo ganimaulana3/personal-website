@@ -91,3 +91,13 @@ export type ProjectTranslation = Prisma.ProjectTranslationModel
  * 
  */
 export type ProjectFeatureTranslation = Prisma.ProjectFeatureTranslationModel
+/**
+ * Model TimelineItem
+ * 
+ */
+export type TimelineItem = Prisma.TimelineItemModel
+/**
+ * Model TimelineItemTranslation
+ * 
+ */
+export type TimelineItemTranslation = Prisma.TimelineItemTranslationModel

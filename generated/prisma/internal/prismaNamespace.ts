@@ -406,7 +406,9 @@ export const ModelName = {
   ProjectTag: 'ProjectTag',
   ProjectFeature: 'ProjectFeature',
   ProjectTranslation: 'ProjectTranslation',
-  ProjectFeatureTranslation: 'ProjectFeatureTranslation'
+  ProjectFeatureTranslation: 'ProjectFeatureTranslation',
+  TimelineItem: 'TimelineItem',
+  TimelineItemTranslation: 'TimelineItemTranslation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -422,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectTranslation" | "projectFeatureTranslation"
+    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1166,6 +1168,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TimelineItem: {
+      payload: Prisma.$TimelineItemPayload<ExtArgs>
+      fields: Prisma.TimelineItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TimelineItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TimelineItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemPayload>
+        }
+        findFirst: {
+          args: Prisma.TimelineItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TimelineItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemPayload>
+        }
+        findMany: {
+          args: Prisma.TimelineItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemPayload>[]
+        }
+        create: {
+          args: Prisma.TimelineItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemPayload>
+        }
+        createMany: {
+          args: Prisma.TimelineItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TimelineItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemPayload>[]
+        }
+        delete: {
+          args: Prisma.TimelineItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemPayload>
+        }
+        update: {
+          args: Prisma.TimelineItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.TimelineItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TimelineItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TimelineItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.TimelineItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemPayload>
+        }
+        aggregate: {
+          args: Prisma.TimelineItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTimelineItem>
+        }
+        groupBy: {
+          args: Prisma.TimelineItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TimelineItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TimelineItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TimelineItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    TimelineItemTranslation: {
+      payload: Prisma.$TimelineItemTranslationPayload<ExtArgs>
+      fields: Prisma.TimelineItemTranslationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TimelineItemTranslationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemTranslationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TimelineItemTranslationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemTranslationPayload>
+        }
+        findFirst: {
+          args: Prisma.TimelineItemTranslationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemTranslationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TimelineItemTranslationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemTranslationPayload>
+        }
+        findMany: {
+          args: Prisma.TimelineItemTranslationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemTranslationPayload>[]
+        }
+        create: {
+          args: Prisma.TimelineItemTranslationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemTranslationPayload>
+        }
+        createMany: {
+          args: Prisma.TimelineItemTranslationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TimelineItemTranslationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemTranslationPayload>[]
+        }
+        delete: {
+          args: Prisma.TimelineItemTranslationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemTranslationPayload>
+        }
+        update: {
+          args: Prisma.TimelineItemTranslationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemTranslationPayload>
+        }
+        deleteMany: {
+          args: Prisma.TimelineItemTranslationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TimelineItemTranslationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TimelineItemTranslationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemTranslationPayload>[]
+        }
+        upsert: {
+          args: Prisma.TimelineItemTranslationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineItemTranslationPayload>
+        }
+        aggregate: {
+          args: Prisma.TimelineItemTranslationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTimelineItemTranslation>
+        }
+        groupBy: {
+          args: Prisma.TimelineItemTranslationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TimelineItemTranslationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TimelineItemTranslationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TimelineItemTranslationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1340,6 +1490,31 @@ export const ProjectFeatureTranslationScalarFieldEnum = {
 } as const
 
 export type ProjectFeatureTranslationScalarFieldEnum = (typeof ProjectFeatureTranslationScalarFieldEnum)[keyof typeof ProjectFeatureTranslationScalarFieldEnum]
+
+
+export const TimelineItemScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  year: 'year',
+  title: 'title',
+  subtitle: 'subtitle',
+  description: 'description',
+  sortOrder: 'sortOrder'
+} as const
+
+export type TimelineItemScalarFieldEnum = (typeof TimelineItemScalarFieldEnum)[keyof typeof TimelineItemScalarFieldEnum]
+
+
+export const TimelineItemTranslationScalarFieldEnum = {
+  id: 'id',
+  timelineItemId: 'timelineItemId',
+  locale: 'locale',
+  title: 'title',
+  subtitle: 'subtitle',
+  description: 'description'
+} as const
+
+export type TimelineItemTranslationScalarFieldEnum = (typeof TimelineItemTranslationScalarFieldEnum)[keyof typeof TimelineItemTranslationScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1595,6 +1770,8 @@ export type GlobalOmitConfig = {
   projectFeature?: Prisma.ProjectFeatureOmit
   projectTranslation?: Prisma.ProjectTranslationOmit
   projectFeatureTranslation?: Prisma.ProjectFeatureTranslationOmit
+  timelineItem?: Prisma.TimelineItemOmit
+  timelineItemTranslation?: Prisma.TimelineItemTranslationOmit
 }
 
 /* Types for Logging */
