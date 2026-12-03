@@ -1772,7 +1772,9 @@ export const ProfileTranslationScalarFieldEnum = {
   tagline: 'tagline',
   description: 'description',
   availableText: 'availableText',
-  aboutText: 'aboutText'
+  aboutText: 'aboutText',
+  educationText: 'educationText',
+  educationTextShort: 'educationTextShort'
 } as const
 
 export type ProfileTranslationScalarFieldEnum = (typeof ProfileTranslationScalarFieldEnum)[keyof typeof ProfileTranslationScalarFieldEnum]

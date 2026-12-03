@@ -88,6 +88,8 @@ export async function saveProfileAction(
           description: toNullable(t?.description),
           availableText: toNullable(t?.availableText),
           aboutText: toNullable(t?.aboutText),
+          educationText: toNullable(t?.educationText),
+          educationTextShort: toNullable(t?.educationTextShort),
         };
 
         await tx.profileTranslation.upsert({
@@ -172,6 +174,8 @@ export async function saveProfileAction(
         description: found?.description ?? "",
         availableText: found?.availableText ?? "",
         aboutText: found?.aboutText ?? "",
+        educationText: found?.educationText ?? "",
+        educationTextShort: found?.educationTextShort ?? "",
       };
     }
 

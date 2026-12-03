@@ -23,6 +23,8 @@ export interface ProfileTranslationInput {
   description: string;
   availableText: string;
   aboutText: string;
+  educationText: string;
+  educationTextShort: string;
 }
 
 export interface SocialLinkInput {

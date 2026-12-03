@@ -214,6 +214,43 @@ export function TranslationsSection({
                     />
                   </Field>
 
+                  {/* Education Stat */}
+                  <Field>
+                    <FieldLabel htmlFor={`${prefix}-educationText`}>
+                      Education Stat Text
+                    </FieldLabel>
+                    <Input
+                      id={`${prefix}-educationText`}
+                      value={t.educationText}
+                      onChange={(e) =>
+                        onChange(locale, "educationText", e.target.value)
+                      }
+                      placeholder="D3 Teknik Informatika"
+                    />
+                    <FieldDescription className="text-xs">
+                      Teks untuk stat &quot;Education&quot; di hero home. Kosongkan untuk
+                      memakai judul education terbaru dari timeline.
+                    </FieldDescription>
+                  </Field>
+
+                  <Field>
+                    <FieldLabel htmlFor={`${prefix}-educationTextShort`}>
+                      Education Stat Text (Mobile)
+                    </FieldLabel>
+                    <Input
+                      id={`${prefix}-educationTextShort`}
+                      value={t.educationTextShort}
+                      onChange={(e) =>
+                        onChange(locale, "educationTextShort", e.target.value)
+                      }
+                      placeholder="A.S - CS"
+                    />
+                    <FieldDescription className="text-xs">
+                      Versi singkat untuk kartu stat di mobile. Kosongkan untuk
+                      memakai teks desktop.
+                    </FieldDescription>
+                  </Field>
+
                   <Separator />
 
                   {/* SEO Section */}

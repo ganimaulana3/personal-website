@@ -255,6 +255,12 @@ export async function getPublishedProjects(): Promise<ProjectSummary[]> {
   return projects.map(mapProjectToSummary);
 }
 
+export async function getPublishedProjectCount(): Promise<number> {
+  await io();
+
+  return prisma.project.count({ where: { isPublished: true } });
+}
+
 export async function getProjectBySlug(
   slug: string
 ): Promise<ProjectDetail | null> {

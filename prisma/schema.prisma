@@ -48,6 +48,8 @@ model ProfileTranslation {
   description     String?  // hero.description
   availableText   String?  // teks badge "Available for new projects"
   aboutText       String?  // home.aboutText — dipakai di home card & halaman about
+  educationText   String?  // teks stat "Education" di home — fallback ke judul timeline education
+  educationTextShort String? // versi singkat educationText untuk stat card mobile
   profile         Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@unique([profileId, locale])

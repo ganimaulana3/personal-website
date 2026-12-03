@@ -26,7 +26,7 @@ export const idDictionary = {
         description: "Saya seorang D3 Teknik Informatika yang bersemangat dalam membangun aplikasi modern, baik di web maupun mobile.",
         viewProjects: "Lihat Proyek",
         contactMe: "Hubungi Saya",
-        downloadCv: "Download CV",
+        downloadCv: "Unduh CV",
         viewProjectsShort: "Proyek",
         contactMeShort: "Kontak",
         downloadCvShort: "CV",

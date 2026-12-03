@@ -38,6 +38,8 @@ export type ProfileTranslationMinAggregateOutputType = {
   description: string | null
   availableText: string | null
   aboutText: string | null
+  educationText: string | null
+  educationTextShort: string | null
 }
 
 export type ProfileTranslationMaxAggregateOutputType = {
@@ -54,6 +56,8 @@ export type ProfileTranslationMaxAggregateOutputType = {
   description: string | null
   availableText: string | null
   aboutText: string | null
+  educationText: string | null
+  educationTextShort: string | null
 }
 
 export type ProfileTranslationCountAggregateOutputType = {
@@ -70,6 +74,8 @@ export type ProfileTranslationCountAggregateOutputType = {
   description: number
   availableText: number
   aboutText: number
+  educationText: number
+  educationTextShort: number
   _all: number
 }
 
@@ -88,6 +94,8 @@ export type ProfileTranslationMinAggregateInputType = {
   description?: true
   availableText?: true
   aboutText?: true
+  educationText?: true
+  educationTextShort?: true
 }
 
 export type ProfileTranslationMaxAggregateInputType = {
@@ -104,6 +112,8 @@ export type ProfileTranslationMaxAggregateInputType = {
   description?: true
   availableText?: true
   aboutText?: true
+  educationText?: true
+  educationTextShort?: true
 }
 
 export type ProfileTranslationCountAggregateInputType = {
@@ -120,6 +130,8 @@ export type ProfileTranslationCountAggregateInputType = {
   description?: true
   availableText?: true
   aboutText?: true
+  educationText?: true
+  educationTextShort?: true
   _all?: true
 }
 
@@ -209,6 +221,8 @@ export type ProfileTranslationGroupByOutputType = {
   description: string | null
   availableText: string | null
   aboutText: string | null
+  educationText: string | null
+  educationTextShort: string | null
   _count: ProfileTranslationCountAggregateOutputType | null
   _min: ProfileTranslationMinAggregateOutputType | null
   _max: ProfileTranslationMaxAggregateOutputType | null
@@ -246,6 +260,8 @@ export type ProfileTranslationWhereInput = {
   description?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
   availableText?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
   aboutText?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
+  educationText?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
+  educationTextShort?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
   profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
 }
 
@@ -263,6 +279,8 @@ export type ProfileTranslationOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   availableText?: Prisma.SortOrderInput | Prisma.SortOrder
   aboutText?: Prisma.SortOrderInput | Prisma.SortOrder
+  educationText?: Prisma.SortOrderInput | Prisma.SortOrder
+  educationTextShort?: Prisma.SortOrderInput | Prisma.SortOrder
   profile?: Prisma.ProfileOrderByWithRelationInput
 }
 
@@ -284,6 +302,8 @@ export type ProfileTranslationWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
   availableText?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
   aboutText?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
+  educationText?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
+  educationTextShort?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
   profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
 }, "id" | "profileId_locale">
 
@@ -301,6 +321,8 @@ export type ProfileTranslationOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   availableText?: Prisma.SortOrderInput | Prisma.SortOrder
   aboutText?: Prisma.SortOrderInput | Prisma.SortOrder
+  educationText?: Prisma.SortOrderInput | Prisma.SortOrder
+  educationTextShort?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ProfileTranslationCountOrderByAggregateInput
   _max?: Prisma.ProfileTranslationMaxOrderByAggregateInput
   _min?: Prisma.ProfileTranslationMinOrderByAggregateInput
@@ -323,6 +345,8 @@ export type ProfileTranslationScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"ProfileTranslation"> | string | null
   availableText?: Prisma.StringNullableWithAggregatesFilter<"ProfileTranslation"> | string | null
   aboutText?: Prisma.StringNullableWithAggregatesFilter<"ProfileTranslation"> | string | null
+  educationText?: Prisma.StringNullableWithAggregatesFilter<"ProfileTranslation"> | string | null
+  educationTextShort?: Prisma.StringNullableWithAggregatesFilter<"ProfileTranslation"> | string | null
 }
 
 export type ProfileTranslationCreateInput = {
@@ -338,6 +362,8 @@ export type ProfileTranslationCreateInput = {
   description?: string | null
   availableText?: string | null
   aboutText?: string | null
+  educationText?: string | null
+  educationTextShort?: string | null
   profile: Prisma.ProfileCreateNestedOneWithoutTranslationsInput
 }
 
@@ -355,6 +381,8 @@ export type ProfileTranslationUncheckedCreateInput = {
   description?: string | null
   availableText?: string | null
   aboutText?: string | null
+  educationText?: string | null
+  educationTextShort?: string | null
 }
 
 export type ProfileTranslationUpdateInput = {
@@ -370,6 +398,8 @@ export type ProfileTranslationUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aboutText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationTextShort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profile?: Prisma.ProfileUpdateOneRequiredWithoutTranslationsNestedInput
 }
 
@@ -387,6 +417,8 @@ export type ProfileTranslationUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aboutText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationTextShort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ProfileTranslationCreateManyInput = {
@@ -403,6 +435,8 @@ export type ProfileTranslationCreateManyInput = {
   description?: string | null
   availableText?: string | null
   aboutText?: string | null
+  educationText?: string | null
+  educationTextShort?: string | null
 }
 
 export type ProfileTranslationUpdateManyMutationInput = {
@@ -418,6 +452,8 @@ export type ProfileTranslationUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aboutText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationTextShort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ProfileTranslationUncheckedUpdateManyInput = {
@@ -434,6 +470,8 @@ export type ProfileTranslationUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aboutText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationTextShort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ProfileTranslationListRelationFilter = {
@@ -465,6 +503,8 @@ export type ProfileTranslationCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   availableText?: Prisma.SortOrder
   aboutText?: Prisma.SortOrder
+  educationText?: Prisma.SortOrder
+  educationTextShort?: Prisma.SortOrder
 }
 
 export type ProfileTranslationMaxOrderByAggregateInput = {
@@ -481,6 +521,8 @@ export type ProfileTranslationMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   availableText?: Prisma.SortOrder
   aboutText?: Prisma.SortOrder
+  educationText?: Prisma.SortOrder
+  educationTextShort?: Prisma.SortOrder
 }
 
 export type ProfileTranslationMinOrderByAggregateInput = {
@@ -497,6 +539,8 @@ export type ProfileTranslationMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   availableText?: Prisma.SortOrder
   aboutText?: Prisma.SortOrder
+  educationText?: Prisma.SortOrder
+  educationTextShort?: Prisma.SortOrder
 }
 
 export type ProfileTranslationCreateNestedManyWithoutProfileInput = {
@@ -554,6 +598,8 @@ export type ProfileTranslationCreateWithoutProfileInput = {
   description?: string | null
   availableText?: string | null
   aboutText?: string | null
+  educationText?: string | null
+  educationTextShort?: string | null
 }
 
 export type ProfileTranslationUncheckedCreateWithoutProfileInput = {
@@ -569,6 +615,8 @@ export type ProfileTranslationUncheckedCreateWithoutProfileInput = {
   description?: string | null
   availableText?: string | null
   aboutText?: string | null
+  educationText?: string | null
+  educationTextShort?: string | null
 }
 
 export type ProfileTranslationCreateOrConnectWithoutProfileInput = {
@@ -614,6 +662,8 @@ export type ProfileTranslationScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
   availableText?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
   aboutText?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
+  educationText?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
+  educationTextShort?: Prisma.StringNullableFilter<"ProfileTranslation"> | string | null
 }
 
 export type ProfileTranslationCreateManyProfileInput = {
@@ -629,6 +679,8 @@ export type ProfileTranslationCreateManyProfileInput = {
   description?: string | null
   availableText?: string | null
   aboutText?: string | null
+  educationText?: string | null
+  educationTextShort?: string | null
 }
 
 export type ProfileTranslationUpdateWithoutProfileInput = {
@@ -644,6 +696,8 @@ export type ProfileTranslationUpdateWithoutProfileInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aboutText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationTextShort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ProfileTranslationUncheckedUpdateWithoutProfileInput = {
@@ -659,6 +713,8 @@ export type ProfileTranslationUncheckedUpdateWithoutProfileInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aboutText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationTextShort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ProfileTranslationUncheckedUpdateManyWithoutProfileInput = {
@@ -674,6 +730,8 @@ export type ProfileTranslationUncheckedUpdateManyWithoutProfileInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aboutText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationTextShort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -692,6 +750,8 @@ export type ProfileTranslationSelect<ExtArgs extends runtime.Types.Extensions.In
   description?: boolean
   availableText?: boolean
   aboutText?: boolean
+  educationText?: boolean
+  educationTextShort?: boolean
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["profileTranslation"]>
 
@@ -709,6 +769,8 @@ export type ProfileTranslationSelectCreateManyAndReturn<ExtArgs extends runtime.
   description?: boolean
   availableText?: boolean
   aboutText?: boolean
+  educationText?: boolean
+  educationTextShort?: boolean
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["profileTranslation"]>
 
@@ -726,6 +788,8 @@ export type ProfileTranslationSelectUpdateManyAndReturn<ExtArgs extends runtime.
   description?: boolean
   availableText?: boolean
   aboutText?: boolean
+  educationText?: boolean
+  educationTextShort?: boolean
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["profileTranslation"]>
 
@@ -743,9 +807,11 @@ export type ProfileTranslationSelectScalar = {
   description?: boolean
   availableText?: boolean
   aboutText?: boolean
+  educationText?: boolean
+  educationTextShort?: boolean
 }
 
-export type ProfileTranslationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "locale" | "metaTitle" | "metaDescription" | "greeting" | "firstName" | "lastName" | "nameSuffix" | "tagline" | "description" | "availableText" | "aboutText", ExtArgs["result"]["profileTranslation"]>
+export type ProfileTranslationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "locale" | "metaTitle" | "metaDescription" | "greeting" | "firstName" | "lastName" | "nameSuffix" | "tagline" | "description" | "availableText" | "aboutText" | "educationText" | "educationTextShort", ExtArgs["result"]["profileTranslation"]>
 export type ProfileTranslationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }
@@ -775,6 +841,8 @@ export type $ProfileTranslationPayload<ExtArgs extends runtime.Types.Extensions.
     description: string | null
     availableText: string | null
     aboutText: string | null
+    educationText: string | null
+    educationTextShort: string | null
   }, ExtArgs["result"]["profileTranslation"]>
   composites: {}
 }
@@ -1212,6 +1280,8 @@ export interface ProfileTranslationFieldRefs {
   readonly description: Prisma.FieldRef<"ProfileTranslation", 'String'>
   readonly availableText: Prisma.FieldRef<"ProfileTranslation", 'String'>
   readonly aboutText: Prisma.FieldRef<"ProfileTranslation", 'String'>
+  readonly educationText: Prisma.FieldRef<"ProfileTranslation", 'String'>
+  readonly educationTextShort: Prisma.FieldRef<"ProfileTranslation", 'String'>
 }
     
 

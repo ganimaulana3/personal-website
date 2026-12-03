@@ -14,6 +14,7 @@ import {
   Send,
   UserRound,
   Globe,
+  type LucideIcon,
 } from "lucide-react";
 import { Github, Linkedin, Instagram, Tiktok, Youtube, Discord } from "@/components/ShadcnIcons";
 import ShiningStars from "@/components/ShiningStars";
@@ -26,6 +27,7 @@ import type { getProfile } from "@/lib/profile";
 import type { SkillData } from "@/lib/skills";
 import {
   getTimelinePreviewItems,
+  resolveTimelineText,
   type TimelineItemData,
 } from "@/lib/timeline";
 
@@ -58,38 +60,71 @@ export default function HomeContent({
   profile,
   timelineItems,
   skills,
+  stats: statValues,
 }: {
   profile: ProfileData;
   timelineItems?: TimelineItemData[];
   skills?: SkillData[];
+  stats?: { projects?: number; experience?: number };
 }) {
   const { dict, locale } = useI18n();
   const isJp = locale === "jp";
 
-  const stats = [
-    {
-      label: dict.home.stats.projects,
-      value: dict.home.stats.projectsValue,
-      icon: CodeXml,
-    },
-    {
-      label: dict.home.stats.experience,
-      shortLabel: dict.home.stats.experienceShort,
-      value: dict.home.stats.experienceValue,
-      icon: CalendarDays,
-    },
-    {
-      label: dict.home.stats.education,
-      value: dict.home.stats.educationValue,
-      valueClass: "text-[13px]",
-      icon: GraduationCap,
-    },
-  ];
+  // Stat pendidikan: judul item education pertama (tertinggi) sesuai locale
+  const educationItem = (timelineItems ?? []).find((i) => i.type === "education");
+  const educationTitle = educationItem
+    ? resolveTimelineText(educationItem, locale, "title")
+    : null;
 
   const translation =
     profile?.translations?.find((t) => t.locale === locale) ??
     profile?.translations?.find((t) => t.locale === "id") ??
     profile?.translations?.[0];
+
+  const educationValue =
+    translation?.educationText?.trim() ||
+    educationTitle ||
+    dict.home.stats.educationValue;
+  const educationShortValue =
+    translation?.educationTextShort?.trim() || educationValue;
+
+  // JP pakai counter "件" (project) / "年" (tahun); locale lain pakai "+".
+  const formatStatValue = (n: number, unit: string) =>
+    isJp ? `${n}${unit}以上` : `${n}+`;
+
+  const stats: {
+    label: string;
+    shortLabel?: string;
+    value: string;
+    shortValue?: string;
+    valueClass?: string;
+    icon: LucideIcon;
+  }[] = [
+    {
+      label: dict.home.stats.projects,
+      value:
+        statValues?.projects !== undefined
+          ? formatStatValue(statValues.projects, "件")
+          : dict.home.stats.projectsValue,
+      icon: CodeXml,
+    },
+    {
+      label: dict.home.stats.experience,
+      shortLabel: dict.home.stats.experienceShort,
+      value:
+        statValues?.experience !== undefined
+          ? formatStatValue(statValues.experience, "年")
+          : dict.home.stats.experienceValue,
+      icon: CalendarDays,
+    },
+    {
+      label: dict.home.stats.education,
+      value: educationValue,
+      shortValue: educationShortValue,
+      valueClass: "text-[13px]",
+      icon: GraduationCap,
+    },
+  ];
 
   const hero = {
     available: translation?.availableText ?? dict.hero.available,
@@ -248,17 +283,19 @@ export default function HomeContent({
               >
                 {/* ===== Versi MOBILE ===== */}
                 <div className="md:hidden">
-                  <div className="flex items-center justify-center gap-1.5">
+                  <div className="flex items-center">
                     <div className="flex h-7 w-7 shrink-0 items-center justify-center text-brand dark:text-brand-soft">
                       <Icon className="h-4 w-4" />
                     </div>
                     <p
-                      className={`whitespace-nowrap font-extrabold text-slate-900 dark:text-slate-100 ${stat.valueClass ?? (isJp ? "text-xs" : "text-sm")}`}
+                      key={locale}
+                      title={stat.shortValue ?? stat.value}
+                      className={`animate-in fade-in whitespace-nowrap font-extrabold text-slate-900 duration-300 dark:text-slate-100 ${stat.valueClass ?? (isJp ? "text-xs" : "text-sm")}`}
                     >
-                      {stat.value}
+                      {stat.shortValue ?? stat.value}
                     </p>
                   </div>
-                  <p className="mt-1.5 text-center text-[10px] leading-tight text-slate-500 dark:text-mist">
+                  <p className="ml-2 text-[10px] leading-tight text-slate-500 dark:text-mist">
                     {stat.shortLabel ?? stat.label}
                   </p>
                 </div>
@@ -269,7 +306,11 @@ export default function HomeContent({
                     <Icon className="h-10 w-10" />
                   </div>
                   <div className="min-w-0">
-                    <p className={`whitespace-nowrap font-extrabold text-slate-900 dark:text-slate-100 ${isJp ? "text-xl" : "text-2xl"}`}>
+                    <p
+                      key={locale}
+                      title={stat.value}
+                      className={`animate-in fade-in whitespace-nowrap font-extrabold text-slate-900 duration-300 dark:text-slate-100 ${isJp ? "text-xl" : "text-2xl"}`}
+                    >
                       {stat.value}
                     </p>
                     <p className="truncate text-xs text-slate-500 dark:text-mist">{stat.label}</p>

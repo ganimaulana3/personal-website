@@ -24,6 +24,8 @@ function buildEmptyTranslations(): Record<Locale, ProfileTranslationInput> {
       description: "",
       availableText: "",
       aboutText: "",
+      educationText: "",
+      educationTextShort: "",
     };
   }
   return map;
@@ -58,6 +60,8 @@ async function ProfileLoader() {
           description: found.description ?? "",
           availableText: found.availableText ?? "",
           aboutText: found.aboutText ?? "",
+          educationText: found.educationText ?? "",
+          educationTextShort: found.educationTextShort ?? "",
         };
       }
     }
