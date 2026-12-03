@@ -37,9 +37,9 @@ export default function Topbar() {
                             height={36}
                             className="h-9 w-9 rounded-xl object-cover"
                         />
-                        <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                        {/* <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                             Gani Maulana
-                        </span>
+                        </span> */}
                     </Link>
                 )}
 

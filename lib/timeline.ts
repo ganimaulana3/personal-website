@@ -110,6 +110,23 @@ export function resolveTimelineText(
   return value?.trim() ? value : item[field];
 }
 
+// Ambil tahun paling awal dari field `year` item timeline
+// (format bebas: "2025", "2023 - 2026", dst).
+export function earliestTimelineYear(
+  items: TimelineItemData[],
+  type: TimelineType
+): number | null {
+  let earliest: number | null = null;
+  for (const item of items) {
+    if (item.type !== type) continue;
+    for (const match of item.year.matchAll(/(19|20)\d{2}/g)) {
+      const year = Number(match[0]);
+      if (earliest === null || year < earliest) earliest = year;
+    }
+  }
+  return earliest;
+}
+
 export interface TimelineCardItem {
   year: string;
   title: string;

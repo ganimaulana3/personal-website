@@ -120,12 +120,12 @@ export default function ProjectsContent({
     return (
         <BackgroundFX>
             {/* Section Hero / Header */}
-            <section className="relative overflow-hidden">
+            <section className="relative z-10 mx-auto max-w-6xl space-y-6 md:space-y-8">
                 <div className="mx-auto max-w-6xl">
                     <div className="flex flex-col-reverse items-start justify-between gap-8 md:flex-row md:items-center">
 
                         {/* Kolom Kiri: Teks & Deskripsi */}
-                        <div className="z-10 flex max-w-xl flex-col space-y-1.5">
+                        <div className="flex max-w-[235px] flex-col space-y-1.5 sm:max-w-md md:max-w-xl md:space-y-2.5">
                             {/* Sub-judul dengan aksen garis miring */}
                             <div className="flex items-center gap-2">
                                 <span

@@ -149,9 +149,9 @@ export function ContactContent() {
     return (
         <BackgroundFX>
             {/* Hero Section */}
-            <section className="relative mt-6">
+            <section className="relative z-10 mx-auto max-w-6xl space-y-6 md:space-y-8">
                 <div className="mx-auto max-w-6xl">
-                    <div className="flex flex-col items-start space-y-1.5">
+                    <div className="flex max-w-[235px] flex-col space-y-1.5 sm:max-w-md md:max-w-xl md:space-y-2.5">
 
                         {/* Sub-judul dengan aksen garis miring */}
                         <div className="flex items-center gap-2">

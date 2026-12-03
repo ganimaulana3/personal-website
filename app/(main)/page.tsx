@@ -5,21 +5,7 @@ import { getSkills } from "@/lib/skills-server";
 import { getTimelineItems } from "@/lib/timeline-server";
 import { getPublishedProjectCount } from "@/lib/projects";
 import { LANG_COOKIE_NAME, normalizeLocale } from "@/lib/i18n";
-import type { TimelineItemData, TimelineType } from "@/lib/timeline";
-
-// Ambil tahun paling awal dari field `year` item timeline
-// (format bebas: "2025", "2023 - 2026", dst).
-function earliestYear(items: TimelineItemData[], type: TimelineType): number | null {
-  let earliest: number | null = null;
-  for (const item of items) {
-    if (item.type !== type) continue;
-    for (const match of item.year.matchAll(/(19|20)\d{2}/g)) {
-      const year = Number(match[0]);
-      if (earliest === null || year < earliest) earliest = year;
-    }
-  }
-  return earliest;
-}
+import { earliestTimelineYear } from "@/lib/timeline";
 
 export default async function Home() {
   const cookieStore = await cookies();
@@ -32,7 +18,7 @@ export default async function Home() {
   ]);
 
   const items = timelineItems ?? [];
-  const careerStart = earliestYear(items, "career");
+  const careerStart = earliestTimelineYear(items, "career");
   const experienceYears =
     careerStart !== null ? new Date().getFullYear() - careerStart : null;
 
