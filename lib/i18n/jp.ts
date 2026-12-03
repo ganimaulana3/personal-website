@@ -56,5 +56,21 @@ export const jpDictionary = {
         aboutText: "Web・モバイルエンジニアのガニ・マウラナ（Gani Maulana）です。情報工学の準学士号を取得しており、ReactやNext.jsを用いたフロントエンド開発を中心に、モダンなアプリケーション開発に取り組んでいます。",
         learnMore: "詳細を見る",
         skillsTitle: "スキル",
+    },
+    skills: {
+        mainTitle: "保有スキル",
+        subTitle: "スキル",
+        description: "学習やプロジェクト、そして実務経験を通じて培ってきたスキルセットです。",
+        cardTitle: "スキルレベル概要",
+        graphTitle: "総合習熟度",
+        level: {
+            advanced: "上級",
+            intermediate: "中級",
+            basic: "初級",
+        },
+        titleMotivation: {
+            title: "常に学び続ける",
+            description: "より良いソリューションを構築するため、日々スキルを磨き続けています",
+        }
     }
 } as const;

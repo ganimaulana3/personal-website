@@ -56,5 +56,21 @@ export const idDictionary = {
         aboutText: "Saya Gani Maulana, mahasiswa D3 Teknik Informatika yang passionate membangun aplikasi web dan mobile modern. Fokus saya di frontend development dengan React dan Next.js, serta mobile development.",
         learnMore: "Pelajari Lebih Lanjut",
         skillsTitle: "Keahlian",
+    },
+    skills: {
+        mainTitle: "Keahlian Saya",
+        subTitle: "Keahlian",
+        description: "Sebuah set keahlian yang telah saya kembangkan melalui belajar, proyek, dan pengalaman praktis.",
+        cardTitle: "Ringkasan Tingkat Keahlian",
+        graphTitle: "Tingkat Penguasaan Keseluruhan",
+        level: {
+            advanced: "Mahir",
+            intermediate: "Menengah",
+            basic: "Dasar",
+        },
+        titleMotivation: {
+            title: "Terus Belajar",
+            description: "Terus meningkatkan keahlian saya untuk membangun solusi yang lebih baik.",
+        }
     }
 } as const;

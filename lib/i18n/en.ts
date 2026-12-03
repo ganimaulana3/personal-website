@@ -56,5 +56,21 @@ export const enDictionary = {
         aboutText: "I'm Gani Maulana, an Associate Degree (D3) student in Informatics Engineering passionate about building modern web and mobile applications. My focus is on frontend development with React and Next.js, as well as mobile development.",
         learnMore: "Learn More",
         skillsTitle: "Skills",
+    },
+    skills: {
+        mainTitle: "My Skills",
+        subTitle: "Skills",
+        description: "A set of skills I've developed through learning, projects, and practical experience.",
+        cardTitle: "Skill Proficiency Overview",
+        graphTitle: "Overall Proficiency",
+        level: {
+            advanced: "Advanced",
+            intermediate: "Intermediate",
+            basic: "Basic",
+        },
+        titleMotivation: {
+            title: "Always Learning",
+            description: "Continuously improving my skills to build better solutions.",
+        }
     }
 } as const;

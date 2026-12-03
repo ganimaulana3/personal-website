@@ -50,19 +50,19 @@ const FALLBACK_ICON = CircleHelp as unknown as SkillIconComponent;
 
 const PROFICIENCY_BANDS = [
   {
-    label: "Advanced",
+    levelKey: "advanced",
     range: "(70–100%)",
     dotClass: "bg-brand-soft shadow-[0_0_8px_rgba(142,117,255,0.8)]",
     match: (level: number) => level >= 70,
   },
   {
-    label: "Intermediate",
+    levelKey: "intermediate",
     range: "(40–69%)",
     dotClass: "bg-brand",
     match: (level: number) => level >= 40 && level < 70,
   },
   {
-    label: "Basic",
+    levelKey: "basic",
     range: "(1–39%)",
     dotClass: "bg-slate-400 dark:bg-mist/50",
     match: (level: number) => level > 0 && level < 40,
@@ -83,8 +83,15 @@ function toViewSkill(skill: SkillData): ViewSkill {
 }
 
 export default function SkillsContent({ data }: { data?: SkillsPageData }) {
-  const { locale } = useI18n();
+  const { dict, locale } = useI18n();
   const [activeCategory, setActiveCategory] = useState("all");
+
+  const mainTitle = dict.skills.subTitle;
+  const titleAccentIndex = mainTitle.lastIndexOf(" ");
+  const titleStart =
+    titleAccentIndex > 0 ? mainTitle.slice(0, titleAccentIndex + 1) : "";
+  const titleAccent =
+    titleAccentIndex > 0 ? mainTitle.slice(titleAccentIndex + 1) : mainTitle;
 
   const categories: ViewCategory[] = [
     { id: "all", label: "All", icon: LayoutGrid },
@@ -140,20 +147,19 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
                 {"//"}
               </span>
               <h2 className="text-xs font-semibold tracking-wide text-slate-600 transition-colors duration-300 dark:text-mist sm:text-sm">
-                My Skills
+                {dict.skills.mainTitle}
               </h2>
             </div>
 
             <h1 className="text-3xl font-bold leading-tight text-slate-900 transition-colors dark:text-white sm:text-4xl md:text-6xl md:font-extrabold md:leading-[1.05] md:tracking-tight">
-              Ski
+              {titleStart}
               <span className="bg-gradient-to-r from-brand to-brand-soft bg-clip-text text-transparent">
-                lls
+                {titleAccent}
               </span>
             </h1>
 
             <p className="text-xs leading-relaxed text-slate-500 transition-colors dark:text-mist md:text-base">
-              A set of skills I&apos;ve developed through study, projects, and
-              real-world experience.
+              {dict.skills.description}
             </p>
           </div>
         </section>
@@ -230,7 +236,7 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
                 </div>
 
                 <span className="rounded-full border border-slate-200 bg-white/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 backdrop-blur-md dark:border-line dark:bg-surface-2/80 dark:text-mist sm:px-3 sm:py-1 sm:text-xs">
-                  {group.items.length} Skills
+                  {group.items.length} {dict.skills.subTitle}
                 </span>
               </div>
 
@@ -291,7 +297,7 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
           <div className="relative mb-5 flex items-center gap-2.5">
             <Star className="h-4 w-4 fill-brand text-brand dark:fill-brand-soft dark:text-brand-soft sm:h-5 sm:w-5" />
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white sm:text-base md:text-lg">
-              Skill Proficiency Overview
+              {dict.skills.cardTitle}
             </h3>
           </div>
 
@@ -305,7 +311,7 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
                   <svg
                     className="h-full w-full -rotate-90"
                     viewBox="0 0 104 104"
-                    aria-label={`${overallProficiency}% Overall Proficiency`}
+                    aria-label={`${overallProficiency}% ${dict.skills.graphTitle}`}
                   >
                     <defs>
                       <linearGradient
@@ -346,7 +352,7 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
                       {overallProficiency}%
                     </span>
                     <span className="max-w-[64px] text-[9px] font-medium leading-tight text-slate-500 dark:text-mist">
-                      Overall Proficiency
+                      {dict.skills.graphTitle}
                     </span>
                   </div>
                 </div>
@@ -363,7 +369,7 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
                     : "0%";
                   return (
                     <div
-                      key={band.label}
+                      key={band.levelKey}
                       className="flex items-center justify-between gap-4 text-xs sm:text-sm"
                     >
                       <div className="flex items-center gap-2.5">
@@ -373,7 +379,7 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
                         />
                         <div className="flex flex-col leading-tight sm:flex-row sm:items-baseline sm:gap-1.5">
                           <span className="font-medium text-slate-700 dark:text-slate-200">
-                            {band.label}
+                            {dict.skills.level[band.levelKey]}
                           </span>
                           <span className="text-[11px] text-slate-400 dark:text-mist/80">
                             {band.range}
@@ -401,10 +407,10 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
                 <Rocket className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
               <h4 className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
-                Always Learning
+                {dict.skills.titleMotivation.title}
               </h4>
               <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-mist sm:text-xs">
-                Continuously improving my skills to build better solutions.
+                {dict.skills.titleMotivation.description}
               </p>
             </div>
           </div>
