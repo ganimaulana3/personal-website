@@ -380,7 +380,7 @@ export default function HomeContent({
                   </h2>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-mist md:text-sm">
-                  {dict.home.aboutText}
+                  {translation?.aboutText ?? dict.home.aboutText}
                 </p>
                 <Link
                   href="/about"
