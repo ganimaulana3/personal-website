@@ -52,7 +52,7 @@ export const jpDictionary = {
             { year: "2023 - 2026", title: "情報工学 準学士課程", subtitle: "ディアン・ヌスワントロ大学" },
             { year: "2020 – 2023", title: "バンジャール第1国立職業高校", subtitle: "ソフトウェア工学科" },
         ],
-        aboutTitle: "プロフィール",
+        aboutTitle: "私について",
         aboutText: "Web・モバイルエンジニアのガニ・マウラナ（Gani Maulana）です。情報工学の準学士号を取得しており、ReactやNext.jsを用いたフロントエンド開発を中心に、モダンなアプリケーション開発に取り組んでいます。",
         learnMore: "詳細を見る",
         skillsTitle: "スキル",

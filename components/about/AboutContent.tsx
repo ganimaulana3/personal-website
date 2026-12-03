@@ -1,7 +1,7 @@
 "use client"
 
 import { useI18n } from "@/components/global/I18nProvider";
-import { Code2, Palette, Zap, FolderClosed, Calendar, GraduationCap, Rocket, ArrowRight, Briefcase } from "lucide-react";
+import { Code2, Palette, Zap, FolderClosed, Calendar, GraduationCap, Rocket, ArrowRight, Briefcase, type LucideIcon } from "lucide-react";
 import BackgroundFX from "./BackgroundFX";
 import TimelineCard from "../TimelineCard";
 import {
@@ -86,8 +86,16 @@ export default function AboutContent({
         translation?.educationText?.trim() ||
         educationTitle ||
         dict.home.stats.educationValue;
+    const educationShortValue =
+        translation?.educationTextShort?.trim() || educationValue;
 
-    const stats = [
+    const stats: {
+        value: string;
+        shortValue?: string;
+        label: string;
+        shortLabel?: string;
+        icon: LucideIcon;
+    }[] = [
         {
             value:
                 statValues?.projects !== undefined
@@ -102,10 +110,12 @@ export default function AboutContent({
                     ? formatStatValue(statValues.experience, "年")
                     : dict.home.stats.experienceValue,
             label: dict.home.stats.experience,
+            shortLabel: dict.home.stats.experienceShort,
             icon: Calendar,
         },
         {
             value: educationValue,
+            shortValue: educationShortValue,
             label: dict.home.stats.education,
             icon: GraduationCap,
         },
@@ -151,7 +161,7 @@ export default function AboutContent({
                         <div className="h-[2px] w-12 rounded-full bg-brand dark:bg-brand-soft" />
                     </div>
 
-                    <p className="pt-2 text-xs leading-relaxed text-slate-500 transition-colors duration-300 dark:text-mist/80 sm:text-sm md:text-base">
+                    <p className="relative z-10 pt-2 text-xs leading-relaxed text-slate-500 transition-colors duration-300 dark:text-mist/80 sm:text-sm md:text-base">
                         {hero.description}
                     </p>
                 </div>
@@ -202,11 +212,21 @@ export default function AboutContent({
                             >
                                 <Icon className="mb-2 h-6 w-6 text-brand dark:text-brand-soft sm:mb-3 sm:h-7 sm:w-7" />
                                 <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl md:text-3xl">
-                                    {stat.value}
+                                    <span className="sm:hidden">
+                                        {stat.shortValue ?? stat.value}
+                                    </span>
+                                    <span className="hidden sm:inline">
+                                        {stat.value}
+                                    </span>
                                 </span>
                                 {stat.label && (
                                     <span className="mt-1 text-[11px] font-medium text-slate-500 dark:text-mist sm:text-xs md:text-sm">
-                                        {stat.label}
+                                        <span className="sm:hidden">
+                                            {stat.shortLabel ?? stat.label}
+                                        </span>
+                                        <span className="hidden sm:inline">
+                                            {stat.label}
+                                        </span>
                                     </span>
                                 )}
                             </div>
@@ -224,7 +244,7 @@ export default function AboutContent({
                         aria-hidden="true"
                     >{"//"}</span>
                     <h3 className="text-base font-semibold tracking-wide text-slate-800 transition-colors duration-300 dark:text-white sm:text-lg">
-                        My Story
+                        {dict.home.aboutTitle}
                     </h3>
                 </div>
 
