@@ -72,5 +72,22 @@ export const enDictionary = {
             title: "Always Learning",
             description: "Continuously improving my skills to build better solutions.",
         }
+    },
+    projects: {
+        subTitle: "My Projects",
+        mainTitle: "Projects",
+        description: "A collection of projects I've built throughout my journey as a developer.",
+        filters: {
+            all: "All",
+            web: "Web",
+            mobile: "Mobile",
+            others: "Others",
+        },
+        featured: "Featured",
+        cta: {
+            title: "Have a Project in Mind?",
+            description: "I'm always open to collaborating on other exciting projects.",
+            button: "Contact Me",
+        }
     }
 } as const;

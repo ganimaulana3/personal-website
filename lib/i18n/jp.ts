@@ -72,5 +72,22 @@ export const jpDictionary = {
             title: "常に学び続ける",
             description: "より良いソリューションを構築するため、日々スキルを磨き続けています",
         }
+    },
+    projects: {
+        subTitle: "制作実績",
+        mainTitle: "プロジェクト",
+        description: "開発者としての歩みの中で構築してきたプロジェクトの一覧です。",
+        filters: {
+            all: "すべて",
+            web: "ウェブ",
+            mobile: "モバイル",
+            others: "その他",
+        },
+        featured: "おすすめ",
+        cta: {
+            title: "プロジェクトのご相談がありますか",
+            description: "他にも魅力的なプロジェクトでのコラボレーションをいつでも歓迎しています。",
+            button: "お問い合わせ",
+        }
     }
 } as const;

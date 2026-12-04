@@ -11,14 +11,12 @@ import type { ProjectCategory, ProjectSummary } from "@/lib/projects";
 type CategoryId = "all" | ProjectCategory;
 interface CategoryItem {
     id: CategoryId;
-    label: string;
     icon: React.ReactNode;
 }
 
 const CATEGORIES: CategoryItem[] = [
     {
         id: "all",
-        label: "All",
         icon: (
             <svg
                 viewBox="0 0 24 24"
@@ -38,7 +36,6 @@ const CATEGORIES: CategoryItem[] = [
     },
     {
         id: "web",
-        label: "Web",
         icon: (
             <svg
                 viewBox="0 0 24 24"
@@ -57,7 +54,6 @@ const CATEGORIES: CategoryItem[] = [
     },
     {
         id: "mobile",
-        label: "Mobile",
         icon: (
             <svg
                 viewBox="0 0 24 24"
@@ -75,7 +71,6 @@ const CATEGORIES: CategoryItem[] = [
     },
     {
         id: "others",
-        label: "Others",
         icon: (
             <svg
                 viewBox="0 0 24 24"
@@ -101,7 +96,18 @@ export default function ProjectsContent({
 }) {
     const [activeCategory, setActiveCategory] = useState<CategoryId>("all");
     const [playingProject, setPlayingProject] = useState<ProjectSummary | null>(null);
-    const { locale } = useI18n();
+    const { dict, locale } = useI18n();
+
+    const mainTitle = dict.projects.mainTitle;
+    const titleAccentIndex = dict.projects.mainTitle.lastIndexOf(" ");
+    const titleStart =
+        titleAccentIndex > 0
+            ? dict.projects.mainTitle.slice(0, titleAccentIndex + 1)
+            : "";
+    const titleAccent =
+        titleAccentIndex > 0
+            ? dict.projects.mainTitle.slice(titleAccentIndex + 1)
+            : dict.projects.mainTitle;
 
     const filteredProjects =
         activeCategory === "all"
@@ -133,22 +139,21 @@ export default function ProjectsContent({
                                     aria-hidden="true"
                                 >{"//"}</span>
                                 <h2 className="text-xs font-semibold text-slate-600 tracking-wide transition-colors duration-300 dark:text-mist sm:text-sm">
-                                    My Projects
+                                    {dict.projects.subTitle}
                                 </h2>
                             </div>
 
                             {/* Judul Utama */}
                             <h1 className="text-2xl font-bold leading-tight text-slate-900 transition-colors dark:text-white md:text-6xl md:font-extrabold md:leading-[1.05] md:tracking-tight">
-                                Proj
+                                {titleStart}
                                 <span className="bg-gradient-to-r from-brand to-brand-soft bg-clip-text text-transparent">
-                                    ects
+                                    {titleAccent}
                                 </span>
                             </h1>
 
                             {/* Deskripsi Singkat */}
                             <p className="text-xs leading-relaxed text-slate-500 transition-colors dark:text-mist md:text-base">
-                                Kumpulan proyek yang pernah saya bangun selama perjalanan
-                                sebagai developer.
+                                {dict.projects.description}
                             </p>
                         </div>
 
@@ -187,7 +192,7 @@ export default function ProjectsContent({
                                     >
                                         {category.icon}
                                     </span>
-                                    <span>{category.label}</span>
+                                    <span>{dict.projects.filters[category.id]}</span>
                                 </button>
                             );
                         })}
@@ -263,7 +268,7 @@ export default function ProjectsContent({
                                                         >
                                                             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                                                         </svg>
-                                                        Featured
+                                                        {dict.projects.featured}
                                                     </span>
                                                 )}
 
@@ -359,10 +364,10 @@ export default function ProjectsContent({
                                 {/* Teks Judul & Sub-judul */}
                                 <div className="min-w-0">
                                     <h2 className="mb-0.5 text-base font-semibold text-white sm:text-lg">
-                                        Have a Project in Mind?
+                                        {dict.projects.cta.title}
                                     </h2>
                                     <p className="max-w-md truncate text-xs leading-relaxed text-white/80 sm:max-w-lg sm:text-sm">
-                                        Saya selalu terbuka untuk berkolaborasi dalam proyek menarik lainnya.
+                                        {dict.projects.cta.description}
                                     </p>
                                 </div>
                             </div>
@@ -372,7 +377,7 @@ export default function ProjectsContent({
                                 href="/contact"
                                 className="group inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-ink-950 sm:gap-2 sm:px-5 sm:py-2.5"
                             >
-                                <span>Contact Me</span>
+                                <span>{dict.projects.cta.button}</span>
                                 <svg
                                     viewBox="0 0 24 24"
                                     fill="none"

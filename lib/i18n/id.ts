@@ -72,5 +72,22 @@ export const idDictionary = {
             title: "Terus Belajar",
             description: "Terus meningkatkan keahlian saya untuk membangun solusi yang lebih baik.",
         }
+    },
+    projects: {
+        subTitle: "Proyek Saya",
+        mainTitle: "Proyek",
+        description: "Kumpulan proyek yang pernah saya bangun selama perjalanan sebagai developer.",
+        filters: {
+            all: "Semua",
+            web: "Web",
+            mobile: "Mobile",
+            others: "Lainnya",
+        },
+        featured: "Unggulan",
+        cta: {
+            title: "Punya Proyek dalam Pikiran?",
+            description: "Saya selalu terbuka untuk berkolaborasi dalam proyek menarik lainnya.",
+            button: "Hubungi Saya",
+        }
     }
 } as const;
