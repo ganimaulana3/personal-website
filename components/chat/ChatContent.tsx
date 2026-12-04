@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import ReactMarkdown from "react-markdown";
 import {
   Briefcase,
   Code2,
@@ -59,12 +60,17 @@ export default function ChatContent() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const nextIdRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isTyping]);
 
-  const sendMessage = (text: string) => {
+  useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
+
+  const sendMessage = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || isTyping) return;
 
@@ -74,22 +80,70 @@ export default function ChatContent() {
       role: "user",
       content: trimmed,
     };
+    const assistantId = ++nextIdRef.current;
+    const assistantMessage: ChatMessage = {
+      id: `assistant-${assistantId}`,
+      role: "assistant",
+      content: "",
+    };
 
-    setMessages((prev) => [...prev, userMessage]);
+    const history = [...messages, userMessage].map(({ role, content }) => ({
+      role,
+      content,
+    }));
+
+    setMessages((prev) => [...prev, userMessage, assistantMessage]);
     setInput("");
     setIsTyping(true);
 
-    // Placeholder response until AI backend endpoint is connected
-    setTimeout(() => {
-      const assistantId = ++nextIdRef.current;
-      const assistantMessage: ChatMessage = {
-        id: `assistant-${assistantId}`,
-        role: "assistant",
-        content: dict.chat.notReady,
-      };
-      setMessages((prev) => [...prev, assistantMessage]);
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const updateAssistant = (content: string) => {
+      setMessages((prev) =>
+        prev.map((m) => (m.id === assistantMessage.id ? { ...m, content } : m))
+      );
+    };
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history }),
+        signal: controller.signal,
+      });
+
+      if (!res.ok || !res.body) {
+        updateAssistant(
+          res.status === 429 ? dict.chat.rateLimited : dict.chat.error
+        );
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        accumulated += decoder.decode(value, { stream: true });
+        updateAssistant(accumulated);
+      }
+      accumulated += decoder.decode();
+      updateAssistant(accumulated);
+
+      if (!accumulated.trim()) {
+        updateAssistant(dict.chat.error);
+      }
+    } catch (err) {
+      if ((err as Error).name !== "AbortError") {
+        updateAssistant(dict.chat.error);
+      }
+    } finally {
       setIsTyping(false);
-    }, 650);
+      abortRef.current = null;
+    }
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -98,6 +152,7 @@ export default function ChatContent() {
   };
 
   const handleReset = () => {
+    abortRef.current?.abort();
     setMessages([]);
     setIsTyping(false);
     setInput("");
@@ -219,7 +274,9 @@ export default function ChatContent() {
 
               {/* Message List */}
               <div className="flex-1 space-y-4 overflow-y-auto pr-1">
-                {messages.map((msg) => (
+                {messages.map((msg) => {
+                  if (msg.role === "assistant" && !msg.content) return null;
+                  return (
                   <motion.div
                     key={msg.id}
                     initial={{ opacity: 0, y: 8 }}
@@ -239,10 +296,62 @@ export default function ChatContent() {
                         : "rounded-bl-sm border border-slate-200/80 bg-white/90 text-slate-700 backdrop-blur-md dark:border-brand/20 dark:bg-[#16132B]/85 dark:text-slate-200"
                         }`}
                     >
-                      {msg.content}
+                      {msg.role === "assistant" ? (
+                        <ReactMarkdown
+                          components={{
+                            p: ({ children }) => (
+                              <p className="mb-2 last:mb-0">{children}</p>
+                            ),
+                            a: ({ href, children }) => (
+                              <a
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-brand underline decoration-brand/40 underline-offset-2 transition-colors hover:text-brand-soft dark:text-brand-soft dark:hover:text-white"
+                              >
+                                {children}
+                              </a>
+                            ),
+                            img: ({ src, alt }) => (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={typeof src === "string" ? src : ""}
+                                alt={alt ?? ""}
+                                className="mt-2 max-h-56 rounded-xl border border-slate-200 object-cover dark:border-brand/20"
+                              />
+                            ),
+                            ul: ({ children }) => (
+                              <ul className="mb-2 list-disc pl-5 last:mb-0">
+                                {children}
+                              </ul>
+                            ),
+                            ol: ({ children }) => (
+                              <ol className="mb-2 list-decimal pl-5 last:mb-0">
+                                {children}
+                              </ol>
+                            ),
+                            li: ({ children }) => (
+                              <li className="mb-1">{children}</li>
+                            ),
+                            strong: ({ children }) => (
+                              <strong className="font-semibold">{children}</strong>
+                            ),
+                            code: ({ children }) => (
+                              <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.85em] dark:bg-white/10">
+                                {children}
+                              </code>
+                            ),
+                          }}
+                        >
+                          {msg.content}
+                        </ReactMarkdown>
+                      ) : (
+                        msg.content
+                      )}
                     </div>
                   </motion.div>
-                ))}
+                  );
+                })}
 
                 {isTyping && (
                   <div className="flex items-start gap-2.5">

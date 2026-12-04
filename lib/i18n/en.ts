@@ -105,5 +105,8 @@ export const enDictionary = {
         placeholder: "Type a message...",
         empty: "Start a conversation with the AI Assistant.",
         notReady: "The AI assistant isn't connected to a backend yet. Your messages will be answered here.",
+        error: "Sorry, the AI assistant can't respond right now. Please try again later.",
+        rateLimited: "Too many messages. Please wait a moment and try again.",
+        offTopic: "Sorry, I can only help with questions about my portfolio — profile, skills, projects, career, and how to reach me. Anything you'd like to ask about those?",
     }
 } as const;
