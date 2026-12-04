@@ -133,7 +133,7 @@ export async function getChatContext(locale: Locale): Promise<ChatContext> {
   }
 
   const [profile, projects, skillsPage, timeline] = await Promise.all([
-    getProfile(locale),
+    getProfile(),
     getPublishedProjects(),
     getSkillsPageData(),
     getTimelineItems(),

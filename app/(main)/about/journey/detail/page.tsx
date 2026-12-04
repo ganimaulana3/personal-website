@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import DetailContent from "@/components/about/journey/detail-journey/DetailContent";
 import { getTimelineItems } from "@/lib/timeline-server";
 import type { TimelineItemData } from "@/lib/timeline";
@@ -8,7 +9,25 @@ function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export default async function DetailJourney({
+export default function DetailJourney({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-16 text-center text-sm text-slate-500 dark:text-mist">
+          Loading...
+        </div>
+      }
+    >
+      <DetailJourneyContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function DetailJourneyContent({
   searchParams,
 }: {
   searchParams: SearchParams;

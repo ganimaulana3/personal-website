@@ -6,14 +6,14 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
 } from "react";
-import { useRouter } from "next/navigation";
 import {
   DEFAULT_LOCALE,
   LANG_COOKIE_NAME,
   getDictionary,
   htmlLang,
+  normalizeLocale,
   type Dictionary,
   type Locale,
 } from "@/lib/i18n";
@@ -25,6 +25,36 @@ interface I18nContextValue {
 }
 
 const I18nContext = createContext<I18nContextValue | undefined>(undefined);
+
+// Locale dibaca dari cookie di client supaya halaman bisa di-prerender
+// penuh (tanpa cookies() di server). getServerSnapshot mengembalikan
+// DEFAULT_LOCALE saat SSR/hydration; setelah mount React membaca cookie
+// asli dan re-render sinkron sebelum paint — tidak ada flash bahasa.
+const localeListeners = new Set<() => void>();
+let localeCache: Locale | null = null;
+
+function readLocaleCookie(): Locale {
+  const match = document.cookie.match(
+    new RegExp(`(?:^|; )${LANG_COOKIE_NAME}=(id|en|jp)(?:;|$)`)
+  );
+  return normalizeLocale(match?.[1]);
+}
+
+function subscribeLocale(onStoreChange: () => void) {
+  localeListeners.add(onStoreChange);
+  return () => {
+    localeListeners.delete(onStoreChange);
+  };
+}
+
+function getLocaleSnapshot(): Locale {
+  localeCache ??= readLocaleCookie();
+  return localeCache;
+}
+
+function getLocaleServerSnapshot(): Locale {
+  return DEFAULT_LOCALE;
+}
 
 function clearLegacyGoogleTranslateCookies() {
   if (typeof document === "undefined" || !document.cookie.includes("googtrans=")) {
@@ -52,15 +82,12 @@ function clearLegacyGoogleTranslateCookies() {
   }
 }
 
-export function I18nProvider({
-  initialLocale = DEFAULT_LOCALE,
-  children,
-}: {
-  initialLocale?: Locale;
-  children: React.ReactNode;
-}) {
-  const router = useRouter();
-  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+export function I18nProvider({ children }: { children: React.ReactNode }) {
+  const locale = useSyncExternalStore(
+    subscribeLocale,
+    getLocaleSnapshot,
+    getLocaleServerSnapshot
+  );
 
   useEffect(() => {
     document.documentElement.lang = htmlLang(locale);
@@ -70,13 +97,13 @@ export function I18nProvider({
     (nextLocale: Locale) => {
       if (nextLocale === locale) return;
 
+      localeCache = nextLocale;
       document.cookie = `${LANG_COOKIE_NAME}=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
       clearLegacyGoogleTranslateCookies();
       document.documentElement.lang = htmlLang(nextLocale);
-      setLocaleState(nextLocale);
-      router.refresh();
+      localeListeners.forEach((listener) => listener());
     },
-    [locale, router]
+    [locale]
   );
 
   const value = useMemo<I18nContextValue>(

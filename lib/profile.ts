@@ -1,8 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { locales, type Locale } from "@/lib/i18n";
 
-export async function getProfile(locale: Locale) {
+export async function getProfile() {
     "use cache";
     cacheLife("days");
     cacheTag("profile");
@@ -18,10 +17,6 @@ export async function getProfile(locale: Locale) {
     });
 
     if (!profile) return null;
-
-    const translation = profile.translations.find((t) => t.locale === locale)
-        ?? profile.translations.find((t) => t.locale === "id")
-        ?? profile.translations[0];
 
     // lib/profile.ts
     return {
