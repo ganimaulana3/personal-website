@@ -1,10 +1,299 @@
+"use client";
+
+import { useState, useRef, useEffect, type FormEvent } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Briefcase,
+  Code2,
+  GraduationCap,
+  Info,
+  Mail,
+  RotateCcw,
+  Send,
+  Sparkles,
+  User,
+} from "lucide-react";
 import BackgroundFX from "./BackgroundFX";
+import { useI18n } from "@/components/global/I18nProvider";
+
+interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+}
+
+const SUGGESTIONS = [
+  {
+    id: "about",
+    label: "Ceritakan tentang dirimu",
+    icon: User,
+  },
+  {
+    id: "skills",
+    label: "Apa skill kamu?",
+    icon: Code2,
+  },
+  {
+    id: "projects",
+    label: "Project apa saja?",
+    icon: Briefcase,
+  },
+  {
+    id: "career",
+    label: "Bagaimana perjalanan karirmu?",
+    icon: GraduationCap,
+  },
+  {
+    id: "contact",
+    label: "Bagaimana cara menghubungimu?",
+    icon: Mail,
+    fullWidthCentered: true,
+  },
+] as const;
 
 export default function ChatContent() {
+  const { dict } = useI18n();
+  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isTyping, setIsTyping] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const nextIdRef = useRef(0);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isTyping]);
+
+  const sendMessage = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || isTyping) return;
+
+    const userId = ++nextIdRef.current;
+    const userMessage: ChatMessage = {
+      id: `user-${userId}`,
+      role: "user",
+      content: trimmed,
+    };
+
+    setMessages((prev) => [...prev, userMessage]);
+    setInput("");
+    setIsTyping(true);
+
+    // Placeholder response until AI backend endpoint is connected
+    setTimeout(() => {
+      const assistantId = ++nextIdRef.current;
+      const assistantMessage: ChatMessage = {
+        id: `assistant-${assistantId}`,
+        role: "assistant",
+        content: dict.chat.notReady,
+      };
+      setMessages((prev) => [...prev, assistantMessage]);
+      setIsTyping(false);
+    }, 650);
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    sendMessage(input);
+  };
+
+  const handleReset = () => {
+    setMessages([]);
+    setIsTyping(false);
+    setInput("");
+    inputRef.current?.focus();
+  };
+
+  const isWelcome = messages.length === 0;
+
   return (
     <BackgroundFX>
-      <div className="relative mx-auto flex h-[75vh] max-w-2xl flex-col">
-        <div>ChatContent</div>
+      <div className="relative z-10 mx-auto flex min-h-[calc(100dvh-10.5rem)] max-w-xl flex-col justify-between pb-2 md:min-h-[calc(100dvh-8.5rem)]">
+        <AnimatePresence mode="wait">
+          {isWelcome ? (
+            <motion.div
+              key="welcome"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className="flex flex-1 flex-col items-center justify-center pt-6 dark:pt-36 sm:dark:pt-44 md:dark:pt-48"
+            >
+
+
+              {/* AI Assistant Pill Badge */}
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-4 py-1.5 text-xs font-medium text-brand backdrop-blur-md dark:border-brand/35 dark:bg-[#1B1635]/80 dark:text-slate-200 dark:shadow-[0_0_20px_rgba(124,93,250,0.22)]">
+                <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_8px_#7C5DFA] dark:bg-brand-soft dark:shadow-[0_0_8px_#8E75FF]" />
+                <span>AI Assistant</span>
+              </div>
+
+              {/* Hero Title */}
+              <h1 className="text-center text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+                <span className="block">
+                  Hello!{" "}
+                  <span
+                    role="img"
+                    aria-label="wave"
+                    className="inline-block origin-[70%_70%]"
+                  >
+                    👋
+                  </span>
+                </span>
+                <span className="mt-1 block">
+                  Ask{" "}
+                  <span className="bg-gradient-to-r from-brand via-brand-soft to-[#C4B5FD] bg-clip-text text-transparent">
+                    Me Anything
+                  </span>
+                </span>
+              </h1>
+
+              {/* Subtitle */}
+              <p className="mt-3 max-w-sm text-center text-sm leading-relaxed text-slate-600 dark:text-slate-300/80">
+                Tanyakan apa pun tentang saya, mulai dari proyek, skill, hingga
+                perjalanan karir.
+              </p>
+
+              {/* Glowing Accent Divider */}
+              <div className="mx-auto mt-5 h-[3px] w-14 rounded-full bg-gradient-to-r from-brand/20 via-brand-soft to-brand/20 shadow-[0_0_12px_rgba(142,117,255,0.75)]" />
+
+              {/* Suggested Prompts Card */}
+              <div className="mt-6 w-full rounded-3xl border border-slate-200/90 bg-white/85 p-4 shadow-sm backdrop-blur-xl dark:border-brand/20 dark:bg-[#141126]/75 dark:shadow-[0_12px_40px_rgba(0,0,0,0.4)] sm:p-5">
+                <div className="mb-3.5 flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-white">
+                  <Sparkles className="h-4 w-4 text-brand dark:text-brand-soft" />
+                  <span>
+                    Contoh{" "}
+                    <span className="text-brand dark:text-brand-soft">
+                      Pertanyaan
+                    </span>
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {SUGGESTIONS.map((item) => {
+                    const Icon = item.icon;
+                    const isCentered =
+                      "fullWidthCentered" in item && item.fullWidthCentered;
+
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => sendMessage(item.label)}
+                        className={`group flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-left text-xs font-medium text-slate-700 transition-all duration-200 hover:border-brand/40 hover:bg-brand/5 hover:text-slate-900 active:scale-[0.98] dark:border-brand/20 dark:bg-[#1E1A36]/80 dark:text-slate-200 dark:hover:border-brand-soft/60 dark:hover:bg-[#282247] dark:hover:text-white sm:px-4 sm:py-2.5 sm:text-[13px] ${isCentered ? "col-span-2 mx-auto w-fit px-4" : "w-full"
+                          }`}
+                      >
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand transition-colors group-hover:bg-brand/20 dark:bg-brand/15 dark:text-brand-soft">
+                          <Icon className="h-3.5 w-3.5" />
+                        </span>
+                        <span className="leading-snug">{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="conversation"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="flex flex-1 flex-col pt-2"
+            >
+              {/* Active Chat Header */}
+              <div className="mb-4 flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-2.5 backdrop-blur-xl dark:border-brand/20 dark:bg-[#141126]/75">
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
+                  <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_8px_#7C5DFA] dark:bg-brand-soft dark:shadow-[0_0_8px_#8E75FF]" />
+                  <span>AI Assistant</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:border-brand/25 dark:bg-[#1E1A36] dark:text-slate-300 dark:hover:bg-[#282247] dark:hover:text-white"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Reset</span>
+                </button>
+              </div>
+
+              {/* Message List */}
+              <div className="flex-1 space-y-4 overflow-y-auto pr-1">
+                {messages.map((msg) => (
+                  <motion.div
+                    key={msg.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className={`flex items-start gap-2.5 ${msg.role === "user" ? "justify-end" : "justify-start"
+                      }`}
+                  >
+                    {msg.role === "assistant" && (
+                      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-brand/30 bg-brand/15 text-brand dark:text-brand-soft">
+                        <Sparkles className="h-4 w-4" />
+                      </div>
+                    )}
+                    <div
+                      className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${msg.role === "user"
+                        ? "rounded-br-sm bg-brand text-white shadow-md shadow-brand/25"
+                        : "rounded-bl-sm border border-slate-200/80 bg-white/90 text-slate-700 backdrop-blur-md dark:border-brand/20 dark:bg-[#16132B]/85 dark:text-slate-200"
+                        }`}
+                    >
+                      {msg.content}
+                    </div>
+                  </motion.div>
+                ))}
+
+                {isTyping && (
+                  <div className="flex items-start gap-2.5">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-brand/30 bg-brand/15 text-brand dark:text-brand-soft">
+                      <Sparkles className="h-4 w-4" />
+                    </div>
+                    <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-md dark:border-brand/20 dark:bg-[#16132B]/85">
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-soft [animation-delay:-0.3s]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-soft [animation-delay:-0.15s]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-soft" />
+                    </div>
+                  </div>
+                )}
+
+                <div ref={messagesEndRef} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Bottom Input Bar */}
+        <div className="mt-6 w-full">
+          <form
+            onSubmit={handleSubmit}
+            className="relative flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 pl-4 shadow-md transition-all focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 dark:border-brand/40 dark:bg-[#16132B]/90 dark:shadow-[0_0_28px_rgba(124,93,250,0.22)] dark:focus-within:border-brand-soft dark:focus-within:shadow-[0_0_32px_rgba(142,117,255,0.4)]"
+          >
+            <Sparkles className="h-4 w-4 shrink-0 text-brand dark:text-brand-soft" />
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ketik pertanyaan kamu..."
+              aria-label="Ketik pertanyaan kamu"
+              className="w-full bg-transparent py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-400/80"
+            />
+            <button
+              type="submit"
+              disabled={!input.trim() || isTyping}
+              aria-label="Kirim pesan"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_0_16px_rgba(124,93,250,0.5)] transition-all hover:bg-brand-soft active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Send className="h-4 w-4" />
+            </button>
+          </form>
+
+          <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 dark:text-mist">
+            <Info className="h-3.5 w-3.5 text-brand dark:text-brand-soft" />
+            <span>Tekan Enter untuk mengirim pesan</span>
+          </p>
+        </div>
       </div>
     </BackgroundFX>
   );
