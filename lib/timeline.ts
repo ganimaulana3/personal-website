@@ -110,6 +110,13 @@ export function resolveTimelineText(
   return value?.trim() ? value : item[field];
 }
 
+// Format tahun untuk tampilan — locale Jepang menambahkan sufiks "年"
+// ke setiap tahun ("2025" -> "2025年", "2023 - 2026" -> "2023年 - 2026年").
+export function formatTimelineYear(year: string, locale: Locale): string {
+  if (locale !== "jp") return year;
+  return year.replace(/(19|20)\d{2}(?!年)/g, "$&年");
+}
+
 // Ambil tahun paling awal dari field `year` item timeline
 // (format bebas: "2025", "2023 - 2026", dst).
 export function earliestTimelineYear(

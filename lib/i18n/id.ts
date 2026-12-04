@@ -89,5 +89,14 @@ export const idDictionary = {
             description: "Saya selalu terbuka untuk berkolaborasi dalam proyek menarik lainnya.",
             button: "Hubungi Saya",
         }
+    },
+    journey: {
+        subtitle: "Perjalanan Karir Saya",
+        mainTitle: "Perjalanan Karir",
+        description: "Perjalanan dan pencapaian saya dalam membangun solusi digital serta terus berkembang di dunia pengembangan perangkat lunak.",
+        filters: {
+            career: "Karir",
+            education: "Pendidikan",
+        },
     }
 } as const;

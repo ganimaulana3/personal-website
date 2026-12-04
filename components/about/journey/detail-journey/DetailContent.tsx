@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Briefcase, CalendarDays, GraduationCap } from 'lucide-react';
 import BackgroundFX from './BackgroundFX';
 import { useI18n } from "@/components/global/I18nProvider";
-import { resolveTimelineText, type TimelineItemData } from "@/lib/timeline";
+import { formatTimelineYear, resolveTimelineText, type TimelineItemData } from "@/lib/timeline";
 
 export default function DetailContent({ item }: { item: TimelineItemData | null }) {
   const { dict, locale } = useI18n();
@@ -38,7 +38,7 @@ export default function DetailContent({ item }: { item: TimelineItemData | null 
   const title = resolveTimelineText(item, locale, "title") ?? "";
   const subtitle = resolveTimelineText(item, locale, "subtitle");
   const description = resolveTimelineText(item, locale, "description");
-  const year = item.year;
+  const year = formatTimelineYear(item.year, locale);
 
   const paragraphs = (description ?? "")
     .split(/\n+/)

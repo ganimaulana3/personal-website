@@ -89,5 +89,14 @@ export const enDictionary = {
             description: "I'm always open to collaborating on other exciting projects.",
             button: "Contact Me",
         }
+    },
+    journey: {
+        subtitle: "My Career Journey",
+        mainTitle: "Career Journey",
+        description: "My journey and achievements in building digital solutions and continuously growing in the world of software development.",
+        filters: {
+            career: "Career",
+            education: "Education",
+        },
     }
 } as const;

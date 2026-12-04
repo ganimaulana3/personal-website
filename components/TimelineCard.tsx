@@ -2,6 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import { useI18n } from "./global/I18nProvider";
+import { formatTimelineYear } from "@/lib/timeline";
 
 interface TimelineItem {
     year: string;
@@ -16,7 +17,7 @@ interface TimelineCardProps {
 }
 
 export default function TimelineCard({ title, icon, items }: TimelineCardProps) {
-    const { dict } = useI18n();
+    const { dict, locale } = useI18n();
 
     return (
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm backdrop-blur-md transition-colors dark:border-line dark:bg-surface/80">
@@ -41,7 +42,7 @@ export default function TimelineCard({ title, icon, items }: TimelineCardProps) 
                         {/* Titik timeline */}
                         <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full bg-brand ring-4 ring-white dark:bg-brand-soft dark:ring-surface" />
 
-                        <p className="text-xs text-slate-500 dark:text-mist">{item.year}</p>
+                        <p className="text-xs text-slate-500 dark:text-mist">{formatTimelineYear(item.year, locale)}</p>
                         <h3 className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">{item.title}</h3>
                         <p className="text-xs italic text-slate-500 dark:text-mist">{item.subtitle}</p>
                     </div>

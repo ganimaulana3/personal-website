@@ -89,5 +89,14 @@ export const jpDictionary = {
             description: "他にも魅力的なプロジェクトでのコラボレーションをいつでも歓迎しています。",
             button: "お問い合わせ",
         }
+    },
+    journey: {
+        subtitle: "これまでの経歴",
+        mainTitle: "キャリアの歩み",
+        description: "デジタルソリューションを構築し、ソフトウェア開発の世界で成長し続けてきた私の歩みと実績です。",
+        filters: {
+            career: "キャリア",
+            education: "学歴",
+        },
     }
 } as const;
