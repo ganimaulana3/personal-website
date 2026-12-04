@@ -50,6 +50,16 @@
   }
 }
 
+html {
+  overscroll-behavior-y: none;
+}
+
+/* Warna canvas overscroll — harus sama dengan latar fixed BackgroundFX
+   supaya area bounce/overscroll mobile tidak menampilkan putih. */
+html.dark {
+  background-color: #0C0B16;
+}
+
 body {
   background-image:
     linear-gradient(rgba(100, 116, 139, 0.07) 1px, transparent 1px),
