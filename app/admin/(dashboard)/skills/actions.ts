@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
 import {
@@ -48,6 +48,7 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 function revalidateSkillPaths() {
+  updateTag("skills");
   revalidatePath("/admin/skills");
   revalidatePath("/skills");
   revalidatePath("/");

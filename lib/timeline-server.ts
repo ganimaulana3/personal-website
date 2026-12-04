@@ -1,4 +1,4 @@
-import { io } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import {
   toTimelineItemData,
@@ -9,7 +9,9 @@ import {
 // Query sisi server untuk halaman publik. Locale tidak di-resolve di sini —
 // client components memakai resolveTimelineText() dengan locale aktif.
 export async function getTimelineItems(): Promise<TimelineItemData[]> {
-  await io();
+  "use cache";
+  cacheLife("days");
+  cacheTag("timeline");
 
   const items = await prisma.timelineItem.findMany({
     include: { translations: true },

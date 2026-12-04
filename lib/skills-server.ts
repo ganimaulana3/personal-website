@@ -1,4 +1,4 @@
-import { io } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import {
   toSkillCategoryData,
@@ -40,7 +40,9 @@ async function fetchActiveSkills(): Promise<SkillData[]> {
 }
 
 export async function getSkills(): Promise<SkillData[]> {
-  await io();
+  "use cache";
+  cacheLife("days");
+  cacheTag("skills");
   return fetchActiveSkills();
 }
 
@@ -49,7 +51,9 @@ export async function getSkillsPageData(): Promise<{
   groups: SkillGroupContent[];
   skills: SkillData[];
 }> {
-  await io();
+  "use cache";
+  cacheLife("days");
+  cacheTag("skills");
 
   const [groupRecords, categoryRecords, skills] = await Promise.all([
     prisma.skillGroup.findMany({

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
 import { locales, type Locale } from "@/lib/i18n";
@@ -154,6 +154,7 @@ export async function saveProfileAction(
       });
     });
 
+    updateTag("profile");
     revalidatePath("/admin/profile");
     revalidatePath("/");
     revalidatePath("/about");

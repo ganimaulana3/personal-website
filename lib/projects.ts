@@ -1,4 +1,4 @@
-import { io } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import type {
   Project,
   ProjectFeature,
@@ -241,7 +241,9 @@ export function mapProjectToDetail(
 }
 
 export async function getPublishedProjects(): Promise<ProjectSummary[]> {
-  await io();
+  "use cache";
+  cacheLife("days");
+  cacheTag("projects");
 
   const projects = await prisma.project.findMany({
     where: { isPublished: true },
@@ -256,7 +258,9 @@ export async function getPublishedProjects(): Promise<ProjectSummary[]> {
 }
 
 export async function getPublishedProjectCount(): Promise<number> {
-  await io();
+  "use cache";
+  cacheLife("days");
+  cacheTag("projects");
 
   return prisma.project.count({ where: { isPublished: true } });
 }
@@ -264,7 +268,10 @@ export async function getPublishedProjectCount(): Promise<number> {
 export async function getProjectBySlug(
   slug: string
 ): Promise<ProjectDetail | null> {
-  await io();
+  "use cache";
+  cacheLife("days");
+  cacheTag("projects");
+  cacheTag(`project-${slug}`);
 
   const project = await prisma.project.findUnique({
     where: { slug },

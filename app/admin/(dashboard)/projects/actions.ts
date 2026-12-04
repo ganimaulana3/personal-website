@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
@@ -295,6 +295,7 @@ export async function saveProjectAction(
       });
     });
 
+    updateTag("projects");
     revalidatePath("/admin/projects");
     revalidatePath(`/admin/projects/${saved.id}`);
     revalidatePath("/projects");
@@ -368,6 +369,8 @@ export async function deleteProjectAction(id: string) {
   if (!user) redirect("/admin/auth");
 
   const deleted = await prisma.project.delete({ where: { id } });
+  updateTag("projects");
+  updateTag(`project-${deleted.slug}`);
   revalidatePath("/admin/projects");
   revalidatePath("/projects");
   revalidatePath(`/projects/${deleted.slug}`);

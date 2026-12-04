@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
 import { locales, type Locale } from "@/lib/i18n";
@@ -28,6 +28,7 @@ function toNullable(value: string | null | undefined): string | null {
 }
 
 function revalidateTimelinePaths() {
+  updateTag("timeline");
   revalidatePath("/admin/timeline");
   revalidatePath("/about/journey");
   revalidatePath("/about/journey/detail-journey");

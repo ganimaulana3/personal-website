@@ -1,7 +1,12 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { locales, type Locale } from "@/lib/i18n";
 
 export async function getProfile(locale: Locale) {
+    "use cache";
+    cacheLife("days");
+    cacheTag("profile");
+
     const profile = await prisma.profile.findFirst({
         include: {
             translations: true,
