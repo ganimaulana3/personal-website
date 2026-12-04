@@ -1,22 +1,12 @@
 import Script from "next/script";
 import type { Viewport } from "next";
-import { Plus_Jakarta_Sans, Noto_Sans_JP, Geist } from "next/font/google";
+import { Geist } from "next/font/google";
 import "@/app/globals.css";
 import { ThemeProvider } from "@/components/global/theme-provider";
 import Analytics from "@/components/global/Analytics";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-plus-jakarta-sans",
-});
-
-const notoSansJP = Noto_Sans_JP({
-  subsets: ["latin"],
-  variable: "--font-noto-sans-jp",
-});
 
 export const viewport: Viewport = {
   // Saat keyboard virtual terbuka, viewport mengecil dan input chat
@@ -32,7 +22,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={cn(plusJakartaSans.variable, notoSansJP.variable, "font-sans", geist.variable)}
+      className={cn(geist.variable, "font-sans")}
       suppressHydrationWarning
     >
       <head />
