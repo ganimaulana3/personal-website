@@ -3,7 +3,7 @@ import type { Viewport } from "next";
 import { Plus_Jakarta_Sans, Noto_Sans_JP, Geist } from "next/font/google";
 import "@/app/globals.css";
 import { ThemeProvider } from "@/components/global/theme-provider";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import Analytics from "@/components/global/Analytics";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
@@ -51,11 +51,7 @@ export default function RootLayout({
         <ThemeProvider>
           {children}
         </ThemeProvider>
-        <SpeedInsights
-          beforeSend={(event) =>
-            event.url.includes("/admin") ? null : event
-          }
-        />
+        <Analytics />
       </body>
     </html>
   );
