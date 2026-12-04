@@ -1,4 +1,5 @@
 import Script from "next/script";
+import type { Viewport } from "next";
 import { Plus_Jakarta_Sans, Noto_Sans_JP, Geist } from "next/font/google";
 import "@/app/globals.css";
 import "devicon/devicon.min.css";
@@ -17,6 +18,12 @@ const notoSansJP = Noto_Sans_JP({
   subsets: ["latin"],
   variable: "--font-noto-sans-jp",
 });
+
+export const viewport: Viewport = {
+  // Saat keyboard virtual terbuka, viewport mengecil dan input chat
+  // yang fixed ikut naik di atas keyboard.
+  interactiveWidget: "resizes-content",
+};
 
 export default function RootLayout({
   children,

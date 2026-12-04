@@ -163,7 +163,7 @@ export default function ChatContent() {
 
   return (
     <BackgroundFX>
-      <div className="relative z-10 mx-auto flex min-h-[calc(100dvh-10.5rem)] max-w-xl flex-col justify-between pb-2 md:min-h-[calc(100dvh-8.5rem)]">
+      <div className="relative z-10 mx-auto flex min-h-[calc(100dvh-10.5rem)] max-w-xl flex-col justify-between pb-2 md:min-h-[calc(100dvh-8.5rem)] md:pb-10">
         <AnimatePresence mode="wait">
           {isWelcome ? (
             <motion.div
@@ -371,37 +371,43 @@ export default function ChatContent() {
             </motion.div>
           )}
         </AnimatePresence>
+      </div>
 
-        {/* Bottom Input Bar */}
-        <div className="mt-6 w-full">
-          <form
-            onSubmit={handleSubmit}
-            className="relative flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 pl-4 shadow-md transition-all focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 dark:border-brand/40 dark:bg-[#16132B]/90 dark:shadow-[0_0_28px_rgba(124,93,250,0.22)] dark:focus-within:border-brand-soft dark:focus-within:shadow-[0_0_32px_rgba(142,117,255,0.4)]"
-          >
-            <Sparkles className="h-4 w-4 shrink-0 text-brand dark:text-brand-soft" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ketik pertanyaan kamu..."
-              aria-label="Ketik pertanyaan kamu"
-              className="w-full bg-transparent py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-400/80"
-            />
-            <button
-              type="submit"
-              disabled={!input.trim() || isTyping}
-              aria-label="Kirim pesan"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_0_16px_rgba(124,93,250,0.5)] transition-all hover:bg-brand-soft active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+      {/* Bottom Input Bar — fixed di bawah viewport.
+          Padding & max-w mengikuti container (main)/layout.tsx supaya
+          sejajar dengan gelembung pesan. */}
+      <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-slate-50 via-slate-50/70 to-transparent pb-[env(safe-area-inset-bottom)] dark:from-ink-950 dark:via-ink-950/70 dark:to-transparent">
+        <div className="mx-auto w-full max-w-md px-5 pb-3 md:max-w-6xl md:px-8 md:pb-5">
+          <div className="mx-auto w-full max-w-xl">
+            <form
+              onSubmit={handleSubmit}
+              className="relative flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 pl-4 shadow-md transition-all focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 dark:border-brand/40 dark:bg-[#16132B]/90 dark:shadow-[0_0_28px_rgba(124,93,250,0.22)] dark:focus-within:border-brand-soft dark:focus-within:shadow-[0_0_32px_rgba(142,117,255,0.4)]"
             >
-              <Send className="h-4 w-4" />
-            </button>
-          </form>
+              <Sparkles className="h-4 w-4 shrink-0 text-brand dark:text-brand-soft" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ketik pertanyaan kamu..."
+                aria-label="Ketik pertanyaan kamu"
+                className="w-full bg-transparent py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-400/80"
+              />
+              <button
+                type="submit"
+                disabled={!input.trim() || isTyping}
+                aria-label="Kirim pesan"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_0_16px_rgba(124,93,250,0.5)] transition-all hover:bg-brand-soft active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </form>
 
-          <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 dark:text-mist">
-            <Info className="h-3.5 w-3.5 text-brand dark:text-brand-soft" />
-            <span>Chat tidak akan terlihat oleh pengguna lain</span>
-          </p>
+            <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 dark:text-mist">
+              <Info className="h-3.5 w-3.5 text-brand dark:text-brand-soft" />
+              <span>Chat tidak akan terlihat oleh pengguna lain</span>
+            </p>
+          </div>
         </div>
       </div>
     </BackgroundFX>
