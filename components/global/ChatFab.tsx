@@ -290,7 +290,11 @@ export default function ChatFab() {
     [router]
   );
 
-  if (pathname.startsWith("/chat")) return null;
+  if (
+    pathname.startsWith("/chat") ||
+    pathname.split("/").filter(Boolean).length > 1
+  )
+    return null;
 
   const positioned = position !== null;
 

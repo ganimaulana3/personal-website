@@ -14,7 +14,9 @@ export default function Topbar() {
     const { theme, toggleTheme } = useTheme();
     const { dict } = useI18n();
 
-    const isSubpage = pathname.split("/").filter(Boolean).length > 1;
+    const isSubpage =
+        pathname.startsWith("/chat") ||
+        pathname.split("/").filter(Boolean).length > 1;
     const parentPath = pathname.split("/").slice(0, -1).join("/") || "/";
 
     return (
