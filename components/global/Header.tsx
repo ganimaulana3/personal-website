@@ -7,11 +7,13 @@ import { ArrowLeft, Moon, Sun } from "lucide-react";
 import { useTheme } from "../global/theme-provider";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useI18n } from "./I18nProvider";
+import { useScrolled } from "@/hooks/use-scrolled";
 
 export default function Header() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
   const { dict } = useI18n();
+  const scrolled = useScrolled();
 
   const isSubpage =
     pathname.startsWith("/chat") ||
@@ -19,7 +21,13 @@ export default function Header() {
   const parentPath = pathname.split("/").slice(0, -1).join("/") || "/";
 
   return (
-    <header className="relative z-40 flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-line md:hidden">
+    <header
+      className={`sticky top-0 z-40 flex items-center justify-between px-5 py-4 backdrop-blur-md transition-colors duration-300 md:hidden ${
+        scrolled
+          ? "border-b border-slate-200 dark:border-line"
+          : "border-b border-transparent bg-transparent dark:border-transparent"
+      }`}
+    >
       {isSubpage ? (
         <Link
           href={parentPath}

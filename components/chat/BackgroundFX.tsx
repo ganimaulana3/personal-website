@@ -94,9 +94,9 @@ export default function BackgroundFX({
                     >
                         <defs>
                             <radialGradient id="aiStarGradient">
-                                <stop stopColor="#FFFFFF" />
-                                <stop offset="0.35" stopColor="#D8C4FF" />
-                                <stop offset="1" stopColor="#7C3AED" />
+                                <stop stopColor="#C4B5FD" />
+                                <stop offset="0.4" stopColor="#7C5DFA" />
+                                <stop offset="1" stopColor="#4C1D95" />
                             </radialGradient>
 
                             <filter
@@ -154,6 +154,17 @@ export default function BackgroundFX({
                             stroke="#7C5DFA"
                             strokeWidth="1.2"
                             opacity="0.7"
+                        />
+
+                        {/* Dark backdrop so the star stays separated from text */}
+                        <ellipse
+                            cx="350"
+                            cy="250"
+                            rx="95"
+                            ry="70"
+                            fill="#0C0B16"
+                            opacity="0.6"
+                            filter="url(#aiOrbitGlow)"
                         />
 
                         {/* Central star glow */}

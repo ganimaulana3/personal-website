@@ -117,7 +117,7 @@ export default function ChatContent() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.35, ease: "easeOut" }}
-              className="flex flex-1 flex-col items-center justify-center pt-6 dark:pt-36 sm:dark:pt-44 md:dark:pt-48"
+              className="flex flex-1 flex-col items-center justify-center pt-6 dark:pt-6 sm:dark:pt-6 md:dark:pt-6"
             >
 
 
@@ -291,7 +291,7 @@ export default function ChatContent() {
 
           <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 dark:text-mist">
             <Info className="h-3.5 w-3.5 text-brand dark:text-brand-soft" />
-            <span>Tekan Enter untuk mengirim pesan</span>
+            <span>Chat tidak akan terlihat oleh pengguna lain</span>
           </p>
         </div>
       </div>

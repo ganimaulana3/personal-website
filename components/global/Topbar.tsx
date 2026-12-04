@@ -8,11 +8,13 @@ import { useTheme } from "./theme-provider";
 import { items } from "./Navbar";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useI18n } from "./I18nProvider";
+import { useScrolled } from "@/hooks/use-scrolled";
 
 export default function Topbar() {
     const pathname = usePathname();
     const { theme, toggleTheme } = useTheme();
     const { dict } = useI18n();
+    const scrolled = useScrolled();
 
     const isSubpage =
         pathname.startsWith("/chat") ||
@@ -20,7 +22,13 @@ export default function Topbar() {
     const parentPath = pathname.split("/").slice(0, -1).join("/") || "/";
 
     return (
-        <header className="sticky top-0 z-40 hidden border-b border-slate-200 backdrop-blur-md transition-colors duration-300 dark:border-line md:block">
+        <header
+            className={`sticky top-0 z-40 hidden border-b backdrop-blur-md transition-colors duration-300 md:block ${
+                scrolled
+                    ? "border-slate-200 dark:border-line"
+                    : "border-transparent bg-transparent dark:border-transparent"
+            }`}
+        >
             <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
                 {/* Brand */}
                 {isSubpage ? (
