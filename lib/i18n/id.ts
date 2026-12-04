@@ -8,6 +8,7 @@ export const idDictionary = {
         changeLanguage: "Ganti bahasa",
         toggleTheme: "Ganti tema",
         back: "Kembali",
+        chatAssistant: "Asisten AI",
     },
     nav: {
         home: "Beranda",
@@ -98,5 +99,11 @@ export const idDictionary = {
             career: "Karir",
             education: "Pendidikan",
         },
+    },
+    chat: {
+        title: "Asisten AI",
+        placeholder: "Ketik pesan...",
+        empty: "Mulai percakapan dengan Asisten AI.",
+        notReady: "Asisten AI belum tersambung ke backend. Nantinya pesanmu akan dijawab di sini.",
     }
 } as const;

@@ -8,6 +8,7 @@ export const enDictionary = {
         changeLanguage: "Change language",
         toggleTheme: "Toggle theme",
         back: "Back",
+        chatAssistant: "AI Assistant",
     },
     nav: {
         home: "Home",
@@ -98,5 +99,11 @@ export const enDictionary = {
             career: "Career",
             education: "Education",
         },
+    },
+    chat: {
+        title: "AI Assistant",
+        placeholder: "Type a message...",
+        empty: "Start a conversation with the AI Assistant.",
+        notReady: "The AI assistant isn't connected to a backend yet. Your messages will be answered here.",
     }
 } as const;

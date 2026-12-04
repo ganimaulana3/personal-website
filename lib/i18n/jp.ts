@@ -8,6 +8,7 @@ export const jpDictionary = {
         changeLanguage: "言語を変更",
         toggleTheme: "テーマを切り替え",
         back: "戻る",
+        chatAssistant: "AIアシスタント",
     },
     nav: {
         home: "ホーム",
@@ -98,5 +99,11 @@ export const jpDictionary = {
             career: "キャリア",
             education: "学歴",
         },
+    },
+    chat: {
+        title: "AIアシスタント",
+        placeholder: "メッセージを入力...",
+        empty: "AIアシスタントとの会話を始めましょう。",
+        notReady: "AIアシスタントはまだバックエンドに接続されていません。メッセージはここで回答されます。",
     }
 } as const;

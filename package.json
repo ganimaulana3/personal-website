@@ -20,6 +20,7 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "devicon": "^2.18.0",
+    "framer-motion": "^14.14.0",
     "jose": "^6.2.18",
     "lucide-react": "^1.70.0",
     "next": "16.4.5",

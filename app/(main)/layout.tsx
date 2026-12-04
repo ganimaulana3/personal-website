@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import Navbar from "@/components/global/Navbar";
+import ChatFab from "@/components/global/ChatFab";
 import Header from "@/components/global/Header";
 import Topbar from "@/components/global/Topbar";
 import { I18nProvider } from "@/components/global/I18nProvider";
@@ -21,6 +22,9 @@ async function LocaleProvider({ children }: { children: React.ReactNode }) {
 
         {/* Navbar melayang di bagian bawah */}
         <Navbar />
+
+        {/* Floating action button AI Assistant */}
+        <ChatFab />
       </div>
     </I18nProvider>
   );
