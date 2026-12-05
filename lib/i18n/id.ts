@@ -31,6 +31,8 @@ export const idDictionary = {
         viewProjectsShort: "Proyek",
         contactMeShort: "Kontak",
         downloadCvShort: "CV",
+        resumeEmptyTitle: "CV Belum Tersedia",
+        resumeEmptyText: "Resume/CV belum diunggah. Silakan hubungi saya untuk informasi lebih lanjut.",
     },
     home: {
         stats: {

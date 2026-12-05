@@ -31,6 +31,8 @@ export const enDictionary = {
         viewProjectsShort: "Projects",
         contactMeShort: "Contact Me",
         downloadCvShort: "CV",
+        resumeEmptyTitle: "CV Not Available",
+        resumeEmptyText: "The resume/CV has not been uploaded yet. Please reach out for more information.",
     },
     home: {
         stats: {

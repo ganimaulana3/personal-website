@@ -31,6 +31,8 @@ export const jpDictionary = {
         viewProjectsShort: "実績",
         contactMeShort: "連絡",
         downloadCvShort: "履歴書",
+        resumeEmptyTitle: "履歴書はまだありません",
+        resumeEmptyText: "履歴書はまだアップロードされていません。詳しくはお問い合わせください。",
     },
     home: {
         stats: {

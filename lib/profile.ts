@@ -24,7 +24,7 @@ export async function getProfile() {
         location: profile.location,
         responseTime: profile.responseTime,
         avatarUrl: profile.avatarUrl,
-        resumeUrl: profile.resumeUrl ?? "/resume.pdf",
+        resumeUrl: profile.resumeUrl,
         isAvailable: profile.isAvailable,
         highlightedSkills: profile.highlightedSkills,
         translations: profile.translations,   // ← semua locale, bukan satu

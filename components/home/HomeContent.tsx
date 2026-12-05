@@ -11,6 +11,7 @@ import {
   CalendarDays,
   GraduationCap,
   Download,
+  FileText,
   Briefcase,
   Send,
   UserRound,
@@ -187,7 +188,7 @@ export default function HomeContent({
     ];
 
   const [resumeOpen, setResumeOpen] = useState(false);
-  const resumeUrl = profile?.resumeUrl || "/resume.pdf";
+  const resumeUrl = profile?.resumeUrl || null;
 
 
   return (
@@ -303,14 +304,25 @@ export default function HomeContent({
             <Send size={16} />
             {dict.hero.contactMe}
           </Link>
-          <a
-            href={profile?.resumeUrl || "/resume.pdf"}
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-line dark:text-mist dark:hover:bg-white/5"
-          >
-            <Download size={16} />
-            {dict.hero.downloadCv}
-          </a>
+          {resumeUrl ? (
+            <a
+              href={resumeUrl}
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-line dark:text-mist dark:hover:bg-white/5"
+            >
+              <Download size={16} />
+              {dict.hero.downloadCv}
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setResumeOpen(true)}
+              className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-line dark:text-mist dark:hover:bg-white/5"
+            >
+              <Download size={16} />
+              {dict.hero.downloadCv}
+            </button>
+          )}
         </section>
 
         {/* ===== STATS ===== */}
@@ -455,7 +467,21 @@ export default function HomeContent({
               </a>
             </SheetTitle> */}
           </SheetHeader>
-          <iframe src={resumeUrl} className="min-h-0 flex-1" title="Resume preview" />
+          {resumeUrl ? (
+            <iframe src={resumeUrl} className="min-h-0 flex-1" title="Resume preview" />
+          ) : (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-400 dark:border-line dark:bg-surface-2 dark:text-mist">
+                <FileText className="h-7 w-7" />
+              </div>
+              <p className="text-sm font-semibold text-slate-700 dark:text-white">
+                {dict.hero.resumeEmptyTitle}
+              </p>
+              <p className="max-w-sm text-xs leading-relaxed text-slate-500 dark:text-mist">
+                {dict.hero.resumeEmptyText}
+              </p>
+            </div>
+          )}
         </SheetContent>
       </Sheet>
     </BackgroundFX>
