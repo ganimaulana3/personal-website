@@ -110,5 +110,11 @@ export const enDictionary = {
         error: "Sorry, the AI assistant can't respond right now. Please try again later.",
         rateLimited: "Too many messages. Please wait a moment and try again.",
         offTopic: "Sorry, I can only help with questions about my portfolio — profile, skills, projects, career, and how to reach me. Anything you'd like to ask about those?",
+    },
+    about: {
+        cta: {
+            title: "Let's Work Together!",
+            description: "I'm always open to collaborating on other exciting projects.",
+        }
     }
 } as const;

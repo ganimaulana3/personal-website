@@ -311,10 +311,10 @@ export default function AboutContent({
 
                         <div className="space-y-1">
                             <h3 className="text-base font-semibold text-slate-900 transition-colors duration-300 dark:text-white sm:text-lg">
-                                Let&apos;s work together!
+                                {dict.about.cta.title}
                             </h3>
                             <p className="max-w-md text-xs leading-relaxed text-slate-500 transition-colors duration-300 dark:text-mist sm:text-sm">
-                                Saya selalu terbuka untuk berkolaborasi proyek menarik.
+                                {dict.about.cta.description}
                             </p>
                         </div>
                     </div>

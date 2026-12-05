@@ -110,5 +110,11 @@ export const idDictionary = {
         error: "Maaf, asisten AI sedang tidak bisa menjawab. Coba lagi nanti ya.",
         rateLimited: "Terlalu banyak pesan. Tunggu sebentar lalu coba lagi.",
         offTopic: "Maaf, saya hanya bisa membantu pertanyaan seputar portfolio saya — profil, skill, project, karir, dan cara menghubungi. Ada yang ingin kamu tanyakan tentang itu?",
+    },
+    about: {
+        cta: {
+            title: "Mari Bekerja Sama!",
+            description: "Saya selalu terbuka untuk berkolaborasi dalam proyek menarik lainnya.",
+        }
     }
 } as const;
