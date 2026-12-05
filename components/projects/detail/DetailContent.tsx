@@ -1,9 +1,12 @@
 "use client"
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
 import {
     Star,
+    ChevronLeft,
+    ChevronRight,
     Calendar,
     Users,
     Link2,
@@ -45,7 +48,6 @@ function SectionHeading({
 }
 
 export default function DetailContent({ project }: { project: ProjectDetail }) {
-    const [activeSlide, setActiveSlide] = useState(0);
     const [selectedImage, setSelectedImage] = useState<ProjectImageItem | null>(null);
     const { locale } = useI18n();
 
@@ -71,8 +73,31 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                         },
                     ]
                     : [];
-    const activeSlideIndex = Math.min(activeSlide, Math.max(slides.length - 1, 0));
-    const activeSlideItem = slides[activeSlideIndex];
+
+    const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
+    const [selectedIndex, setSelectedIndex] = useState(0);
+
+    const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
+    const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
+    const scrollTo = useCallback(
+        (index: number) => emblaApi?.scrollTo(index),
+        [emblaApi]
+    );
+
+    const onSelect = useCallback(() => {
+        if (!emblaApi) return;
+        setSelectedIndex(emblaApi.selectedScrollSnap());
+    }, [emblaApi]);
+
+    useEffect(() => {
+        if (!emblaApi) return;
+        emblaApi.on("select", onSelect);
+        emblaApi.on("reInit", onSelect);
+        return () => {
+            emblaApi.off("select", onSelect);
+            emblaApi.off("reInit", onSelect);
+        };
+    }, [emblaApi, onSelect]);
     const galleryImages =
         project.gallery.length > 0 ? project.gallery : project.mockups;
     const keyFeatures = project.keyFeatures.map(
@@ -110,54 +135,95 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                 <div className="relative space-y-8">
 
                     {/* ── 1. HERO MOCKUP CAROUSEL ───────────────────────────────── */}
-                    <section>
+                    <section className="-mt-6 md:-mt-10">
                         {/* Ambient glow */}
                         <div
                             aria-hidden="true"
                             className="pointer-events-none absolute left-1/2 top-1/4 h-48 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/20 blur-[80px] dark:bg-brand/30"
                         />
 
-                        {/* Mockup image */}
-                        <div className="relative z-10 mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm dark:border-line dark:bg-surface aspect-[16/10]">
-                            {activeSlideItem ? (
-                                <Image
-                                    src={activeSlideItem.url}
-                                    alt={activeSlideItem.alt ?? title}
-                                    fill
-                                    className="object-cover transition-all duration-300"
-                                    sizes="(max-width: 672px) 100vw, 672px"
-                                />
-                            ) : (
-                                <div className="flex h-full items-center justify-center bg-gradient-to-br from-brand/10 via-slate-100 to-slate-200 p-6 text-center text-sm text-slate-500 dark:from-brand/20 dark:via-surface-2 dark:to-ink-950 dark:text-mist">
-                                    {title}
+                        {/* Mockup carousel */}
+                        <div className="relative z-10 mx-auto w-full">
+                            <div
+                                ref={emblaRef}
+                                className="overflow-hidden rounded-b-2xl border border-slate-200 bg-slate-100 shadow-sm dark:border-line dark:bg-surface"
+                            >
+                                <div className="flex aspect-[16/10] touch-pan-y">
+                                    {slides.length > 0 ? (
+                                        slides.map((slide) => (
+                                            <div
+                                                key={slide.id}
+                                                className="relative min-w-0 flex-[0_0_100%]"
+                                            >
+                                                <Image
+                                                    src={slide.url}
+                                                    alt={slide.alt ?? title}
+                                                    fill
+                                                    className="object-cover"
+                                                    sizes="(max-width: 1024px) 100vw, 1024px"
+                                                />
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand/10 via-slate-100 to-slate-200 p-6 text-center text-sm text-slate-500 dark:from-brand/20 dark:via-surface-2 dark:to-ink-950 dark:text-mist">
+                                            {title}
+                                        </div>
+                                    )}
                                 </div>
+                            </div>
+
+                            {/* Prev / Next arrows */}
+                            {slides.length > 1 && (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={scrollPrev}
+                                        aria-label="Slide sebelumnya"
+                                        className="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-600 shadow-sm backdrop-blur transition-all hover:border-brand/40 hover:text-brand dark:border-line dark:bg-surface/90 dark:text-slate-300 dark:hover:border-brand-soft/50 dark:hover:text-brand-soft"
+                                    >
+                                        <ChevronLeft className="h-5 w-5" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={scrollNext}
+                                        aria-label="Slide berikutnya"
+                                        className="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-600 shadow-sm backdrop-blur transition-all hover:border-brand/40 hover:text-brand dark:border-line dark:bg-surface/90 dark:text-slate-300 dark:hover:border-brand-soft/50 dark:hover:text-brand-soft"
+                                    >
+                                        <ChevronRight className="h-5 w-5" />
+                                    </button>
+                                </>
                             )}
                         </div>
 
-                        {/* Pagination dots */}
-                        {slides.length > 0 && (
-                            <div
-                                role="tablist"
-                                aria-label="Galeri pratinjau proyek"
-                                className="relative z-10 mt-4 flex items-center justify-center gap-2"
-                            >
-                                {slides.map((slide, index) => {
-                                    const isActive = activeSlideIndex === index;
-                                    return (
-                                        <button
-                                            key={slide.id}
-                                            type="button"
-                                            role="tab"
-                                            aria-selected={isActive}
-                                            aria-label={`Slide ${index + 1}`}
-                                            onClick={() => setActiveSlide(index)}
-                                            className={`h-2 rounded-full transition-all duration-300 ${isActive
-                                                ? "w-6 bg-brand shadow-[0_0_8px_rgba(124,93,250,0.6)] dark:bg-brand-soft dark:shadow-[0_0_8px_rgba(142,117,255,0.6)]"
-                                                : "w-2 bg-slate-300 hover:bg-slate-400 dark:bg-white/20 dark:hover:bg-white/40"
-                                                }`}
-                                        />
-                                    );
-                                })}
+                        {/* Pagination dots + counter */}
+                        {slides.length > 1 && (
+                            <div className="relative z-10 mt-4 flex items-center justify-center gap-3">
+                                <div
+                                    role="tablist"
+                                    aria-label="Galeri pratinjau proyek"
+                                    className="flex items-center gap-2"
+                                >
+                                    {slides.map((slide, index) => {
+                                        const isActive = selectedIndex === index;
+                                        return (
+                                            <button
+                                                key={slide.id}
+                                                type="button"
+                                                role="tab"
+                                                aria-selected={isActive}
+                                                aria-label={`Slide ${index + 1}`}
+                                                onClick={() => scrollTo(index)}
+                                                className={`h-2 rounded-full transition-all duration-300 ${isActive
+                                                    ? "w-6 bg-brand shadow-[0_0_8px_rgba(124,93,250,0.6)] dark:bg-brand-soft dark:shadow-[0_0_8px_rgba(142,117,255,0.6)]"
+                                                    : "w-2 bg-slate-300 hover:bg-slate-400 dark:bg-white/20 dark:hover:bg-white/40"
+                                                    }`}
+                                            />
+                                        );
+                                    })}
+                                </div>
+                                <span className="text-xs font-medium tabular-nums text-slate-400 dark:text-mist">
+                                    {selectedIndex + 1} / {slides.length}
+                                </span>
                             </div>
                         )}
                     </section>
