@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
@@ -49,6 +49,25 @@ const socialIcons: Record<string, typeof Github> = {
   youtube: Youtube,
   discord: Discord,
 };
+
+const laptopImageProps = {
+  alt: "",
+  fill: true,
+  sizes: "400px",
+} as const;
+
+const laptopPreloadSrcSets = {
+  light: getImageProps({
+    ...laptopImageProps,
+    src: "/images/light/bg-laptop-light.png",
+  }).props.srcSet,
+  dark: getImageProps({
+    ...laptopImageProps,
+    src: "/images/dark/bg-laptop-dark.png",
+  }).props.srcSet,
+};
+
+const laptopPreloadScript = `(function(){try{var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches);var srcset=${JSON.stringify(laptopPreloadSrcSets)}[dark?"dark":"light"];if(!srcset)return;var l=document.createElement("link");l.rel="preload";l.as="image";l.setAttribute("imagesrcset",srcset);l.setAttribute("imagesizes","400px");l.setAttribute("fetchpriority","high");document.head.appendChild(l)}catch(e){}})()`;
 
 function iconFor(key: string) {
   return socialIcons[key.toLowerCase()] ?? Send; // fallback icon generik
@@ -164,6 +183,7 @@ export default function HomeContent({
 
   return (
     <BackgroundFX>
+      <script dangerouslySetInnerHTML={{ __html: laptopPreloadScript }} />
       <div className="md:hidden">
         <ShiningStars />
         <ShootingStars />
