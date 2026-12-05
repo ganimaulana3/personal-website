@@ -49,6 +49,7 @@ function SectionHeading({
 
 export default function DetailContent({ project }: { project: ProjectDetail }) {
     const [selectedImage, setSelectedImage] = useState<ProjectImageItem | null>(null);
+    const [showAllFeatures, setShowAllFeatures] = useState(false);
     const { locale } = useI18n();
 
     const translation = pickByLocale(project.translations, locale);
@@ -390,24 +391,81 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                         />
 
                         {keyFeatures.length > 0 ? (
-                            <ul className="mt-4 space-y-3">
-                                {keyFeatures.map((feature, index) => (
-                                    <li key={`${feature}-${index}`} className="flex items-start gap-3">
-                                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand dark:bg-brand/20 dark:text-brand-soft">
-                                            <Check className="h-3 w-3 stroke-[2.5]" />
-                                        </span>
-                                        <span className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
-                                            {feature}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
+                            <>
+                                <ul className="mt-4 space-y-3">
+                                    {keyFeatures.slice(0, 5).map((feature, index) => (
+                                        <li key={`${feature}-${index}`} className="flex items-start gap-3">
+                                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand dark:bg-brand/20 dark:text-brand-soft">
+                                                <Check className="h-3 w-3 stroke-[2.5]" />
+                                            </span>
+                                            <span className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
+                                                {feature}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                                {keyFeatures.length > 5 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowAllFeatures(true)}
+                                        className="group mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors hover:text-brand-soft dark:text-brand-soft dark:hover:text-white"
+                                    >
+                                        Lihat selengkapnya
+                                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                                    </button>
+                                )}
+                            </>
                         ) : (
                             <p className="mt-4 text-sm text-slate-400 dark:text-mist">
                                 Belum ada key features.
                             </p>
                         )}
                     </section>
+
+                    {/* ── 6b. KEY FEATURES — MODAL SEMUA FITUR ────────────────── */}
+                    {showAllFeatures && (
+                        <div
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="all-features-heading"
+                            onClick={() => setShowAllFeatures(false)}
+                            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-md dark:bg-ink-950/85"
+                        >
+                            <div
+                                onClick={(e) => e.stopPropagation()}
+                                className="relative flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-line dark:bg-surface"
+                            >
+                                <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-line">
+                                    <h3
+                                        id="all-features-heading"
+                                        className="text-base font-bold text-slate-900 dark:text-white sm:text-lg"
+                                    >
+                                        Semua Key Features
+                                    </h3>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowAllFeatures(false)}
+                                        aria-label="Tutup"
+                                        className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-line dark:bg-surface-2 dark:text-slate-300 dark:hover:bg-surface-2"
+                                    >
+                                        <X className="h-5 w-5" />
+                                    </button>
+                                </div>
+                                <ul className="space-y-3.5 overflow-y-auto px-5 py-5">
+                                    {keyFeatures.map((feature, index) => (
+                                        <li key={`${feature}-${index}`} className="flex items-start gap-3.5">
+                                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand dark:bg-brand/20 dark:text-brand-soft">
+                                                <Check className="h-3 w-3 stroke-[2.5]" />
+                                            </span>
+                                            <span className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
+                                                {feature}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    )}
 
                     {/* ── 7. PROJECT GALLERY ───────────────────────────────────── */}
                     <section aria-labelledby="gallery-heading">
