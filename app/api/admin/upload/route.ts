@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { put } from "@vercel/blob";
 import { getCurrentUser } from "@/lib/auth/dal";
 
 const AVATAR_MIME_TO_EXT: Record<string, string> = {
@@ -83,21 +84,24 @@ export async function POST(request: Request) {
       );
     }
 
-    const uploadDir = path.join(
-      process.cwd(),
-      "public",
-      "uploads",
-      kind === "project-image" ? "projects" : "profile"
-    );
-    await mkdir(uploadDir, { recursive: true });
-
+    const folder = kind === "project-image" ? "projects" : "profile";
     const filename = `${kind}-${randomUUID()}${ext}`;
-    const targetPath = path.join(uploadDir, filename);
     const bytes = Buffer.from(await file.arrayBuffer());
-    await writeFile(targetPath, bytes);
+
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      const blob = await put(`uploads/${folder}/${filename}`, bytes, {
+        access: "public",
+        contentType: file.type,
+      });
+      return NextResponse.json({ url: blob.url });
+    }
+
+    const uploadDir = path.join(process.cwd(), "public", "uploads", folder);
+    await mkdir(uploadDir, { recursive: true });
+    await writeFile(path.join(uploadDir, filename), bytes);
 
     return NextResponse.json({
-      url: `/uploads/${kind === "project-image" ? "projects" : "profile"}/${filename}`,
+      url: `/uploads/${folder}/${filename}`,
     });
   } catch (error) {
     console.error("Upload error:", error);
