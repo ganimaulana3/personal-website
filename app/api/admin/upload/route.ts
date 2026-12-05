@@ -106,7 +106,10 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Upload error:", error);
     return NextResponse.json(
-      { error: "Gagal mengunggah file" },
+      {
+        error: "Gagal mengunggah file",
+        details: error instanceof Error ? error.message : String(error),
+      },
       { status: 500 }
     );
   }

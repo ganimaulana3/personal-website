@@ -13,7 +13,8 @@ export async function uploadProjectImage(file: File): Promise<string> {
   });
   const data = await res.json();
   if (!res.ok) {
-    throw new Error(data.error ?? "Upload gagal");
+    const detail = data.details ? ` (${data.details})` : "";
+    throw new Error(`${data.error ?? "Upload gagal"}${detail}`);
   }
   return data.url as string;
 }

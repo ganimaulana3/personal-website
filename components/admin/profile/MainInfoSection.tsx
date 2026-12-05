@@ -63,9 +63,14 @@ export function MainInfoSection({ data, onChange }: MainInfoSectionProps) {
         body: formData,
       });
 
-      const json = (await res.json()) as { url?: string; error?: string };
+      const json = (await res.json()) as {
+        url?: string;
+        error?: string;
+        details?: string;
+      };
       if (!res.ok || !json.url) {
-        setUploadError(json.error ?? "Gagal mengunggah file");
+        const detail = json.details ? ` (${json.details})` : "";
+        setUploadError(`${json.error ?? "Gagal mengunggah file"}${detail}`);
         return;
       }
 
