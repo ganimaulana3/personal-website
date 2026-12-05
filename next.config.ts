@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
+    resolveAlias: {
+      "../build/polyfills/polyfill-module": "./lib/empty-polyfill.js",
+    },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
