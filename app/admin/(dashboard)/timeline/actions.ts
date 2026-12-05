@@ -180,7 +180,7 @@ export async function saveTimelineItemAction(
         where: { id: item.id },
         include: { translations: true },
       });
-    });
+    }, { timeout: 15000, maxWait: 10000 });
 
     revalidateTimelinePaths();
 

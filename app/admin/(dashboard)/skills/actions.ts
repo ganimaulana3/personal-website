@@ -231,7 +231,7 @@ export async function reorderSkillsAction(
           data: { sortOrder: slot },
         });
       }
-    });
+    }, { timeout: 15000, maxWait: 10000 });
 
     revalidateSkillPaths();
     return { ok: true };
@@ -320,7 +320,7 @@ export async function saveSkillGroupAction(
         where: { id: group.id },
         include: { translations: true, _count: { select: { skills: true } } },
       });
-    });
+    }, { timeout: 15000, maxWait: 10000 });
 
     revalidateSkillPaths();
     return {
@@ -441,7 +441,7 @@ export async function saveSkillCategoryAction(
         where: { id: category.id },
         include: { translations: true, _count: { select: { skills: true } } },
       });
-    });
+    }, { timeout: 15000, maxWait: 10000 });
 
     revalidateSkillPaths();
     return {

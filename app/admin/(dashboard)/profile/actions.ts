@@ -152,7 +152,7 @@ export async function saveProfileAction(
           socials: { orderBy: { sortOrder: "asc" } },
         },
       });
-    });
+    }, { timeout: 15000, maxWait: 10000 });
 
     updateTag("profile");
     revalidatePath("/admin/profile");

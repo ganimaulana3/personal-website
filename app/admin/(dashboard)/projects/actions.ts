@@ -244,45 +244,49 @@ export async function saveProjectAction(
           featureId = created.id;
         }
 
-        for (const locale of PROJECT_TRANSLATION_LOCALES) {
-          const text = f.translations?.[locale]?.trim();
-          if (!text) {
-            await tx.projectFeatureTranslation.deleteMany({
-              where: { featureId, locale },
+        await Promise.all(
+          PROJECT_TRANSLATION_LOCALES.map(async (locale) => {
+            const text = f.translations?.[locale]?.trim();
+            if (!text) {
+              await tx.projectFeatureTranslation.deleteMany({
+                where: { featureId, locale },
+              });
+              return;
+            }
+            await tx.projectFeatureTranslation.upsert({
+              where: { featureId_locale: { featureId, locale } },
+              create: { featureId, locale, text },
+              update: { text },
             });
-            continue;
-          }
-          await tx.projectFeatureTranslation.upsert({
-            where: { featureId_locale: { featureId, locale } },
-            create: { featureId, locale, text },
-            update: { text },
-          });
-        }
+          })
+        );
       }
 
-      for (const locale of PROJECT_TRANSLATION_LOCALES) {
-        const t = payload.translations?.[locale];
-        const data = {
-          title: toNullable(t?.title),
-          description: toNullable(t?.description),
-          role: toNullable(t?.role),
-          startDate: toNullable(t?.startDate),
-        };
-        const hasContent = Boolean(
-          data.title || data.description || data.role || data.startDate
-        );
-        if (!hasContent) {
-          await tx.projectTranslation.deleteMany({
-            where: { projectId, locale },
+      await Promise.all(
+        PROJECT_TRANSLATION_LOCALES.map(async (locale) => {
+          const t = payload.translations?.[locale];
+          const data = {
+            title: toNullable(t?.title),
+            description: toNullable(t?.description),
+            role: toNullable(t?.role),
+            startDate: toNullable(t?.startDate),
+          };
+          const hasContent = Boolean(
+            data.title || data.description || data.role || data.startDate
+          );
+          if (!hasContent) {
+            await tx.projectTranslation.deleteMany({
+              where: { projectId, locale },
+            });
+            return;
+          }
+          await tx.projectTranslation.upsert({
+            where: { projectId_locale: { projectId, locale } },
+            create: { projectId, locale, ...data },
+            update: data,
           });
-          continue;
-        }
-        await tx.projectTranslation.upsert({
-          where: { projectId_locale: { projectId, locale } },
-          create: { projectId, locale, ...data },
-          update: data,
-        });
-      }
+        })
+      );
 
       return tx.project.findUniqueOrThrow({
         where: { id: projectId },
@@ -293,7 +297,7 @@ export async function saveProjectAction(
           features: { include: { translations: true } },
         },
       });
-    });
+    }, { timeout: 20000, maxWait: 10000 });
 
     updateTag("projects");
     revalidatePath("/admin/projects");
