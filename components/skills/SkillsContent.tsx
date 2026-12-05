@@ -206,14 +206,14 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
 
         {/* Skill Groups */}
         {groups.length === 0 ? (
-          <section className="rounded-2xl border border-dashed border-slate-200 bg-white/60 p-8 text-center dark:border-line dark:bg-surface/60">
-            <p className="text-sm text-slate-500 dark:text-mist">
+          <section>
+            <p className="rounded-2xl border border-dashed border-slate-200 px-5 py-10 text-center text-sm text-slate-500 dark:border-line dark:text-mist">
               No skills published yet.
             </p>
           </section>
         ) : visibleGroups.length === 0 ? (
-          <section className="rounded-2xl border border-dashed border-slate-200 bg-white/60 p-8 text-center dark:border-line dark:bg-surface/60">
-            <p className="text-sm text-slate-500 dark:text-mist">
+          <section>
+            <p className="rounded-2xl border border-dashed border-slate-200 px-5 py-10 text-center text-sm text-slate-500 dark:border-line dark:text-mist">
               No skills in this category.
             </p>
           </section>
