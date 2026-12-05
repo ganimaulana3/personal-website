@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image, { getImageProps } from "next/image";
 import { useState } from "react";
+import Typewriter from "typewriter-effect";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   ArrowRight,
@@ -71,6 +72,14 @@ const laptopPreloadScript = `(function(){try{var t=localStorage.getItem("theme")
 
 function iconFor(key: string) {
   return socialIcons[key.toLowerCase()] ?? Send; // fallback icon generik
+}
+
+// Escape teks sebelum dimasukkan ke string HTML typewriter-effect
+function escapeHtml(s: string) {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 type ProfileData = Awaited<ReturnType<typeof getProfile>>;
@@ -193,23 +202,35 @@ export default function HomeContent({
         <section className="relative flex items-center gap-5 !mb-5 md:grid md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
           <div className="min-w-0 flex-1 space-y-2 md:space-y-4">
             {isAvailable && (
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-slate-500/30 bg-slate-500/10 px-3 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-slate-500" />
                 {hero.available}
+                <span aria-hidden="true">🇮🇩</span>
               </div>
             )}
-            <p className="text-sm text-slate-500 transition-colors duration-300 dark:text-mist">
-              {hero.greeting}
-            </p>
             <h1
               key={locale}
               className="animate-in fade-in slide-in-from-bottom-1 text-2xl font-bold leading-tight md:text-6xl md:font-extrabold md:leading-[1.05] md:tracking-tight"
             >
-              {hero.name}
-              <span className="text-brand dark:text-brand-soft">
-                {nameSeparator}{hero.lastName}
+              <span className="mb-1 block animate-pulse text-sm font-normal text-slate-500 transition-colors duration-300 dark:text-mist md:text-base">
+                {hero.greeting}
               </span>
-              {hero.lastGreeting}
+              {hero.name}
+              <Typewriter
+                component="span"
+                options={{
+                  strings: [
+                    `<span class="text-brand dark:text-brand-soft">${escapeHtml(`${nameSeparator}${hero.lastName}`)}</span>`,
+                    escapeHtml(hero.lastGreeting),
+                  ],
+                  autoStart: true,
+                  loop: true,
+                  delay: 50,
+                  deleteSpeed: 60,
+                  pauseFor: 1500,
+                  cursor: "|",
+                }}
+              />
             </h1>
             <p className="inline-block border-b-2 border-brand dark:border-brand pb-1 text-xs font-medium text-slate-700 transition-colors duration-300 dark:text-mist md:text-sm">
               {hero.tagline}
