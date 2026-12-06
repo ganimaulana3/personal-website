@@ -4,6 +4,19 @@ import ChatFab from "@/components/global/ChatFab";
 import Header from "@/components/global/Header";
 import Topbar from "@/components/global/Topbar";
 import { I18nProvider } from "@/components/global/I18nProvider";
+import { getRequestLocale } from "@/lib/i18n/server";
+
+// Locale dibaca dari cookie request di server supaya seluruh HTML (termasuk
+// konten client components) langsung dirender dalam bahasa yang benar.
+// cookies() adalah runtime API — wajib di dalam Suspense (Cache Components).
+async function LocalizedLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const locale = await getRequestLocale();
+  return <I18nProvider initialLocale={locale}>{children}</I18nProvider>;
+}
 
 export default function MainLayout({
   children,
@@ -11,26 +24,28 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
-    <I18nProvider>
-      {/* Header/Topbar butuh usePathname() — runtime value, jadi di-stream
-          per request sementara konten halaman tetap ikut static shell. */}
-      <Suspense fallback={null}>
-        <Topbar />
-        {/* Header di bagian atas */}
-        <Header />
-      </Suspense>
-      <div className="relative mx-auto min-h-dvh max-w-md overflow-hidden border border-slate-200 px-5 pb-28 pt-6 dark:border-transparent dark:bg-transparent dark:shadow-none md:max-w-6xl md:border-x-0 md:px-8 md:pb-16 md:pt-10">
-        {/* Konten utama dari page.tsx akan otomatis masuk ke {children} ini */}
-        <main>{children}</main>
-
-        {/* Navbar melayang di bagian bawah */}
+    <Suspense fallback={null}>
+      <LocalizedLayout>
+        {/* Header/Topbar butuh usePathname() — runtime value, jadi di-stream
+            per request sementara konten halaman tetap ikut static shell. */}
         <Suspense fallback={null}>
-          <Navbar />
-
-          {/* Floating action button AI Assistant */}
-          <ChatFab />
+          <Topbar />
+          {/* Header di bagian atas */}
+          <Header />
         </Suspense>
-      </div>
-    </I18nProvider>
+        <div className="relative mx-auto min-h-dvh max-w-md overflow-hidden border border-slate-200 px-5 pb-28 pt-6 dark:border-transparent dark:bg-transparent dark:shadow-none md:max-w-6xl md:border-x-0 md:px-8 md:pb-16 md:pt-10">
+          {/* Konten utama dari page.tsx akan otomatis masuk ke {children} ini */}
+          <main>{children}</main>
+
+          {/* Navbar melayang di bagian bawah */}
+          <Suspense fallback={null}>
+            <Navbar />
+
+            {/* Floating action button AI Assistant */}
+            <ChatFab />
+          </Suspense>
+        </div>
+      </LocalizedLayout>
+    </Suspense>
   );
 }
