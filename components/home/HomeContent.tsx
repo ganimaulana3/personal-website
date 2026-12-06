@@ -162,10 +162,10 @@ export default function HomeContent({
         <ShiningStars />
         <ShootingStars />
       </div>
-      <div className="space-y-10 md:space-y-16">
+      <div className="space-y-10 md:space-y-10">
         {/* ===== HERO ===== */}
-        <BlurFade delay={0} className="max-md:mb-5">
-        <section className="relative flex items-center gap-5 !mb-5 md:grid md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
+        <BlurFade delay={0} className="max-md:mb-3 md:mb-3">
+        <section className="relative flex items-center gap-5 md:grid md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
           <div className="min-w-0 flex-1 space-y-2 md:space-y-4">
             {isAvailable && (
               <div className="inline-flex items-center gap-2 rounded-full border border-slate-500/30 bg-slate-500/10 px-3 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
@@ -240,7 +240,7 @@ export default function HomeContent({
 
         {/* ===== SOCIAL MEDIA ===== */}
         {socials.length > 0 && (
-        <BlurFade delay={0.08} className="max-md:mb-5">
+        <BlurFade delay={0.08} className="max-md:mb-5 md:mb-6">
         <section className="flex items-center gap-3 !mb-5 md:justify-start">
           {socials.map(({ label, href, icon: Icon }) => (
             <a
