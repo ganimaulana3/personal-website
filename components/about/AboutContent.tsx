@@ -1,7 +1,7 @@
 "use client"
 
 import { useI18n } from "@/components/global/I18nProvider";
-import { Code2, Palette, Zap, FolderClosed, Calendar, GraduationCap, Rocket, ArrowRight, Briefcase, type LucideIcon } from "lucide-react";
+import { Code2, PenLine, FolderClosed, Calendar, GraduationCap, Rocket, ArrowRight, Briefcase, type LucideIcon } from "lucide-react";
 import BackgroundFX from "./BackgroundFX";
 import TimelineCard from "../TimelineCard";
 import {
@@ -69,8 +69,7 @@ export default function AboutContent({
     // Data badge (bisa juga dipindahkan ke file dictionary i18n jika perlu)
     const badges = [
         { label: "Developer", icon: Code2 },
-        { label: "UI/UX Designer", icon: Palette },
-        { label: "Tech Enthusiast", icon: Zap },
+        { label: "Content Creator", icon: PenLine },
     ];
 
     // JP pakai counter "件" (project) / "年" (tahun); locale lain pakai "+".
