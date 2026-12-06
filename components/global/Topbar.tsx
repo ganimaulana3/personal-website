@@ -16,7 +16,9 @@ export default function Topbar() {
     const { dict } = useI18n();
     const scrolled = useScrolled();
 
+    const isMenuPage = pathname === "/menu";
     const isSubpage =
+        isMenuPage ||
         pathname.startsWith("/chat") ||
         pathname.split("/").filter(Boolean).length > 1;
     const parentPath = pathname.split("/").slice(0, -1).join("/") || "/";
@@ -53,7 +55,8 @@ export default function Topbar() {
                     </Link>
                 )}
 
-                {/* Navigasi horizontal */}
+                {/* Navigasi horizontal — disembunyikan di halaman menu */}
+                {!isMenuPage && (
                 <nav>
                     <ul className="flex items-center gap-1">
                         {items.map(({ id, icon: Icon, href }) => {
@@ -76,6 +79,7 @@ export default function Topbar() {
                         })}
                     </ul>
                 </nav>
+                )}
 
                 <div className="flex items-center gap-2">
                     {/* Dropdown bahasa */}

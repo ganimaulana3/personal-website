@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LayoutGrid } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
 import { useI18n } from "./I18nProvider";
 
@@ -146,25 +147,10 @@ export const items: ReadonlyArray<{
     ),
   },
   {
-    id: "contact",
-    href: "/contact",
-    label: "Contact",
-    icon: (props: React.SVGProps<SVGSVGElement>) => (
-      <svg
-        viewBox="0 0 28 28"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        {...props}
-      >
-        <path
-          d="M17.5 11.6667L12.8333 16.3334L14 17.5M14 17.5L19.8333 23.3334L24.5 4.66669L3.5 12.8334L8.16667 15.1667L10.5 22.1667L14 17.5Z"
-          stroke="currentColor"
-          strokeWidth="2.66667"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ),
+    id: "menu",
+    href: "/menu",
+    label: "Menu Lainnya",
+    icon: (props: React.SVGProps<SVGSVGElement>) => <LayoutGrid {...props} />,
   },
 ];
 
@@ -173,6 +159,7 @@ export default function BottomNav() {
   const { dict } = useI18n();
 
   if (
+    pathname === "/menu" ||
     pathname.startsWith("/chat") ||
     pathname.split("/").filter(Boolean).length > 1
   )

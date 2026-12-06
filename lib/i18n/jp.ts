@@ -15,7 +15,7 @@ export const jpDictionary = {
         about: "プロフィール",
         skills: "スキル",
         projects: "プロジェクト",
-        contact: "お問い合わせ",
+        menu: "その他メニュー",
     },
     hero: {
         available: "お仕事のご相談受付中",
@@ -116,5 +116,21 @@ export const jpDictionary = {
             title: "一緒に働きましょう！",
             description: "面白いプロジェクトのコラボレーションはいつでも大歓迎です。",
         }
+    },
+    menu: {
+        subtitle: "ナビゲーション",
+        mainTitle: "メニュー一覧",
+        description: "ポートフォリオの全ページとSNSリンクをひとつにまとめました。",
+        pagesTitle: "ページ",
+        socialsTitle: "SNS",
+        cards: {
+            home: { label: "ホーム", description: "プロフィール概要、統計、ハイライト。" },
+            about: { label: "プロフィール", description: "私の経歴、学歴、ストーリー。" },
+            skills: { label: "スキル", description: "習得した技術とツール。" },
+            projects: { label: "プロジェクト", description: "これまでに作ったプロジェクト。" },
+            contact: { label: "お問い合わせ", description: "メッセージの送信や連絡先の確認。" },
+            tiktok: { label: "TikTok", description: "TikTokの動画とコンテンツ。" },
+            assistant: { label: "AIアシスタント", description: "AIアシスタントにポートフォリオについて質問できます。" },
+        },
     }
 } as const;

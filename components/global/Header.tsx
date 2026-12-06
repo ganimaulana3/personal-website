@@ -16,6 +16,7 @@ export default function Header() {
   const scrolled = useScrolled();
 
   const isSubpage =
+    pathname === "/menu" ||
     pathname.startsWith("/chat") ||
     pathname.split("/").filter(Boolean).length > 1;
   const parentPath = pathname.split("/").slice(0, -1).join("/") || "/";
