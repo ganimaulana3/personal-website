@@ -52,13 +52,6 @@ const socialIcons: Record<string, typeof Github> = {
   discord: Discord,
 };
 
-const laptopPreloadUrls = {
-  light: "/_next/image?url=%2Fimages%2Flight%2Fbg-laptop-light.png&w=1080&q=75",
-  dark: "/_next/image?url=%2Fimages%2Fdark%2Fbg-laptop-dark.png&w=1080&q=75",
-} as const;
-
-const laptopPreloadScript = `(function(){try{var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches);var href=${JSON.stringify(laptopPreloadUrls)}[dark?"dark":"light"];if(!href)return;var l=document.createElement("link");l.rel="preload";l.as="image";l.href=href;l.setAttribute("fetchpriority","high");document.head.appendChild(l)}catch(e){}})()`;
-
 function iconFor(key: string) {
   return socialIcons[key.toLowerCase()] ?? Send; // fallback icon generik
 }
@@ -181,7 +174,6 @@ export default function HomeContent({
 
   return (
     <BackgroundFX>
-      <script dangerouslySetInnerHTML={{ __html: laptopPreloadScript }} />
       <div className="md:hidden">
         <ShiningStars />
         <ShootingStars />
