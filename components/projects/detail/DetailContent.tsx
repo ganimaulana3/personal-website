@@ -275,7 +275,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                         );
                                     })}
                                 </div>
-                                <span className="text-xs font-medium tabular-nums text-slate-400 dark:text-mist">
+                                <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-mist">
                                     {selectedIndex + 1} / {slides.length}
                                 </span>
                             </div>
@@ -288,7 +288,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                         {project.featured && (
                             <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 dark:border-brand/40 dark:bg-brand/15">
                                 <Star className="h-3 w-3 fill-brand text-brand dark:fill-brand-soft dark:text-brand-soft" />
-                                <span className="text-xs font-semibold text-brand dark:text-brand-soft">Featured</span>
+                                <span className="text-xs font-semibold text-brand-deep dark:text-brand-soft">Featured</span>
                             </div>
                         )}
 
@@ -308,7 +308,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                 {project.tags.map((tag) => (
                                     <div
                                         key={tag.id}
-                                        className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-brand/40 hover:text-brand dark:border-line dark:bg-surface dark:text-slate-300 dark:hover:border-brand/50 dark:hover:text-brand-soft sm:text-sm"
+                                        className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-brand/40 hover:text-brand-deep dark:border-line dark:bg-surface dark:text-slate-300 dark:hover:border-brand/50 dark:hover:text-brand-soft sm:text-sm"
                                     >
                                         <span
                                             className="h-2.5 w-2.5 rounded-full"
@@ -319,7 +319,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                 ))}
                             </div>
                         ) : (
-                            <p className="text-sm text-slate-400 dark:text-mist">
+                            <p className="text-sm text-slate-500 dark:text-mist">
                                 Belum ada tech stack.
                             </p>
                         )}
@@ -335,7 +335,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <Calendar className="h-5 w-5" />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-xs text-slate-400 dark:text-mist">Periode</p>
+                                    <p className="text-xs text-slate-500 dark:text-mist">Periode</p>
                                     <p className="mt-0.5 truncate text-sm font-semibold text-slate-900 dark:text-white">
                                         {startDate ?? "—"}
                                     </p>
@@ -348,7 +348,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <Users className="h-5 w-5" />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-xs text-slate-400 dark:text-mist">Peran</p>
+                                    <p className="text-xs text-slate-500 dark:text-mist">Peran</p>
                                     <p className="mt-0.5 truncate text-sm font-semibold text-slate-900 dark:text-white">
                                         {role ?? "—"}
                                     </p>
@@ -361,19 +361,19 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <Link2 className="h-5 w-5 -rotate-45" />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-xs text-slate-400 dark:text-mist">Live Demo</p>
+                                    <p className="text-xs text-slate-500 dark:text-mist">Live Demo</p>
                                     {project.link ? (
                                         <a
                                             href={project.link}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="mt-0.5 inline-flex items-center gap-1 text-sm font-semibold text-brand underline underline-offset-4 transition-colors hover:text-brand-soft dark:text-brand-soft dark:hover:text-white"
+                                            className="mt-0.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-deep underline underline-offset-4 transition-colors hover:text-[#5B3ED6] dark:text-brand-soft dark:hover:text-white"
                                         >
                                             <span>View Site</span>
                                             <ArrowUpRight className="h-4 w-4 shrink-0" />
                                         </a>
                                     ) : (
-                                        <p className="mt-0.5 text-sm font-semibold text-slate-400 dark:text-mist">
+                                        <p className="mt-0.5 text-sm font-semibold text-slate-500 dark:text-mist">
                                             No live demo
                                         </p>
                                     )}
@@ -411,7 +411,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                 )}
                             </div>
                             {project.videoDuration && (
-                                <p className="mt-2 text-xs text-slate-400 dark:text-mist">
+                                <p className="mt-2 text-xs text-slate-500 dark:text-mist">
                                     Durasi {project.videoDuration}
                                 </p>
                             )}
@@ -466,7 +466,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <button
                                         type="button"
                                         onClick={() => setShowAllFeatures(true)}
-                                        className="group mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors hover:text-brand-soft dark:text-brand-soft dark:hover:text-white"
+                                        className="group mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-deep transition-colors hover:text-[#5B3ED6] dark:text-brand-soft dark:hover:text-white"
                                     >
                                         Lihat selengkapnya
                                         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -474,7 +474,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                 )}
                             </>
                         ) : (
-                            <p className="mt-4 text-sm text-slate-400 dark:text-mist">
+                            <p className="mt-4 text-sm text-slate-500 dark:text-mist">
                                 Belum ada key features.
                             </p>
                         )}
@@ -595,14 +595,14 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                                 <ChevronRight className="h-4 w-4" />
                                             </button>
                                         </div>
-                                        <span className="text-xs font-medium tabular-nums text-slate-400 dark:text-mist">
+                                        <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-mist">
                                             {galleryIndex + 1} / {galleryImages.length}
                                         </span>
                                     </div>
                                 )}
                             </div>
                         ) : (
-                            <p className="mt-4 text-sm text-slate-400 dark:text-mist">
+                            <p className="mt-4 text-sm text-slate-500 dark:text-mist">
                                 Belum ada project gallery.
                             </p>
                         )}
@@ -758,7 +758,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     ))}
                                 </ul>
                             ) : (
-                                <p className="text-sm text-slate-400 dark:text-mist">
+                                <p className="text-sm text-slate-500 dark:text-mist">
                                     Belum ada contributions.
                                 </p>
                             )}
@@ -789,13 +789,13 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <p className="truncate text-sm font-bold text-slate-900 dark:text-white sm:text-base">
                                         View Source Code
                                     </p>
-                                    <p className="truncate text-xs text-slate-400 dark:text-mist sm:text-sm">
+                                    <p className="truncate text-xs text-slate-500 dark:text-mist sm:text-sm">
                                         Explore the repository on GitHub
                                     </p>
                                 </div>
                             </div>
 
-                            <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition-all duration-200 group-hover:translate-x-1 group-hover:text-brand dark:text-mist dark:group-hover:text-brand-soft" />
+                            <ArrowRight className="h-5 w-5 shrink-0 text-slate-500 transition-all duration-200 group-hover:translate-x-1 group-hover:text-brand dark:text-mist dark:group-hover:text-brand-soft" />
                         </a>
                     </section>
 

@@ -11,6 +11,7 @@
   --color-surface-2: #1E1D2E; /* Input / tombol sekunder */
   --color-line: #27253B;      /* Border */
   --color-brand: #7C5DFA;     /* Aksen utama */
+  --color-brand-deep: #6D4DF0;/* Varian gelap brand — teks di atas putih (kontras AA) */
   --color-brand-soft: #8E75FF;/* Sorotan teks */
   --color-mist: #9CA3AF;      /* Teks sekunder */
 }
