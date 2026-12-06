@@ -445,7 +445,12 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
 
                         {keyFeatures.length > 0 ? (
                             <>
-                                <ul className="mt-4 space-y-3">
+                                <ul
+                                    className={`mt-4 space-y-3 ${keyFeatures.length > 5
+                                        ? "[-webkit-mask-image:linear-gradient(to_bottom,black_65%,transparent_100%)] [mask-image:linear-gradient(to_bottom,black_65%,transparent_100%)]"
+                                        : ""
+                                        }`}
+                                >
                                     {keyFeatures.slice(0, 5).map((feature, index) => (
                                         <li key={`${feature}-${index}`} className="flex items-start gap-3">
                                             <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand dark:bg-brand/20 dark:text-brand-soft">
