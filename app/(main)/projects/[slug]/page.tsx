@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import DetailContent from "@/components/projects/detail/DetailContent";
 import { getProjectBySlug } from "@/lib/projects";
-import { idDictionary } from "@/lib/i18n/id";
+import { createPageMetadata, SITE_DESCRIPTION } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -15,16 +15,13 @@ export async function generateMetadata({
   const project = await getProjectBySlug(slug);
 
   if (!project) {
-    return {
-      title: "Proyek Tidak Ditemukan",
-      description: idDictionary.meta.description,
-    };
+    return createPageMetadata("Proyek Tidak Ditemukan", SITE_DESCRIPTION);
   }
 
-  return {
-    title: project.title,
-    description: project.description || idDictionary.meta.description,
-  };
+  return createPageMetadata(
+    project.title,
+    project.description || SITE_DESCRIPTION
+  );
 }
 
 function DetailSkeleton() {

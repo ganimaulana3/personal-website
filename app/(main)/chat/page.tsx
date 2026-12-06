@@ -1,11 +1,7 @@
-import type { Metadata } from "next";
 import ChatContent from "@/components/chat/ChatContent";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Asisten AI",
-  description:
-    "Tanya asisten AI untuk mengenal profil, keahlian, dan proyek Gani Maulana.",
-};
+export const metadata = pageMetadata.chat;
 
 export default function Chat() {
   return <ChatContent />;

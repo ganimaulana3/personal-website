@@ -4,29 +4,12 @@ import { Geist } from "next/font/google";
 import "@/app/globals.css";
 import Providers from "@/components/global/providers";
 import Analytics from "@/components/global/Analytics";
-import { idDictionary } from "@/lib/i18n/id";
+import { siteMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
-export const metadata: Metadata = {
-  title: {
-    default: idDictionary.meta.title,
-    template: "%s | Gani Maulana",
-  },
-  description: idDictionary.meta.description,
-  openGraph: {
-    title: idDictionary.meta.title,
-    description: idDictionary.meta.description,
-    type: "website",
-    locale: "id_ID",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: idDictionary.meta.title,
-    description: idDictionary.meta.description,
-  },
-};
+export const metadata: Metadata = siteMetadata;
 
 export const viewport: Viewport = {
   // Saat keyboard virtual terbuka, viewport mengecil dan input chat

@@ -1,13 +1,10 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import { Skeleton } from "@/components/ui/skeleton";
 import JourneyContent from "@/components/about/journey/JourneyContent";
 import { getTimelineItems } from "@/lib/timeline-server";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Perjalanan",
-  description: "Perjalanan karir dan pendidikan Gani Maulana.",
-};
+export const metadata = pageMetadata.journey;
 
 function JourneyFallback() {
   return (

@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import { Skeleton } from "@/components/ui/skeleton";
 import AboutContent from "@/components/about/AboutContent";
 import { getProfile } from "@/lib/profile";
@@ -8,12 +7,9 @@ import { getTimelineItems } from "@/lib/timeline-server";
 import { getPublishedProjectCount } from "@/lib/projects";
 import { earliestTimelineYear } from "@/lib/timeline";
 import { getCurrentYear } from "@/lib/date-server";
-import { idDictionary } from "@/lib/i18n/id";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Tentang Saya",
-  description: idDictionary.home.aboutText,
-};
+export const metadata = pageMetadata.about;
 
 function AboutFallback() {
   return (

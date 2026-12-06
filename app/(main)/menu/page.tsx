@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
 import Menu from "@/components/global/Menu";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Menu",
-  description: "Navigasi halaman portofolio Gani Maulana.",
-};
+export const metadata = pageMetadata.menu;
 
 export default function MenuPage() {
     return (

@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+import { idDictionary } from "@/lib/i18n/id";
+
+// Satu-satunya sumber data SEO — judul, deskripsi, OpenGraph, dan Twitter Card.
+// Root layout memakai `siteMetadata`; tiap page tinggal export
+// `pageMetadata.<key>` atau memanggil `createPageMetadata()` untuk data dinamis.
+
+const SITE_NAME = "Gani Maulana";
+const OG_LOCALE = "id_ID";
+
+export const SITE_TITLE = idDictionary.meta.title;
+export const SITE_DESCRIPTION = idDictionary.meta.description;
+
+export const siteMetadata: Metadata = {
+  title: {
+    default: SITE_TITLE,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    type: "website",
+    locale: OG_LOCALE,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+};
+
+// Helper untuk halaman dinamis (mis. detail proyek) — menghasilkan
+// title/description + openGraph/twitter yang konsisten dengan halaman statis.
+export function createPageMetadata(title: string, description: string): Metadata {
+  const ogTitle = `${title} | ${SITE_NAME}`;
+  return {
+    title,
+    description,
+    openGraph: {
+      title: ogTitle,
+      description,
+      type: "website",
+      locale: OG_LOCALE,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ogTitle,
+      description,
+    },
+  };
+}
+
+// Metadata statis per halaman — key mengikuti nama route di app/(main).
+export const pageMetadata = {
+  about: createPageMetadata("Tentang Saya", idDictionary.home.aboutText),
+  journey: createPageMetadata(
+    "Perjalanan",
+    "Perjalanan karir dan pendidikan Gani Maulana."
+  ),
+  journeyDetail: createPageMetadata(
+    "Detail Perjalanan",
+    "Detail pengalaman karir dan pendidikan Gani Maulana."
+  ),
+  menu: createPageMetadata(
+    "Menu",
+    "Navigasi halaman portofolio Gani Maulana."
+  ),
+  chat: createPageMetadata(
+    "Asisten AI",
+    "Tanya asisten AI untuk mengenal profil, keahlian, dan proyek Gani Maulana."
+  ),
+  contact: createPageMetadata(
+    "Kontak",
+    "Hubungi Gani Maulana untuk kolaborasi proyek web, mobile, atau pertanyaan lainnya."
+  ),
+  projects: createPageMetadata(
+    "Proyek",
+    "Kumpulan proyek aplikasi web dan mobile yang telah dibangun oleh Gani Maulana."
+  ),
+  skills: createPageMetadata(
+    "Keahlian",
+    "Daftar keahlian teknis, bahasa pemrograman, framework, dan tools yang dikuasai oleh Gani Maulana."
+  ),
+  admin: {
+    title: "Admin",
+    description: "Panel admin portofolio Gani Maulana.",
+    robots: {
+      index: false,
+      follow: false,
+    },
+  } satisfies Metadata,
+} satisfies Record<string, Metadata>;

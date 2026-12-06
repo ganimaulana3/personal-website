@@ -1,14 +1,11 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import DetailContent from "@/components/about/journey/detail-journey/DetailContent";
 import { getTimelineItems } from "@/lib/timeline-server";
+import { pageMetadata } from "@/lib/seo";
 import type { TimelineItemData } from "@/lib/timeline";
 
-export const metadata: Metadata = {
-  title: "Detail Perjalanan",
-  description: "Detail pengalaman karir dan pendidikan Gani Maulana.",
-};
+export const metadata = pageMetadata.journeyDetail;
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

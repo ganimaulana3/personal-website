@@ -1,13 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Admin",
-  description: "Panel admin portofolio Gani Maulana.",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export const metadata = pageMetadata.admin;
 
 export default function AdminLayout({
   children,
