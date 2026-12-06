@@ -33,11 +33,6 @@ export default function RootLayout({
         <Script id="lang-init" strategy="beforeInteractive">
           {`(function(){try{var m=document.cookie.match(/(?:^|; )lang=(id|en|jp)(?:;|$)/);if(m){document.documentElement.lang=m[1]==="jp"?"ja":m[1]}}catch(e){}})()`}
         </Script>
-        {/* Devicon CSS (~166KB) tidak lagi di-bundle — di-inject async supaya
-            tidak render-blocking. Font devicon tetap lazy-load per icon. */}
-        <Script id="devicon-css" strategy="beforeInteractive">
-          {`(function(){try{["/devicon.min.css","/devicon-dark.css"].forEach(function(h){var l=document.createElement("link");l.rel="stylesheet";l.href=h;document.head.appendChild(l)})}catch(e){}})()`}
-        </Script>
         <ThemeProvider>
           {children}
         </ThemeProvider>

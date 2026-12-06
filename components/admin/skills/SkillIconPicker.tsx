@@ -8,8 +8,8 @@ import { cn } from "cn";
 import {
   getSkillIcon,
   ICONIFY_KEY_PREFIX,
-  SKILL_ICON_KEYS,
 } from "@/components/skills/skillIconRegistry";
+import { SKILL_ICON_KEYS } from "@/components/skills/skillIconKeys";
 
 const RESULT_LIMIT = 120;
 const ICONIFY_RESULT_LIMIT = 48;

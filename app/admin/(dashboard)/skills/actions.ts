@@ -16,7 +16,7 @@ import {
   type SkillGroupRecord,
   type SkillRecord,
 } from "@/lib/skills";
-import { isSkillIconKey } from "@/components/skills/skillIconRegistry";
+import { isSkillIconKey } from "@/components/skills/skillIconKeys";
 import type { Prisma } from "@/generated/prisma/client";
 import type {
   DeleteResult,

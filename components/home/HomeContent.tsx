@@ -2,22 +2,27 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useState } from "react";
-import Typewriter from "typewriter-effect";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import TypewriterText from "@/components/home/TypewriterText";
+import bgLaptopLight from "@/public/images/light/bg-laptop-light.webp";
+import bgLaptopDark from "@/public/images/dark/bg-laptop-dark.webp";
 import {
   ArrowRight,
   CodeXml,
   CalendarDays,
   GraduationCap,
   Download,
-  FileText,
   Briefcase,
   Send,
   UserRound,
   Globe,
   type LucideIcon,
 } from "lucide-react";
+
+const ResumeSheet = dynamic(() => import("@/components/home/ResumeSheet"), {
+  ssr: false,
+});
 import { Github, Linkedin, Instagram, Tiktok, Youtube, Discord } from "@/components/ShadcnIcons";
 import ShiningStars from "@/components/ShiningStars";
 import ShootingStars from "@/components/ShootingStars";
@@ -51,18 +56,6 @@ const socialIcons: Record<string, typeof Github> = {
   youtube: Youtube,
   discord: Discord,
 };
-
-function iconFor(key: string) {
-  return socialIcons[key.toLowerCase()] ?? Send; // fallback icon generik
-}
-
-// Escape teks sebelum dimasukkan ke string HTML typewriter-effect
-function escapeHtml(s: string) {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 
 type ProfileData = Awaited<ReturnType<typeof getProfile>>;
 
@@ -197,20 +190,14 @@ export default function HomeContent({
                 {hero.greeting}
               </span>
               {hero.name}
-              <Typewriter
-                component="span"
-                options={{
-                  strings: [
-                    `<span class="text-brand dark:text-brand-soft">${escapeHtml(`${nameSeparator}${hero.lastName}`)}</span>`,
-                    escapeHtml(hero.lastGreeting),
-                  ],
-                  autoStart: true,
-                  loop: true,
-                  delay: 50,
-                  deleteSpeed: 60,
-                  pauseFor: 1500,
-                  cursor: "|",
-                }}
+              <TypewriterText
+                segments={[
+                  {
+                    text: `${nameSeparator}${hero.lastName}`,
+                    className: "text-brand dark:text-brand-soft",
+                  },
+                  { text: hero.lastGreeting },
+                ]}
               />
             </h1>
             <p className="inline-block border-b-2 border-brand dark:border-brand pb-1 text-xs font-medium text-slate-700 transition-colors duration-300 dark:text-mist md:text-sm">
@@ -235,8 +222,8 @@ export default function HomeContent({
                 alt={`${hero.name} ${hero.lastName}`}
                 fill
                 className="rounded-full object-cover"
-                sizes="(max-width: 768px) 160px, 200px"
-                priority
+                sizes="(max-width: 768px) 112px, 320px"
+                preload
               />
             </div>
 
@@ -403,8 +390,23 @@ export default function HomeContent({
           {/* About Me */}
           <div className="mb-4 break-inside-avoid md:mb-6">
             <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors dark:border-line dark:bg-surface md:p-6">
-              <Image src="/images/light/bg-laptop-light.png" alt="" fill className="object-cover dark:hidden" sizes="400px" priority fetchPriority="high" />
-              <Image src="/images/dark/bg-laptop-dark.png" alt="" fill className="hidden object-cover dark:block" sizes="400px" priority fetchPriority="high" />
+              <Image
+                src={bgLaptopLight}
+                alt=""
+                fill
+                className="object-cover dark:hidden"
+                sizes="(max-width: 768px) 384px, 550px"
+                loading="eager"
+                fetchPriority="high"
+              />
+              <Image
+                src={bgLaptopDark}
+                alt=""
+                fill
+                className="hidden object-cover dark:block"
+                sizes="(max-width: 768px) 384px, 550px"
+                loading="lazy"
+              />
               <div className="relative z-10 max-w-[65%]">
                 <div className="flex items-center gap-2.5">
                   <span className="text-brand dark:text-brand-soft"><UserRound /></span>
@@ -432,38 +434,15 @@ export default function HomeContent({
         </section>
       </div>
 
-      <Sheet open={resumeOpen} onOpenChange={setResumeOpen}>
-        <SheetContent side="right" className="data-[side=right]:inset-x-0 data-[side=right]:inset-y-6 data-[side=right]:mx-auto data-[side=right]:h-auto data-[side=right]:w-[92vw] data-[side=right]:max-w-4xl data-[side=right]:rounded-2xl">
-          <SheetHeader className="border-b p-4">
-            {/* <SheetTitle className="flex items-center justify-between">
-              <span>{dict.hero.downloadCv}</span>
-              <a
-                href={resumeUrl}
-                download
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white"
-              >
-                <Download size={14} />
-                Download
-              </a>
-            </SheetTitle> */}
-          </SheetHeader>
-          {resumeUrl ? (
-            <iframe src={resumeUrl} className="min-h-0 flex-1" title="Resume preview" />
-          ) : (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-400 dark:border-line dark:bg-surface-2 dark:text-mist">
-                <FileText className="h-7 w-7" />
-              </div>
-              <p className="text-sm font-semibold text-slate-700 dark:text-white">
-                {dict.hero.resumeEmptyTitle}
-              </p>
-              <p className="max-w-sm text-xs leading-relaxed text-slate-500 dark:text-mist">
-                {dict.hero.resumeEmptyText}
-              </p>
-            </div>
-          )}
-        </SheetContent>
-      </Sheet>
+      {resumeOpen && (
+        <ResumeSheet
+          open={resumeOpen}
+          onOpenChange={setResumeOpen}
+          resumeUrl={resumeUrl}
+          emptyTitle={dict.hero.resumeEmptyTitle}
+          emptyText={dict.hero.resumeEmptyText}
+        />
+      )}
     </BackgroundFX>
   );
 }

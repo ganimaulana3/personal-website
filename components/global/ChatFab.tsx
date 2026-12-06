@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "./I18nProvider";
 
@@ -300,7 +299,7 @@ export default function ChatFab() {
   const positioned = position !== null;
 
   return (
-    <motion.button
+    <button
       ref={fabRef}
       type="button"
       aria-label={dict.common.chatAssistant}
@@ -308,24 +307,23 @@ export default function ChatFab() {
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      style={{ touchAction: "none" }}
-      animate={
-        positioned ? { left: position.x, top: position.y } : {}
+      style={
+        positioned
+          ? { touchAction: "none", left: position.x, top: position.y }
+          : { touchAction: "none" }
       }
-      transition={
+      className={`z-40 flex items-center gap-2 rounded-full bg-brand px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-brand/30 active:scale-95 hover:shadow-xl hover:shadow-brand/40 ${
         isDragging
-          ? { duration: 0 }
-          : { type: "spring", stiffness: 500, damping: 35 }
-      }
-      whileTap={{ scale: 0.95 }}
-      className={`z-40 flex items-center gap-2 rounded-full bg-brand px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-brand/30 transition-shadow duration-200 hover:shadow-xl hover:shadow-brand/40 ${
+          ? "cursor-grabbing shadow-xl transition-none"
+          : "cursor-grab transition-[left,top,transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      } ${
         positioned ? "fixed" : "fixed bottom-24 right-4 md:bottom-8 md:right-8"
-      } ${isDragging ? "cursor-grabbing shadow-xl" : "cursor-grab"} touch-none select-none`}
+      } touch-none select-none`}
     >
       <ChatSparkleIcon className="h-5 w-5 pointer-events-none" />
       <span className="pointer-events-none hidden sm:inline">
         {dict.common.chatAssistant}
       </span>
-    </motion.button>
+    </button>
   );
 }

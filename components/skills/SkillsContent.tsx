@@ -9,8 +9,8 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/components/global/I18nProvider";
 import BackgroundFX from "./BackgroundFX";
+import { getLucideIcon } from "./lucideIconRegistry";
 import {
-  getLucideIcon,
   getSkillIcon,
   type SkillIconComponent,
 } from "./skillIconRegistry";
