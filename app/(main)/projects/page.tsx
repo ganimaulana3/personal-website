@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import ProjectsContent from "@/components/projects/ProjectsContent";
 import { getPublishedProjects } from "@/lib/projects";
+
+export const metadata: Metadata = {
+  title: "Proyek",
+  description:
+    "Kumpulan proyek aplikasi web dan mobile yang telah dibangun oleh Gani Maulana.",
+};
 
 function ProjectsFallback() {
   return (

@@ -1,12 +1,32 @@
 import Script from "next/script";
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "@/app/globals.css";
 import { ThemeProvider } from "@/components/global/theme-provider";
 import Analytics from "@/components/global/Analytics";
+import { idDictionary } from "@/lib/i18n/id";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+
+export const metadata: Metadata = {
+  title: {
+    default: idDictionary.meta.title,
+    template: "%s | Gani Maulana",
+  },
+  description: idDictionary.meta.description,
+  openGraph: {
+    title: idDictionary.meta.title,
+    description: idDictionary.meta.description,
+    type: "website",
+    locale: "id_ID",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: idDictionary.meta.title,
+    description: idDictionary.meta.description,
+  },
+};
 
 export const viewport: Viewport = {
   // Saat keyboard virtual terbuka, viewport mengecil dan input chat
@@ -25,7 +45,6 @@ export default function RootLayout({
       className={cn(geist.variable, "font-sans")}
       suppressHydrationWarning
     >
-      <head />
       <body className="antialiased bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-ink-950 dark:text-slate-50">
         <Script id="theme-init" strategy="beforeInteractive">
           {`(function(){try{if(location.pathname.indexOf("/admin")===0)return;var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}})()`}
