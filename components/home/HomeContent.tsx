@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
 import { useState } from "react";
 import Typewriter from "typewriter-effect";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -52,24 +52,12 @@ const socialIcons: Record<string, typeof Github> = {
   discord: Discord,
 };
 
-const laptopImageProps = {
-  alt: "",
-  fill: true,
-  sizes: "400px",
+const laptopPreloadUrls = {
+  light: "/_next/image?url=%2Fimages%2Flight%2Fbg-laptop-light.png&w=1080&q=75",
+  dark: "/_next/image?url=%2Fimages%2Fdark%2Fbg-laptop-dark.png&w=1080&q=75",
 } as const;
 
-const laptopPreloadSrcSets = {
-  light: getImageProps({
-    ...laptopImageProps,
-    src: "/images/light/bg-laptop-light.png",
-  }).props.srcSet,
-  dark: getImageProps({
-    ...laptopImageProps,
-    src: "/images/dark/bg-laptop-dark.png",
-  }).props.srcSet,
-};
-
-const laptopPreloadScript = `(function(){try{var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches);var srcset=${JSON.stringify(laptopPreloadSrcSets)}[dark?"dark":"light"];if(!srcset)return;var l=document.createElement("link");l.rel="preload";l.as="image";l.setAttribute("imagesrcset",srcset);l.setAttribute("imagesizes","400px");l.setAttribute("fetchpriority","high");document.head.appendChild(l)}catch(e){}})()`;
+const laptopPreloadScript = `(function(){try{var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches);var href=${JSON.stringify(laptopPreloadUrls)}[dark?"dark":"light"];if(!href)return;var l=document.createElement("link");l.rel="preload";l.as="image";l.href=href;l.setAttribute("fetchpriority","high");document.head.appendChild(l)}catch(e){}})()`;
 
 function iconFor(key: string) {
   return socialIcons[key.toLowerCase()] ?? Send; // fallback icon generik
@@ -423,8 +411,7 @@ export default function HomeContent({
           {/* About Me */}
           <div className="mb-4 break-inside-avoid md:mb-6">
             <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors dark:border-line dark:bg-surface md:p-6">
-              <Image src="/images/light/bg-laptop-light.png" alt="" fill className="object-cover dark:hidden" sizes="400px" />
-              <Image src="/images/dark/bg-laptop-dark.png" alt="" fill className="hidden object-cover dark:block" sizes="400px" />
+              <div className="laptop-card-bg absolute inset-0" aria-hidden="true" />
               <div className="relative z-10 max-w-[65%]">
                 <div className="flex items-center gap-2.5">
                   <span className="text-brand dark:text-brand-soft"><UserRound /></span>
