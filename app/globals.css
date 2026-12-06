@@ -365,12 +365,3 @@ body {
     @apply font-sans;
   }
 }
-/* Background kartu About — hanya varian tema yang cocok yang di-download browser */
-.laptop-card-bg {
-  background-image: url("/_next/image?url=%2Fimages%2Flight%2Fbg-laptop-light.png&w=1080&q=75");
-  background-size: cover;
-  background-position: center;
-}
-.dark .laptop-card-bg {
-  background-image: url("/_next/image?url=%2Fimages%2Fdark%2Fbg-laptop-dark.png&w=1080&q=75");
-}

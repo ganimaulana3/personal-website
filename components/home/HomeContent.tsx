@@ -403,7 +403,8 @@ export default function HomeContent({
           {/* About Me */}
           <div className="mb-4 break-inside-avoid md:mb-6">
             <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors dark:border-line dark:bg-surface md:p-6">
-              <div className="laptop-card-bg absolute inset-0" aria-hidden="true" />
+              <Image src="/images/light/bg-laptop-light.png" alt="" fill className="object-cover dark:hidden" sizes="400px" priority fetchPriority="high" />
+              <Image src="/images/dark/bg-laptop-dark.png" alt="" fill className="hidden object-cover dark:block" sizes="400px" priority fetchPriority="high" />
               <div className="relative z-10 max-w-[65%]">
                 <div className="flex items-center gap-2.5">
                   <span className="text-brand dark:text-brand-soft"><UserRound /></span>

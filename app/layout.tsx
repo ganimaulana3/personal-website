@@ -33,12 +33,6 @@ export default function RootLayout({
         <Script id="lang-init" strategy="beforeInteractive">
           {`(function(){try{var m=document.cookie.match(/(?:^|; )lang=(id|en|jp)(?:;|$)/);if(m){document.documentElement.lang=m[1]==="jp"?"ja":m[1]}}catch(e){}})()`}
         </Script>
-        {/* Preload background laptop kartu About (hanya halaman home) —
-            ditaruh di head supaya fetch mulai sejak parse HTML, tidak menunggu
-            konten HomeContent yang bisa di-stream lebih lambat. */}
-        <Script id="laptop-preload" strategy="beforeInteractive">
-          {`(function(){try{if(location.pathname!=="/")return;var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches);var href=dark?"/_next/image?url=%2Fimages%2Fdark%2Fbg-laptop-dark.png&w=1080&q=75":"/_next/image?url=%2Fimages%2Flight%2Fbg-laptop-light.png&w=1080&q=75";var l=document.createElement("link");l.rel="preload";l.as="image";l.href=href;l.setAttribute("fetchpriority","high");document.head.appendChild(l)}catch(e){}})()`}
-        </Script>
         {/* Devicon CSS (~166KB) tidak lagi di-bundle — di-inject async supaya
             tidak render-blocking. Font devicon tetap lazy-load per icon. */}
         <Script id="devicon-css" strategy="beforeInteractive">
