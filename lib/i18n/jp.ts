@@ -120,17 +120,25 @@ export const jpDictionary = {
     menu: {
         subtitle: "ナビゲーション",
         mainTitle: "メニュー一覧",
-        description: "ポートフォリオの全ページとSNSリンクをひとつにまとめました。",
-        pagesTitle: "ページ",
-        socialsTitle: "SNS",
-        cards: {
-            home: { label: "ホーム", description: "プロフィール概要、統計、ハイライト。" },
-            about: { label: "プロフィール", description: "私の経歴、学歴、ストーリー。" },
-            skills: { label: "スキル", description: "習得した技術とツール。" },
-            projects: { label: "プロジェクト", description: "これまでに作ったプロジェクト。" },
-            contact: { label: "お問い合わせ", description: "メッセージの送信や連絡先の確認。" },
-            tiktok: { label: "TikTok", description: "TikTokの動画とコンテンツ。" },
-            assistant: { label: "AIアシスタント", description: "AIアシスタントにポートフォリオについて質問できます。" },
+        description: "ポートフォリオの全ページをひとつにまとめました。",
+        comingSoon: "近日公開",
+        categories: {
+            webDev: "Web Developer",
+            contentCreator: "Content Creator",
+        },
+        items: {
+            home: { label: "ホーム" },
+            about: { label: "プロフィール" },
+            skills: { label: "スキル" },
+            projects: { label: "プロジェクト" },
+            contact: { label: "お問い合わせ" },
+            assistant: { label: "AIアシスタント" },
+            showreel: { label: "ショーリール" },
+            works: { label: "作品" },
+            services: { label: "サービス" },
+            shop: { label: "プリセット＆素材" },
+            request: { label: "楽曲リクエスト" },
+            tiktok: { label: "TikTok" },
         },
     }
 } as const;

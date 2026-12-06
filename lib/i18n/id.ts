@@ -120,17 +120,25 @@ export const idDictionary = {
     menu: {
         subtitle: "Navigasi",
         mainTitle: "Menu Lengkap",
-        description: "Semua halaman portofolio dan tautan media sosial dalam satu tempat.",
-        pagesTitle: "Halaman",
-        socialsTitle: "Media Sosial",
-        cards: {
-            home: { label: "Beranda", description: "Ringkasan profil, statistik, dan sorotan." },
-            about: { label: "Tentang", description: "Perjalanan, pendidikan, dan cerita saya." },
-            skills: { label: "Keahlian", description: "Teknologi dan tools yang saya kuasai." },
-            projects: { label: "Proyek", description: "Kumpulan proyek yang pernah saya bangun." },
-            contact: { label: "Hubungi Saya", description: "Kirim pesan atau lihat info kontak saya." },
-            tiktok: { label: "TikTok", description: "Video dan konten saya di TikTok." },
-            assistant: { label: "AI Assistant", description: "Ngobrol dengan asisten AI tentang portfolio saya." },
+        description: "Semua halaman portofolio dalam satu tempat.",
+        comingSoon: "Segera hadir",
+        categories: {
+            webDev: "Web Developer",
+            contentCreator: "Content Creator",
+        },
+        items: {
+            home: { label: "Beranda" },
+            about: { label: "Tentang" },
+            skills: { label: "Keahlian" },
+            projects: { label: "Proyek" },
+            contact: { label: "Hubungi Saya" },
+            assistant: { label: "AI Assistant" },
+            showreel: { label: "Showreel" },
+            works: { label: "Karya" },
+            services: { label: "Layanan" },
+            shop: { label: "Preset & Aset" },
+            request: { label: "Request Lagu" },
+            tiktok: { label: "TikTok" },
         },
     }
 } as const;

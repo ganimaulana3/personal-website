@@ -120,17 +120,25 @@ export const enDictionary = {
     menu: {
         subtitle: "Navigation",
         mainTitle: "Full Menu",
-        description: "All portfolio pages and social media links in one place.",
-        pagesTitle: "Pages",
-        socialsTitle: "Social Media",
-        cards: {
-            home: { label: "Home", description: "Profile summary, stats, and highlights." },
-            about: { label: "About", description: "My journey, education, and story." },
-            skills: { label: "Skills", description: "Technologies and tools I master." },
-            projects: { label: "Projects", description: "Projects I've built so far." },
-            contact: { label: "Contact Me", description: "Send a message or view my contact info." },
-            tiktok: { label: "TikTok", description: "My videos and content on TikTok." },
-            assistant: { label: "AI Assistant", description: "Chat with the AI assistant about my portfolio." },
+        description: "All portfolio pages in one place.",
+        comingSoon: "Coming soon",
+        categories: {
+            webDev: "Web Developer",
+            contentCreator: "Content Creator",
+        },
+        items: {
+            home: { label: "Home" },
+            about: { label: "About" },
+            skills: { label: "Skills" },
+            projects: { label: "Projects" },
+            contact: { label: "Contact Me" },
+            assistant: { label: "AI Assistant" },
+            showreel: { label: "Showreel" },
+            works: { label: "Works" },
+            services: { label: "Services" },
+            shop: { label: "Presets & Assets" },
+            request: { label: "Song Request" },
+            tiktok: { label: "TikTok" },
         },
     }
 } as const;
