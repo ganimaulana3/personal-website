@@ -298,7 +298,7 @@ export default function HomeContent({
             <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
           </Link>
           <Link
-            href="/contact"
+            href="/chat"
             className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-line dark:text-mist dark:hover:bg-white/5"
           >
             <Send size={16} />
@@ -384,7 +384,7 @@ export default function HomeContent({
             {dict.hero.viewProjectsShort}
           </Link>
           <Link
-            href="/contact"
+            href="/chat"
             className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-300 px-2 py-2 text-[11px] font-semibold leading-none text-slate-700 transition-colors hover:bg-slate-100 dark:border-line dark:text-mist dark:hover:bg-surface"
           >
             <Send size={13} />

@@ -8,6 +8,7 @@ import { getSkillsPageData } from "@/lib/skills-server";
 import { resolveSkillGroupTitle } from "@/lib/skills";
 import { getTimelineItems } from "@/lib/timeline-server";
 import { resolveTimelineText, type TimelineItemData } from "@/lib/timeline";
+import { EXTRA_CONTEXT } from "./extra-context";
 
 const MAX_PROJECTS = 12;
 const MAX_DESCRIPTION_CHARS = 400;
@@ -116,6 +117,7 @@ export interface ChatContextData {
   skills: unknown[];
   timeline: unknown[];
   sitePages: { path: string; label: string }[];
+  extra: unknown;
 }
 
 export interface ChatContext {
@@ -147,6 +149,7 @@ export async function getChatContext(locale: Locale): Promise<ChatContext> {
     skills: buildSkillsData(skillsPage, locale),
     timeline: buildTimelineData(timeline, locale),
     sitePages: SITE_PAGES,
+    extra: EXTRA_CONTEXT,
   };
 
   const ownerName = profileData?.name?.trim() || "the portfolio owner";
@@ -165,5 +168,5 @@ const SITE_PAGES = [
   { path: "/about/journey", label: "Career Journey / Timeline" },
   { path: "/skills", label: "Skills" },
   { path: "/projects", label: "Projects" },
-  { path: "/contact", label: "Contact" },
+  { path: "/menu", label: "Menu Lainnya" },
 ];
