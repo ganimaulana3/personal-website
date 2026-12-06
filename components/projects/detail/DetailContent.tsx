@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
 import {
@@ -16,6 +16,9 @@ import {
     Image as ImageIcon,
     Play,
     X,
+    ZoomIn,
+    ZoomOut,
+    RotateCcw,
     GitCommitHorizontal,
     ArrowRight,
 } from "lucide-react";
@@ -50,6 +53,16 @@ function SectionHeading({
 export default function DetailContent({ project }: { project: ProjectDetail }) {
     const [selectedImage, setSelectedImage] = useState<ProjectImageItem | null>(null);
     const [showAllFeatures, setShowAllFeatures] = useState(false);
+    const [lightboxZoom, setLightboxZoom] = useState(1);
+    const [lightboxPan, setLightboxPan] = useState({ x: 0, y: 0 });
+    const lightboxDrag = useRef<{
+        pointerId: number;
+        startX: number;
+        startY: number;
+        panX: number;
+        panY: number;
+    } | null>(null);
+    const lightboxDragMoved = useRef(false);
     const { locale } = useI18n();
 
     const translation = pickByLocale(project.translations, locale);
@@ -99,6 +112,46 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
             emblaApi.off("reInit", onSelect);
         };
     }, [emblaApi, onSelect]);
+
+    // ── Gallery carousel ──
+    const [galleryEmblaRef, galleryEmblaApi] = useEmblaCarousel({
+        align: "start",
+        containScroll: "trimSnaps",
+    });
+    const [galleryIndex, setGalleryIndex] = useState(0);
+    const galleryDragStart = useRef<{ x: number; y: number } | null>(null);
+
+    const galleryScrollPrev = useCallback(
+        () => galleryEmblaApi?.scrollPrev(),
+        [galleryEmblaApi]
+    );
+    const galleryScrollNext = useCallback(
+        () => galleryEmblaApi?.scrollNext(),
+        [galleryEmblaApi]
+    );
+
+    const onGallerySelect = useCallback(() => {
+        if (!galleryEmblaApi) return;
+        setGalleryIndex(galleryEmblaApi.selectedScrollSnap());
+    }, [galleryEmblaApi]);
+
+    useEffect(() => {
+        if (!galleryEmblaApi) return;
+        galleryEmblaApi.on("select", onGallerySelect);
+        galleryEmblaApi.on("reInit", onGallerySelect);
+        return () => {
+            galleryEmblaApi.off("select", onGallerySelect);
+            galleryEmblaApi.off("reInit", onGallerySelect);
+        };
+    }, [galleryEmblaApi, onGallerySelect]);
+
+    const openLightbox = useCallback((item: ProjectImageItem) => {
+        setLightboxZoom(1);
+        setLightboxPan({ x: 0, y: 0 });
+        lightboxDrag.current = null;
+        lightboxDragMoved.current = false;
+        setSelectedImage(item);
+    }, []);
     const galleryImages =
         project.gallery.length > 0 ? project.gallery : project.mockups;
     const keyFeatures = project.keyFeatures.map(
@@ -476,24 +529,72 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                         />
 
                         {galleryImages.length > 0 ? (
-                            <div className="mt-4 flex gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
-                                {galleryImages.map((item) => (
-                                    <button
-                                        key={item.id}
-                                        type="button"
-                                        onClick={() => setSelectedImage(item)}
-                                        className="group relative aspect-[16/10] w-[230px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 transition-all duration-200 hover:border-brand/50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand dark:border-line dark:bg-surface sm:w-full"
-                                    >
-                                        <Image
-                                            src={item.url}
-                                            alt={item.alt ?? title}
-                                            fill
-                                            className="object-cover transition-transform duration-300 group-hover:scale-105"
-                                            sizes="(max-width: 640px) 230px, 33vw"
-                                        />
-                                        <div className="absolute inset-0 bg-slate-900/0 transition-colors group-hover:bg-slate-900/10 dark:bg-black/0 dark:group-hover:bg-black/15" />
-                                    </button>
-                                ))}
+                            <div className="relative mt-4">
+                                <div ref={galleryEmblaRef} className="overflow-hidden">
+                                    <div className="flex gap-3.5 touch-pan-y">
+                                        {galleryImages.map((item) => (
+                                            <button
+                                                key={item.id}
+                                                type="button"
+                                                onPointerDown={(e) => {
+                                                    galleryDragStart.current = {
+                                                        x: e.clientX,
+                                                        y: e.clientY,
+                                                    };
+                                                }}
+                                                onClick={(e) => {
+                                                    const start = galleryDragStart.current;
+                                                    galleryDragStart.current = null;
+                                                    if (start) {
+                                                        const dx = e.clientX - start.x;
+                                                        const dy = e.clientY - start.y;
+                                                        if (Math.hypot(dx, dy) > 8) {
+                                                            e.preventDefault();
+                                                            return;
+                                                        }
+                                                    }
+                                                    openLightbox(item);
+                                                }}
+                                                className="group relative aspect-[16/10] w-[78%] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 transition-all duration-200 hover:border-brand/50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand dark:border-line dark:bg-surface sm:w-[calc(50%-7px)] lg:w-[calc(33.333%-9.5px)]"
+                                            >
+                                                <Image
+                                                    src={item.url}
+                                                    alt={item.alt ?? title}
+                                                    fill
+                                                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                                                    sizes="(max-width: 640px) 78vw, (max-width: 1024px) 50vw, 33vw"
+                                                />
+                                                <div className="absolute inset-0 bg-slate-900/0 transition-colors group-hover:bg-slate-900/10 dark:bg-black/0 dark:group-hover:bg-black/15" />
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {galleryImages.length > 1 && (
+                                    <div className="mt-3 flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={galleryScrollPrev}
+                                                aria-label="Gambar sebelumnya"
+                                                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-brand/40 hover:text-brand dark:border-line dark:bg-surface dark:text-slate-300 dark:hover:border-brand-soft/50 dark:hover:text-brand-soft"
+                                            >
+                                                <ChevronLeft className="h-4 w-4" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={galleryScrollNext}
+                                                aria-label="Gambar berikutnya"
+                                                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-brand/40 hover:text-brand dark:border-line dark:bg-surface dark:text-slate-300 dark:hover:border-brand-soft/50 dark:hover:text-brand-soft"
+                                            >
+                                                <ChevronRight className="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                        <span className="text-xs font-medium tabular-nums text-slate-400 dark:text-mist">
+                                            {galleryIndex + 1} / {galleryImages.length}
+                                        </span>
+                                    </div>
+                                )}
                             </div>
                         ) : (
                             <p className="mt-4 text-sm text-slate-400 dark:text-mist">
@@ -507,11 +608,11 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                 role="dialog"
                                 aria-modal="true"
                                 onClick={() => setSelectedImage(null)}
-                                className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-md dark:bg-ink-950/85"
+                                className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-2 backdrop-blur-md dark:bg-ink-950/85 sm:p-4"
                             >
                                 <div
                                     onClick={(e) => e.stopPropagation()}
-                                    className="relative w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-line dark:bg-surface"
+                                    className="relative flex w-full max-w-[min(96vw,90rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-line dark:bg-surface"
                                 >
                                     <button
                                         type="button"
@@ -521,14 +622,105 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     >
                                         <X className="h-5 w-5" />
                                     </button>
-                                    <div className="relative max-h-[80vh] w-full" style={{ minHeight: "300px" }}>
-                                        <Image
-                                            src={selectedImage.url}
-                                            alt={selectedImage.alt ?? title}
-                                            fill
-                                            className="object-contain"
-                                            sizes="(max-width: 896px) 100vw, 896px"
-                                        />
+                                    {/* Zoom controls */}
+                                    <div className="absolute left-3 top-3 z-10 flex items-center gap-1.5">
+                                        <button
+                                            type="button"
+                                            onClick={() => setLightboxZoom((z) => Math.max(1, +(z - 0.5).toFixed(1)))}
+                                            disabled={lightboxZoom <= 1}
+                                            aria-label="Perkecil"
+                                            className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-600 backdrop-blur transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-line dark:bg-surface-2/80 dark:text-slate-300 dark:hover:bg-surface-2"
+                                        >
+                                            <ZoomOut className="h-4 w-4" />
+                                        </button>
+                                        <span className="rounded-full border border-slate-200 bg-white/90 px-2.5 py-1.5 text-xs font-semibold tabular-nums text-slate-600 backdrop-blur dark:border-line dark:bg-surface-2/80 dark:text-slate-300">
+                                            {Math.round(lightboxZoom * 100)}%
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setLightboxZoom((z) => Math.min(4, +(z + 0.5).toFixed(1)))}
+                                            disabled={lightboxZoom >= 4}
+                                            aria-label="Perbesar"
+                                            className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-600 backdrop-blur transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-line dark:bg-surface-2/80 dark:text-slate-300 dark:hover:bg-surface-2"
+                                        >
+                                            <ZoomIn className="h-4 w-4" />
+                                        </button>
+                                        {lightboxZoom !== 1 && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setLightboxZoom(1);
+                                                    setLightboxPan({ x: 0, y: 0 });
+                                                }}
+                                                aria-label="Reset zoom"
+                                                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-600 backdrop-blur transition-colors hover:bg-slate-100 dark:border-line dark:bg-surface-2/80 dark:text-slate-300 dark:hover:bg-surface-2"
+                                            >
+                                                <RotateCcw className="h-4 w-4" />
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div
+                                        className="relative h-[55vh] w-full min-h-[280px] select-none overflow-hidden sm:h-[75vh] lg:h-[82vh]"
+                                        style={{ cursor: lightboxZoom > 1 ? "grab" : "zoom-in" }}
+                                        onPointerDown={(e) => {
+                                            if (lightboxZoom <= 1) return;
+                                            lightboxDrag.current = {
+                                                pointerId: e.pointerId,
+                                                startX: e.clientX,
+                                                startY: e.clientY,
+                                                panX: lightboxPan.x,
+                                                panY: lightboxPan.y,
+                                            };
+                                            lightboxDragMoved.current = false;
+                                        }}
+                                        onPointerMove={(e) => {
+                                            const drag = lightboxDrag.current;
+                                            if (!drag || drag.pointerId !== e.pointerId) return;
+                                            const dx = e.clientX - drag.startX;
+                                            const dy = e.clientY - drag.startY;
+                                            if (Math.hypot(dx, dy) > 4) {
+                                                lightboxDragMoved.current = true;
+                                            }
+                                            setLightboxPan({
+                                                x: drag.panX + dx,
+                                                y: drag.panY + dy,
+                                            });
+                                        }}
+                                        onPointerUp={(e) => {
+                                            if (lightboxDrag.current?.pointerId === e.pointerId) {
+                                                lightboxDrag.current = null;
+                                            }
+                                        }}
+                                        onPointerCancel={() => {
+                                            lightboxDrag.current = null;
+                                            lightboxDragMoved.current = false;
+                                        }}
+                                        onClick={() => {
+                                            if (lightboxDragMoved.current) {
+                                                lightboxDragMoved.current = false;
+                                                return;
+                                            }
+                                            setLightboxZoom((z) => (z === 1 ? 2 : 1));
+                                            if (lightboxZoom !== 1) {
+                                                setLightboxPan({ x: 0, y: 0 });
+                                            }
+                                        }}
+                                    >
+                                        <div
+                                            className="absolute inset-0 transition-transform duration-200 ease-out"
+                                            style={{
+                                                transform: `translate(${lightboxPan.x}px, ${lightboxPan.y}px) scale(${lightboxZoom})`,
+                                            }}
+                                        >
+                                            <Image
+                                                src={selectedImage.url}
+                                                alt={selectedImage.alt ?? title}
+                                                fill
+                                                className="object-contain"
+                                                sizes="(max-width: 896px) 100vw, 1440px"
+                                                draggable={false}
+                                            />
+                                        </div>
                                     </div>
                                     <p className="border-t border-slate-100 bg-white px-4 py-3 text-xs text-slate-500 dark:border-line dark:bg-surface dark:text-mist sm:text-sm">
                                         {selectedImage.alt ?? title}
