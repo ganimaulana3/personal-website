@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import DetailContent from "@/components/about/journey/detail-journey/DetailContent";
 import { getTimelineItems } from "@/lib/timeline-server";
 import type { TimelineItemData } from "@/lib/timeline";
@@ -23,8 +24,15 @@ export default function DetailJourney({
   return (
     <Suspense
       fallback={
-        <div className="py-16 text-center text-sm text-slate-500 dark:text-mist">
-          Loading...
+        <div className="space-y-6">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-8 w-40 rounded-full" />
+          <Skeleton className="h-9 w-3/4 sm:h-12" />
+          <div className="flex gap-3">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-4 w-32" />
+          </div>
+          <Skeleton className="h-48 rounded-2xl" />
         </div>
       }
     >

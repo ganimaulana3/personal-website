@@ -9,6 +9,7 @@ export const jpDictionary = {
         toggleTheme: "テーマを切り替え",
         back: "戻る",
         chatAssistant: "AIアシスタント",
+        empty: "データがまだありません。",
     },
     nav: {
         home: "ホーム",
@@ -37,24 +38,13 @@ export const jpDictionary = {
     home: {
         stats: {
             projects: "",
-            projectsValue: "5件以上",
             experience: "",
             experienceShort: "",
-            experienceValue: "2年以上",
             education: "",
-            educationValue: "IT・準学士",
         },
         journeyTitle: "経歴",
         careerTitle: "職務経歴",
         educationTitle: "学歴",
-        career: [
-            { year: "2025", title: "インターンシップ (Access Media)", subtitle: "テコンドークラブ向けWeb管理アプリの開発" },
-            { year: "2022", title: "インターンシップ (Puskodal Gedung Sate)", subtitle: "ソフトウェア開発・運用補助" },
-        ],
-        education: [
-            { year: "2023 - 2026", title: "情報工学 準学士課程", subtitle: "ディアン・ヌスワントロ大学" },
-            { year: "2020 – 2023", title: "バンジャール第1国立職業高校", subtitle: "ソフトウェア工学科" },
-        ],
         aboutTitle: "私について",
         aboutText: "Web・モバイルエンジニアのガニ・マウラナ（Gani Maulana）です。情報工学の準学士号を取得しており、ReactやNext.jsを用いたフロントエンド開発を中心に、モダンなアプリケーション開発に取り組んでいます。",
         learnMore: "詳細を見る",

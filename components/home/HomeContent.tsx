@@ -87,7 +87,7 @@ export default function HomeContent({
   const educationValue =
     translation?.educationText?.trim() ||
     educationTitle ||
-    dict.home.stats.educationValue;
+    "—";
   const educationShortValue =
     translation?.educationTextShort?.trim() || educationValue;
 
@@ -108,7 +108,7 @@ export default function HomeContent({
       value:
         statValues?.projects !== undefined
           ? formatStatValue(statValues.projects, "件")
-          : dict.home.stats.projectsValue,
+          : "—",
       icon: CodeXml,
     },
     {
@@ -117,7 +117,7 @@ export default function HomeContent({
       value:
         statValues?.experience !== undefined
           ? formatStatValue(statValues.experience, "年")
-          : dict.home.stats.experienceValue,
+          : "—",
       icon: CalendarDays,
     },
     {
@@ -143,23 +143,13 @@ export default function HomeContent({
 
   const isAvailable = profile?.isAvailable ?? true;
 
-  const floatingChips = profile?.highlightedSkills?.length
-    ? profile.highlightedSkills
-    : ["Next JS", "Laravel", "PostgreSQL", "Prisma ORM"];
+  const floatingChips = profile?.highlightedSkills ?? [];
 
-  const socials = profile?.socials?.length
-    ? profile.socials.map((s) => ({
-      label: s.platform,                                    // untuk aria-label
-      href: s.url,
-      icon: socialIcons[(s.iconKey ?? s.platform).toLowerCase()] ?? Globe,
-    }))
-    : [
-      // fallback hardcoded yang sudah ada
-      { label: "GitHub", href: "https://github.com/username-kamu", icon: Github },
-      { label: "LinkedIn", href: "https://linkedin.com/in/username-kamu", icon: Linkedin },
-      { label: "Instagram", href: "https://instagram.com/username-kamu", icon: Instagram },
-      { label: "TikTok", href: "https://tiktok.com/@username-kamu", icon: Tiktok },
-    ];
+  const socials = (profile?.socials ?? []).map((s) => ({
+    label: s.platform,                                    // untuk aria-label
+    href: s.url,
+    icon: socialIcons[(s.iconKey ?? s.platform).toLowerCase()] ?? Globe,
+  }));
 
   const [resumeOpen, setResumeOpen] = useState(false);
   const resumeUrl = profile?.resumeUrl || null;
@@ -217,14 +207,20 @@ export default function HomeContent({
             <div className="absolute inset-0 rounded-full bg-brand/30 blur-3xl" />
             <div className="absolute -inset-4 rounded-full border border-dashed border-brand/40 md:-inset-6" />
             <div className="relative h-full w-full rounded-full border-2 border-brand/60 p-1.5 shadow-[0_0_40px_rgba(124,93,250,0.35)] dark:border-brand-soft/50 md:p-2">
-              <Image
-                src={profile?.avatarUrl || "/testing/profile.jpg"}
-                alt={`${hero.name} ${hero.lastName}`}
-                fill
-                className="rounded-full object-cover"
-                sizes="(max-width: 768px) 112px, 320px"
-                preload
-              />
+              {profile?.avatarUrl ? (
+                <Image
+                  src={profile.avatarUrl}
+                  alt={`${hero.name} ${hero.lastName}`}
+                  fill
+                  className="rounded-full object-cover"
+                  sizes="(max-width: 768px) 112px, 320px"
+                  preload
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-surface-2 dark:text-mist">
+                  <UserRound className="h-1/3 w-1/3" />
+                </div>
+              )}
             </div>
 
             {/* Chip melayang — desktop only */}
@@ -240,6 +236,7 @@ export default function HomeContent({
         </section>
 
         {/* ===== SOCIAL MEDIA ===== */}
+        {socials.length > 0 && (
         <section className="flex items-center gap-3 !mb-5 md:justify-start">
           {socials.map(({ label, href, icon: Icon }) => (
             <a
@@ -254,6 +251,7 @@ export default function HomeContent({
             </a>
           ))}
         </section>
+        )}
 
         {/* CTA — Desktop only */}
         <section className="hidden gap-3 pt-3 md:flex !mb-5">
@@ -374,7 +372,7 @@ export default function HomeContent({
             <TimelineCard
               title={dict.home.careerTitle}
               icon={<Briefcase className="h-5 w-5" />}
-              items={getTimelinePreviewItems(timelineItems, "career", locale, 2, dict.home.career)}
+              items={getTimelinePreviewItems(timelineItems, "career", locale, 2)}
             />
           </div>
 
@@ -383,7 +381,7 @@ export default function HomeContent({
             <TimelineCard
               title={dict.home.educationTitle}
               icon={<GraduationCap className="h-5 w-5" />}
-              items={getTimelinePreviewItems(timelineItems, "education", locale, 2, dict.home.education)}
+              items={getTimelinePreviewItems(timelineItems, "education", locale, 2)}
             />
           </div>
 

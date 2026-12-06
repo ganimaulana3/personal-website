@@ -64,26 +64,15 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
 
     // "experience" di UI == type "career" di database
     const dbType = currentTab === 'experience' ? 'career' : 'education';
-    const dbItems = (timelineItems ?? []).filter((i) => i.type === dbType);
-
-    // Fallback ke dictionary jika tabel timeline masih kosong
-    const items: DisplayItem[] = dbItems.length
-        ? dbItems.map((item) => ({
+    const items: DisplayItem[] = (timelineItems ?? [])
+        .filter((i) => i.type === dbType)
+        .map((item) => ({
             key: item.id,
             href: `/about/journey/detail-journey?id=${item.id}`,
             year: item.year,
             title: resolveTimelineText(item, locale, "title") ?? "",
             subtitle: resolveTimelineText(item, locale, "subtitle") ?? "",
-        }))
-        : (currentTab === 'experience' ? dict.home.career : dict.home.education).map(
-            (item, index) => ({
-                key: `dict-${index}`,
-                href: `/about/journey/detail-journey?tab=${currentTab}&item=${index}`,
-                year: item.year,
-                title: item.title,
-                subtitle: item.subtitle,
-            })
-        );
+        }));
 
     return (
         <BackgroundFX>
@@ -142,6 +131,11 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
 
                     {/* Timeline — difilter oleh tab aktif */}
                     <div className="relative mt-6">
+                        {items.length === 0 ? (
+                            <p className="text-sm text-slate-400 dark:text-mist/70">
+                                {dict.common.empty}
+                            </p>
+                        ) : (
                         <div className="relative ml-2 space-y-3 border-l-2 border-brand/30 pl-5">
                             {items.map((item) => (
                                 <Link
@@ -163,6 +157,7 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
                                 </Link>
                             ))}
                         </div>
+                        )}
                     </div>
                 </div>
             </div>

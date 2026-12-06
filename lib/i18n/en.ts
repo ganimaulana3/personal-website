@@ -9,6 +9,7 @@ export const enDictionary = {
         toggleTheme: "Toggle theme",
         back: "Back",
         chatAssistant: "AI Assistant",
+        empty: "No data yet.",
     },
     nav: {
         home: "Home",
@@ -37,24 +38,13 @@ export const enDictionary = {
     home: {
         stats: {
             projects: "Projects",
-            projectsValue: "5+",
             experience: "Years of Experience",
             experienceShort: "Yrs Experience.",
-            experienceValue: "2+",
             education: "Education",
-            educationValue: "D3-TI",
         },
         journeyTitle: "Journey",
         careerTitle: "Career Journey",
         educationTitle: "Education Journey",
-        career: [
-            { year: "2025", title: "Internship / KKI – Access Media", subtitle: "Web-Based Taekwondo Club Application Development" },
-            { year: "2022", title: "Internship / PKL - Puskodal Gedung Sate", subtitle: "Software Engineering" },
-        ],
-        education: [
-            { year: "2023 - 2026", title: "Associate Degree in Informatics Engineering", subtitle: "Dian Nuswantoro University" },
-            { year: "2020 – 2023", title: "SMK Negeri 1 Banjar", subtitle: "Software Engineering" },
-        ],
         aboutTitle: "About Me",
         aboutText: "I'm Gani Maulana, an Associate Degree (D3) student in Informatics Engineering passionate about building modern web and mobile applications. My focus is on frontend development with React and Next.js, as well as mobile development.",
         learnMore: "Learn More",

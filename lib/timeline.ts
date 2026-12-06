@@ -140,22 +140,20 @@ export interface TimelineCardItem {
   subtitle: string;
 }
 
-// Preview N item untuk TimelineCard di home/about — fallback ke dict
-// jika tabel timeline kosong untuk tipe tersebut.
+// Preview N item untuk TimelineCard di home/about — kosong jika tabel
+// timeline belum punya data untuk tipe tersebut.
 export function getTimelinePreviewItems(
   items: TimelineItemData[] | undefined,
   type: TimelineType,
   locale: Locale,
-  limit = 2,
-  fallback?: readonly { year: string; title: string; subtitle: string }[]
+  limit = 2
 ): TimelineCardItem[] {
-  const dbItems = (items ?? []).filter((i) => i.type === type);
-  if (dbItems.length > 0) {
-    return dbItems.slice(0, limit).map((item) => ({
+  return (items ?? [])
+    .filter((i) => i.type === type)
+    .slice(0, limit)
+    .map((item) => ({
       year: item.year,
       title: resolveTimelineText(item, locale, "title") ?? "",
       subtitle: resolveTimelineText(item, locale, "subtitle") ?? "",
     }));
-  }
-  return (fallback ?? []).slice(0, limit).map((item) => ({ ...item }));
 }

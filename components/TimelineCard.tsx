@@ -37,6 +37,11 @@ export default function TimelineCard({ title, icon, items }: TimelineCardProps) 
             </div>
 
             {/* List Timeline */}
+            {items.length === 0 ? (
+                <p className="text-xs text-slate-400 dark:text-mist/70">
+                    {dict.common.empty}
+                </p>
+            ) : (
             <div className="relative ml-2 space-y-5 border-l-2 border-brand/30 pl-5">
                 {items.map((item, index) => (
                     <div key={index} className="relative">
@@ -49,6 +54,7 @@ export default function TimelineCard({ title, icon, items }: TimelineCardProps) 
                     </div>
                 ))}
             </div>
+            )}
         </div>
     );
 }

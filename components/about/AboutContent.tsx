@@ -1,7 +1,7 @@
 "use client"
 
 import { useI18n } from "@/components/global/I18nProvider";
-import { Code2, PenLine, FolderClosed, Calendar, GraduationCap, Rocket, ArrowRight, Briefcase, type LucideIcon } from "lucide-react";
+import { Code2, PenLine, FolderClosed, Calendar, GraduationCap, Rocket, ArrowRight, Briefcase, UserRound, type LucideIcon } from "lucide-react";
 import BackgroundFX from "./BackgroundFX";
 import TimelineCard from "../TimelineCard";
 import {
@@ -63,7 +63,7 @@ export default function AboutContent({
         tagline: translation?.tagline ?? dict.hero.tagline,
         description: translation?.description ?? dict.hero.description,
         aboutText: translation?.aboutText ?? dict.home.aboutText,
-        avatarUrl: profile?.avatarUrl || "/testing/profile.jpg",
+        avatarUrl: profile?.avatarUrl ?? null,
     };
 
     // Data badge (bisa juga dipindahkan ke file dictionary i18n jika perlu)
@@ -76,7 +76,7 @@ export default function AboutContent({
     const formatStatValue = (n: number, unit: string) =>
         isJp ? `${n}${unit}以上` : `${n}+`;
 
-    // Stat pendidikan: educationText admin -> judul timeline -> dict
+    // Stat pendidikan: educationText admin -> judul timeline -> placeholder
     const educationItem = (timelineItems ?? []).find((i) => i.type === "education");
     const educationTitle = educationItem
         ? resolveTimelineText(educationItem, locale, "title")
@@ -84,7 +84,7 @@ export default function AboutContent({
     const educationValue =
         translation?.educationText?.trim() ||
         educationTitle ||
-        dict.home.stats.educationValue;
+        "—";
     const educationShortValue =
         translation?.educationTextShort?.trim() || educationValue;
 
@@ -99,7 +99,7 @@ export default function AboutContent({
             value:
                 statValues?.projects !== undefined
                     ? formatStatValue(statValues.projects, "件")
-                    : dict.home.stats.projectsValue,
+                    : "—",
             label: dict.home.stats.projects,
             icon: FolderClosed,
         },
@@ -107,7 +107,7 @@ export default function AboutContent({
             value:
                 statValues?.experience !== undefined
                     ? formatStatValue(statValues.experience, "年")
-                    : dict.home.stats.experienceValue,
+                    : "—",
             label: dict.home.stats.experience,
             shortLabel: dict.home.stats.experienceShort,
             icon: Calendar,
@@ -166,11 +166,17 @@ export default function AboutContent({
                 </div>
 
                 {/* Foto — center vertikal terhadap blok hero saja */}
-                <img
-                    src={hero.avatarUrl}
-                    alt={`${hero.name} ${hero.lastName}`}
-                    className="pointer-events-none absolute right-0 top-1/2 z-0 h-52 w-52 -translate-y-1/2 object-contain object-bottom sm:h-80 sm:w-80 md:h-[420px] md:w-[420px]"
-                />
+                {hero.avatarUrl ? (
+                    <img
+                        src={hero.avatarUrl}
+                        alt={`${hero.name} ${hero.lastName}`}
+                        className="pointer-events-none absolute right-0 top-1/2 z-0 h-52 w-52 -translate-y-1/2 object-contain object-bottom sm:h-80 sm:w-80 md:h-[420px] md:w-[420px]"
+                    />
+                ) : (
+                    <div className="pointer-events-none absolute right-0 top-1/2 z-0 flex h-52 w-52 -translate-y-1/2 items-center justify-center rounded-full bg-slate-100 text-slate-300 dark:bg-surface-2 dark:text-mist sm:h-80 sm:w-80 md:h-[420px] md:w-[420px]">
+                        <UserRound className="h-20 w-20 sm:h-28 sm:w-28 md:h-36 md:w-36" />
+                    </div>
+                )}
             </div>
 
             {/* 2. Bagian Tengah: Deretan Badge Skill */}
@@ -274,14 +280,14 @@ export default function AboutContent({
                     <TimelineCard
                         title={dict.home.careerTitle}
                         icon={<Briefcase className="h-5 w-5" />}
-                        items={getTimelinePreviewItems(timelineItems, "career", locale, 2, dict.home.career)}
+                        items={getTimelinePreviewItems(timelineItems, "career", locale, 2)}
                     />
 
                     {/* Pendidikan */}
                     <TimelineCard
                         title={dict.home.educationTitle}
                         icon={<GraduationCap className="h-5 w-5" />}
-                        items={getTimelinePreviewItems(timelineItems, "education", locale, 2, dict.home.education)}
+                        items={getTimelinePreviewItems(timelineItems, "education", locale, 2)}
                     />
                 </div>
             </div>
