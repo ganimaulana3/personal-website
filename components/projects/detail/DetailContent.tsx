@@ -23,6 +23,7 @@ import {
     ArrowRight,
 } from "lucide-react";
 import BackgroundFX from "./BackgroundFX";
+import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
 import { getProjectVideo } from "@/lib/project-video";
 import { pickByLocale } from "@/lib/project-i18n";
@@ -189,6 +190,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                 <div className="relative space-y-8">
 
                     {/* ── 1. HERO MOCKUP CAROUSEL ───────────────────────────────── */}
+                    <BlurFade delay={0}>
                     <section className="-mt-6 md:-mt-10">
                         {/* Ambient glow */}
                         <div
@@ -281,8 +283,10 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             </div>
                         )}
                     </section>
+                    </BlurFade>
 
                     {/* ── 2. JUDUL & RINGKASAN ─────────────────────────────────── */}
+                    <BlurFade delay={0.06}>
                     <section>
                         {/* Featured badge */}
                         {project.featured && (
@@ -300,8 +304,10 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             {description}
                         </p>
                     </section>
+                    </BlurFade>
 
                     {/* ── 3. TECH STACK ────────────────────────────────────────── */}
+                    <BlurFade delay={0.12}>
                     <section aria-label="Teknologi yang digunakan">
                         {project.tags.length > 0 ? (
                             <div className="flex flex-wrap items-center gap-2">
@@ -324,8 +330,10 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             </p>
                         )}
                     </section>
+                    </BlurFade>
 
                     {/* ── 4. PROJECT METADATA ──────────────────────────────────── */}
+                    <BlurFade delay={0.18}>
                     <section aria-label="Informasi metadata proyek">
                         <div className="grid grid-cols-1 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white shadow-sm dark:divide-line dark:border-line dark:bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
 
@@ -382,9 +390,11 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
 
                         </div>
                     </section>
+                    </BlurFade>
 
                     {/* ── DEMO VIDEO ──────────────────────────────────────────── */}
                     {projectVideo && (
+                        <BlurFade delay={0.24}>
                         <section aria-labelledby="video-heading">
                             <SectionHeading
                                 id="video-heading"
@@ -416,9 +426,11 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                 </p>
                             )}
                         </section>
+                        </BlurFade>
                     )}
 
                     {/* ── 5. PROJECT OVERVIEW ──────────────────────────────────── */}
+                    <BlurFade delay={0.3}>
                     <section aria-labelledby="overview-heading">
                         <div className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-line dark:bg-surface sm:p-6">
                             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-brand/20 bg-brand/10 text-brand dark:border-brand/30 dark:bg-brand/15 dark:text-brand-soft sm:h-14 sm:w-14">
@@ -434,8 +446,10 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             </div>
                         </div>
                     </section>
+                    </BlurFade>
 
                     {/* ── 6. KEY FEATURES ──────────────────────────────────────── */}
+                    <BlurFade delay={0.36}>
                     <section aria-labelledby="features-heading">
                         <SectionHeading
                             id="features-heading"
@@ -479,6 +493,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             </p>
                         )}
                     </section>
+                    </BlurFade>
 
                     {/* ── 6b. KEY FEATURES — MODAL SEMUA FITUR ────────────────── */}
                     {showAllFeatures && (
@@ -527,6 +542,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
 
                     {/* ── 7. PROJECT GALLERY ───────────────────────────────────── */}
                     <section aria-labelledby="gallery-heading">
+                        <BlurFade delay={0.42}>
                         <SectionHeading
                             id="gallery-heading"
                             icon={<ImageIcon className="h-4 w-4" />}
@@ -606,6 +622,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                 Belum ada project gallery.
                             </p>
                         )}
+                        </BlurFade>
 
                         {/* Lightbox modal */}
                         {selectedImage && (
@@ -736,6 +753,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                     </section>
 
                     {/* ── 8. MY CONTRIBUTIONS ──────────────────────────────────── */}
+                    <BlurFade delay={0.48}>
                     <section aria-labelledby="contributions-heading">
                         <SectionHeading
                             id="contributions-heading"
@@ -764,8 +782,10 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             )}
                         </div>
                     </section>
+                    </BlurFade>
 
                     {/* ── 9. CTA — VIEW SOURCE CODE ────────────────────────────── */}
+                    <BlurFade delay={0.54}>
                     <section aria-label="Tautan sumber kode">
                         <a
                             href="https://github.com"
@@ -798,6 +818,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             <ArrowRight className="h-5 w-5 shrink-0 text-slate-500 transition-all duration-200 group-hover:translate-x-1 group-hover:text-brand dark:text-mist dark:group-hover:text-brand-soft" />
                         </a>
                     </section>
+                    </BlurFade>
 
                 </div>
             </BackgroundFX>

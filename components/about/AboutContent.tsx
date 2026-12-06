@@ -4,6 +4,7 @@ import { useI18n } from "@/components/global/I18nProvider";
 import { Code2, PenLine, FolderClosed, Calendar, GraduationCap, Rocket, ArrowRight, Briefcase, UserRound, type LucideIcon } from "lucide-react";
 import BackgroundFX from "./BackgroundFX";
 import TimelineCard from "../TimelineCard";
+import { BlurFade } from "@/components/magicui/blur-fade";
 import {
     getTimelinePreviewItems,
     resolveTimelineText,
@@ -131,6 +132,7 @@ export default function AboutContent({
         <div className="relative z-10 mx-auto max-w-6xl space-y-6 md:space-y-8">
 
             {/* ===== HERO: teks kiri + foto kanan ===== */}
+            <BlurFade delay={0}>
             <div className="relative">
                 {/* Teks — lebar dibatasi ~55% di mobile dan 50% di desktop agar tidak tertabrak foto */}
                 <div className="flex max-w-[235px] flex-col space-y-1.5 sm:max-w-md md:max-w-xl md:space-y-2.5">
@@ -178,8 +180,10 @@ export default function AboutContent({
                     </div>
                 )}
             </div>
+            </BlurFade>
 
             {/* 2. Bagian Tengah: Deretan Badge Skill */}
+            <BlurFade delay={0.08}>
             <div className="relative z-10 mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3 md:mt-8">
                 {badges.map((badge, index) => {
                     const Icon = badge.icon;
@@ -194,8 +198,10 @@ export default function AboutContent({
                     );
                 })}
             </div>
+            </BlurFade>
 
             {/* 3. Bagian Bawah: Kartu Stats (3 Kolom) */}
+            <BlurFade delay={0.16}>
             <div className="relative z-10 mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-lg backdrop-blur-md transition-colors duration-300 dark:border-line dark:bg-surface/90 dark:shadow-brand/5 sm:p-7 md:mt-10">
                 {/* Aksen pendaran cahaya ungu halus di bagian atas kartu (sesuai referensi) */}
                 <div
@@ -239,8 +245,10 @@ export default function AboutContent({
                     })}
                 </div>
             </div>
+            </BlurFade>
 
             {/* 4. Bagian My Story */}
+            <BlurFade delay={0.24}>
             <div className="relative z-10 mt-8 md:mt-12">
                 {/* Judul Section */}
                 <div className="flex items-center gap-2.5">
@@ -272,8 +280,10 @@ export default function AboutContent({
                     </div>
                 </div>
             </div>
+            </BlurFade>
 
             {/* 5. Bagian Karir & Pendidikan */}
+            <BlurFade delay={0.32}>
             <div className="relative z-10 mt-8 md:mt-12">
                 <div className="grid gap-4 sm:grid-cols-2 md:gap-6">
                     {/* Karir */}
@@ -291,8 +301,10 @@ export default function AboutContent({
                     />
                 </div>
             </div>
+            </BlurFade>
 
             {/* 7. Bagian Banner CTA: Let's work together! */}
+            <BlurFade delay={0.4}>
             <div className="relative z-10 mt-8 md:mt-12">
                 <a
                     href="#contact"
@@ -330,6 +342,7 @@ export default function AboutContent({
                     </div>
                 </a>
             </div>
+            </BlurFade>
 
         </div>
     </BackgroundFX>

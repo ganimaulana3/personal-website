@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, Briefcase, CalendarDays, GraduationCap } from 'lucide-react';
 import BackgroundFX from './BackgroundFX';
+import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
 import { formatTimelineYear, resolveTimelineText, type TimelineItemData } from "@/lib/timeline";
 
@@ -57,6 +58,7 @@ export default function DetailContent({ item }: { item: TimelineItemData | null 
         </Link>
 
         {/* Hero */}
+        <BlurFade delay={0}>
         <section aria-label="Hero" className="flex items-center justify-between gap-4">
           <div className="flex-1">
             <div className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 backdrop-blur-sm transition-colors dark:border-line dark:bg-surface-2/80">
@@ -84,8 +86,10 @@ export default function DetailContent({ item }: { item: TimelineItemData | null 
             </div>
           </div>
         </section>
+        </BlurFade>
 
         {/* Deskripsi */}
+        <BlurFade delay={0.08}>
         <section aria-label="Detail" className="relative mt-8">
           {paragraphs.length > 0 ? (
             <div className="space-y-4 rounded-2xl border border-slate-200 bg-white/90 p-5 backdrop-blur-sm transition-colors dark:border-line dark:bg-surface/90 sm:p-6">
@@ -104,6 +108,7 @@ export default function DetailContent({ item }: { item: TimelineItemData | null 
             </p>
           )}
         </section>
+        </BlurFade>
       </div>
     </BackgroundFX>
   );

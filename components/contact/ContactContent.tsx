@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { BlurFade } from "@/components/magicui/blur-fade";
 import BackgroundFX from "./BackgroundFX";
 
 const contactDetails = [
@@ -149,6 +150,7 @@ export function ContactContent() {
     return (
         <BackgroundFX>
             {/* Hero Section */}
+            <BlurFade delay={0}>
             <section className="relative z-10 mx-auto max-w-6xl space-y-6 md:space-y-8">
                 <div className="mx-auto max-w-6xl">
                     <div className="flex max-w-[235px] flex-col space-y-1.5 sm:max-w-md md:max-w-xl md:space-y-2.5">
@@ -181,8 +183,10 @@ export function ContactContent() {
                     </div>
                 </div>
             </section>
+            </BlurFade>
 
             {/* Contact Info Cards Section */}
+            <BlurFade delay={0.08}>
             <section className="relative mt-6">
                 <div className="mx-auto max-w-6xl">
                     <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white/90 shadow-sm transition-colors dark:border-line dark:bg-surface/90 dark:shadow-lg">
@@ -227,8 +231,10 @@ export function ContactContent() {
                     </div>
                 </div>
             </section>
+            </BlurFade>
 
             {/* Contact Form Card Section */}
+            <BlurFade delay={0.16}>
             <section className="relative mt-6">
                 <div className="mx-auto max-w-6xl">
                     <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white/90 p-2.5 shadow-sm transition-colors dark:border-line dark:bg-surface dark:shadow-xl sm:p-6 lg:p-7">
@@ -351,8 +357,10 @@ export function ContactContent() {
                     </div>
                 </div>
             </section>
+            </BlurFade>
 
             {/* Social Media Section */}
+            <BlurFade delay={0.24}>
             <section className="relative mt-6 mb-12">
                 <div className="mx-auto max-w-6xl">
                     <div className="space-y-2">
@@ -384,6 +392,7 @@ export function ContactContent() {
                     </div>
                 </div>
             </section>
+            </BlurFade>
         </BackgroundFX>
     );
 }

@@ -11,6 +11,7 @@ import {
     Send,
 } from "lucide-react";
 import { NavAbout, NavHome, NavProjects, NavSkills } from "@/components/CustomIcons";
+import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "./I18nProvider";
 
 type MenuEntry = {
@@ -53,13 +54,14 @@ export default function Menu() {
     return (
         <div className="space-y-8">
 
-            {categories.map((category) => (
-                <section key={category.title}>
+            {categories.map((category, categoryIndex) => (
+                <BlurFade key={category.title} delay={categoryIndex * 0.1}>
+                <section>
                     <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-mist">
                         {category.title}
                     </h2>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                        {category.items.map((item) => {
+                        {category.items.map((item, itemIndex) => {
                             const Icon = item.icon;
                             const content = (
                                 <>
@@ -77,27 +79,36 @@ export default function Menu() {
 
                             if (item.soon) {
                                 return (
-                                    <div
+                                    <BlurFade
                                         key={item.label}
+                                        delay={itemIndex * 0.04}
+                                    >
+                                    <div
                                         className={`${cardBase} cursor-not-allowed opacity-50`}
                                     >
                                         {content}
                                     </div>
+                                    </BlurFade>
                                 );
                             }
 
                             return (
-                                <Link
+                                <BlurFade
                                     key={item.label}
+                                    delay={itemIndex * 0.04}
+                                >
+                                <Link
                                     href={item.href}
                                     className={`${cardBase} hover:bg-slate-50 active:scale-[0.98] dark:hover:bg-[#27253B]`}
                                 >
                                     {content}
                                 </Link>
+                                </BlurFade>
                             );
                         })}
                     </div>
                 </section>
+                </BlurFade>
             ))}
         </div>
     );

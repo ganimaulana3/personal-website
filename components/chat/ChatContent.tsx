@@ -15,6 +15,7 @@ import {
   User,
 } from "lucide-react";
 import BackgroundFX from "./BackgroundFX";
+import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
 
 interface ChatMessage {
@@ -163,6 +164,7 @@ export default function ChatContent() {
 
   return (
     <BackgroundFX>
+      <BlurFade delay={0}>
       <div className="relative z-10 mx-auto flex min-h-[calc(100dvh-10.5rem)] max-w-xl flex-col justify-between pb-2 md:min-h-[calc(100dvh-8.5rem)] md:pb-10">
         <AnimatePresence mode="wait">
           {isWelcome ? (
@@ -372,6 +374,7 @@ export default function ChatContent() {
           )}
         </AnimatePresence>
       </div>
+      </BlurFade>
 
       {/* Bottom Input Bar — fixed di bawah viewport.
           Padding & max-w mengikuti container (main)/layout.tsx supaya

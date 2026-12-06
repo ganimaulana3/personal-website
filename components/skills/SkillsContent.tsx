@@ -8,6 +8,7 @@ import {
   Star,
 } from "lucide-react";
 import { useI18n } from "@/components/global/I18nProvider";
+import { BlurFade } from "@/components/magicui/blur-fade";
 import BackgroundFX from "./BackgroundFX";
 import { getLucideIcon } from "./lucideIconRegistry";
 import {
@@ -137,6 +138,7 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
     <BackgroundFX>
       <div className="relative z-10 mx-auto max-w-6xl space-y-6 md:space-y-8">
         {/* Hero Section */}
+        <BlurFade delay={0}>
         <section className="relative">
           <div className="flex max-w-[235px] flex-col space-y-1.5 sm:max-w-md md:max-w-xl md:space-y-2.5">
             <div className="flex items-center gap-2">
@@ -163,9 +165,11 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
             </p>
           </div>
         </section>
+        </BlurFade>
 
         {/* Category Filter Tabs — hanya jika ada kategori selain "All" */}
         {groups.length > 0 && categories.length > 1 && (
+        <BlurFade delay={0.08}>
         <section>
           <div
             role="tablist"
@@ -202,25 +206,31 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
             })}
           </div>
         </section>
+        </BlurFade>
         )}
 
         {/* Skill Groups */}
         {groups.length === 0 ? (
+          <BlurFade delay={0.15}>
           <section>
             <p className="rounded-2xl border border-dashed border-slate-200 px-5 py-10 text-center text-sm text-slate-500 dark:border-line dark:text-mist">
               No skills published yet.
             </p>
           </section>
+          </BlurFade>
         ) : visibleGroups.length === 0 ? (
+          <BlurFade delay={0.15}>
           <section>
             <p className="rounded-2xl border border-dashed border-slate-200 px-5 py-10 text-center text-sm text-slate-500 dark:border-line dark:text-mist">
               No skills in this category.
             </p>
           </section>
+          </BlurFade>
         ) : (
         <div className="space-y-6 md:space-y-8">
-          {visibleGroups.map((group) => (
-            <section key={group.id} className="space-y-3.5">
+          {visibleGroups.map((group, groupIndex) => (
+            <BlurFade key={group.id} delay={0.15 + Math.min(groupIndex * 0.08, 0.3)}>
+            <section className="space-y-3.5">
               {/* Group Header */}
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -276,12 +286,14 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
                 })}
               </div>
             </section>
+            </BlurFade>
           ))}
         </div>
         )}
 
         {/* Skill Proficiency Overview Card — disembunyikan jika belum ada skill */}
         {totalSkills > 0 && (
+        <BlurFade delay={0.4}>
         <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white/85 p-5 shadow-lg backdrop-blur-md transition-colors duration-300 dark:border-line dark:bg-surface/90 dark:shadow-brand/5 sm:p-6 md:p-7">
           {/* Subtle top purple glow */}
           <div
@@ -415,6 +427,7 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
             </div>
           </div>
         </section>
+        </BlurFade>
         )}
       </div>
     </BackgroundFX>

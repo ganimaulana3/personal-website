@@ -29,6 +29,7 @@ import ShootingStars from "@/components/ShootingStars";
 import BackgroundFX from "@/components/home/BackgroundFX";
 import TimelineCard from "@/components/TimelineCard";
 import SkillsCard from "@/components/SkillsCard";
+import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
 import type { getProfile } from "@/lib/profile";
 import type { SkillData } from "@/lib/skills";
@@ -163,6 +164,7 @@ export default function HomeContent({
       </div>
       <div className="space-y-10 md:space-y-16">
         {/* ===== HERO ===== */}
+        <BlurFade delay={0}>
         <section className="relative flex items-center gap-5 !mb-5 md:grid md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
           <div className="min-w-0 flex-1 space-y-2 md:space-y-4">
             {isAvailable && (
@@ -234,9 +236,11 @@ export default function HomeContent({
             ))}
           </div>
         </section>
+        </BlurFade>
 
         {/* ===== SOCIAL MEDIA ===== */}
         {socials.length > 0 && (
+        <BlurFade delay={0.08}>
         <section className="flex items-center gap-3 !mb-5 md:justify-start">
           {socials.map(({ label, href, icon: Icon }) => (
             <a
@@ -251,9 +255,11 @@ export default function HomeContent({
             </a>
           ))}
         </section>
+        </BlurFade>
         )}
 
         {/* CTA — Desktop only */}
+        <BlurFade delay={0.14}>
         <section className="hidden gap-3 pt-3 md:flex !mb-5">
           <Link
             href="/projects"
@@ -289,8 +295,10 @@ export default function HomeContent({
             </button>
           )}
         </section>
+        </BlurFade>
 
         {/* ===== STATS ===== */}
+        <BlurFade delay={0.2}>
         <section className="grid grid-cols-3 gap-3 md:gap-4 !mb-5">
           {stats.map((stat, i) => {
             const Icon = stat.icon;
@@ -338,8 +346,10 @@ export default function HomeContent({
             );
           })}
         </section>
+        </BlurFade>
 
         {/* CTA - Mobile */}
+        <BlurFade delay={0.24}>
         <section className="grid grid-cols-3 gap-2 !mb-5 md:hidden">
           <Link
             href="/projects"
@@ -364,29 +374,30 @@ export default function HomeContent({
             {dict.hero.downloadCvShort}
           </button>
         </section>
+        </BlurFade>
 
         {/* Section Cards — masonry abstrak */}
         <section className="gap-4 md:columns-2 md:gap-6">
           {/* Karir */}
-          <div className="mb-4 break-inside-avoid md:mb-6">
+          <BlurFade className="mb-4 break-inside-avoid md:mb-6" delay={0.28}>
             <TimelineCard
               title={dict.home.careerTitle}
               icon={<Briefcase className="h-5 w-5" />}
               items={getTimelinePreviewItems(timelineItems, "career", locale, 2)}
             />
-          </div>
+          </BlurFade>
 
           {/* Pendidikan */}
-          <div className="mb-4 break-inside-avoid md:mb-6">
+          <BlurFade className="mb-4 break-inside-avoid md:mb-6" delay={0.34}>
             <TimelineCard
               title={dict.home.educationTitle}
               icon={<GraduationCap className="h-5 w-5" />}
               items={getTimelinePreviewItems(timelineItems, "education", locale, 2)}
             />
-          </div>
+          </BlurFade>
 
           {/* About Me */}
-          <div className="mb-4 break-inside-avoid md:mb-6">
+          <BlurFade className="mb-4 break-inside-avoid md:mb-6" delay={0.4}>
             <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors dark:border-line dark:bg-surface md:p-6">
               <Image
                 src={bgLaptopLight}
@@ -423,12 +434,12 @@ export default function HomeContent({
                 </Link>
               </div>
             </div>
-          </div>
+          </BlurFade>
 
           {/* Skills — di bawah About dalam urutan DOM */}
-          <div className="mb-4 break-inside-avoid md:mb-6">
+          <BlurFade className="mb-4 break-inside-avoid md:mb-6" delay={0.46}>
             <SkillsCard skills={skills} />
-          </div>
+          </BlurFade>
         </section>
       </div>
 

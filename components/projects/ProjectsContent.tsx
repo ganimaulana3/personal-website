@@ -5,6 +5,7 @@ import { useState } from "react";
 import BackgroundFX from "./BackgroundFX";
 import ProjectVideoModal from "./ProjectVideoModal";
 import { useI18n } from "@/components/global/I18nProvider";
+import { BlurFade } from "@/components/magicui/blur-fade";
 import { pickByLocale } from "@/lib/project-i18n";
 import type { ProjectCategory, ProjectSummary } from "@/lib/projects";
 
@@ -126,6 +127,7 @@ export default function ProjectsContent({
     return (
         <BackgroundFX>
             {/* Section Hero / Header */}
+            <BlurFade delay={0}>
             <section className="relative z-10 mx-auto max-w-6xl space-y-6 md:space-y-8">
                 <div className="mx-auto max-w-6xl">
                     <div className="flex flex-col-reverse items-start justify-between gap-8 md:flex-row md:items-center">
@@ -160,8 +162,10 @@ export default function ProjectsContent({
                     </div>
                 </div>
             </section>
+            </BlurFade>
 
             {/* Section Category Filter Tabs */}
+            <BlurFade delay={0.08}>
             <section className="relative mt-6">
                 <div className="mx-auto max-w-6xl">
                     <div
@@ -199,14 +203,19 @@ export default function ProjectsContent({
                     </div>
                 </div>
             </section>
+            </BlurFade>
 
             {/* Section Project Cards List */}
+            <BlurFade delay={0.15}>
             <section className="relative mt-6">
                 <div className="mx-auto max-w-6xl">
                     <div className="flex flex-col gap-5">
-                        {visibleProjects.map((project) => (
-                            <article
+                        {visibleProjects.map((project, index) => (
+                            <BlurFade
                                 key={project.id}
+                                delay={Math.min(index * 0.05, 0.3)}
+                            >
+                            <article
                                 className="group relative flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white/90 p-4 transition-all duration-300 hover:border-brand/60 hover:bg-slate-50 hover:shadow-[0_8px_30px_rgba(124,93,250,0.12)] dark:border-line dark:bg-surface/90 dark:hover:bg-surface sm:flex-row sm:items-center sm:p-5"
                             >
                                 {/* Thumbnail Preview (Kiri) */}
@@ -321,6 +330,7 @@ export default function ProjectsContent({
                                     </div>
                                 </div>
                             </article>
+                            </BlurFade>
                         ))}
                         {visibleProjects.length === 0 && (
                             <p className="rounded-2xl border border-dashed border-slate-200 px-5 py-10 text-center text-sm text-slate-500 dark:border-line dark:text-mist">
@@ -330,8 +340,10 @@ export default function ProjectsContent({
                     </div>
                 </div>
             </section>
+            </BlurFade>
 
             {/* Section Call-to-Action (CTA) Banner */}
+            <BlurFade delay={0.2}>
             <section className="relative mt-6">
                 <div className="mx-auto max-w-6xl">
                     <div className="relative overflow-hidden rounded-2xl border border-brand-soft/30 bg-gradient-to-r from-[#2D1F5E] via-[#3B267A] to-[#23194A] px-5 py-4 shadow-[0_12px_40px_rgba(124,93,250,0.25)] sm:rounded-3xl sm:px-8 sm:py-5">
@@ -395,6 +407,7 @@ export default function ProjectsContent({
                     </div>
                 </div>
             </section>
+            </BlurFade>
 
             {playingProject && (
                 <ProjectVideoModal

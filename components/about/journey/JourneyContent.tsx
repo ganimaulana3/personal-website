@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useI18n } from "@/components/global/I18nProvider";
+import { BlurFade } from "@/components/magicui/blur-fade";
 import BackgroundFX from "./BackgroundFX";
 import { ArrowRight, Briefcase, GraduationCap } from 'lucide-react';
 import {
@@ -79,6 +80,7 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
             <div className="relative z-10 mx-auto max-w-6xl space-y-6 md:space-y-8">
                 <div className="flex max-w-[235px] flex-col space-y-1.5 sm:max-w-md md:max-w-xl md:space-y-2.5">
                     {/* Header halaman */}
+                    <BlurFade delay={0}>
                     <div className="flex items-center gap-2">
                         <span
                             className="select-none text-base font-black tracking-tighter text-brand transition-colors duration-300 dark:text-brand-soft sm:text-lg"
@@ -90,19 +92,25 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
                             {dict.journey.subtitle}
                         </p>
                     </div>
+                    </BlurFade>
 
                     {/* Judul Utama */}
+                    <BlurFade delay={0.05}>
                     <h1 className="text-3xl font-bold tracking-tight text-slate-900 transition-colors duration-300 dark:text-white sm:text-4xl">
                         {titleStart}
                         <span className="text-brand dark:text-brand-soft">{titleAccent}</span>
                     </h1>
+                    </BlurFade>
 
                     {/* Deskripsi Singkat */}
+                    <BlurFade delay={0.1}>
                     <p className="text-sm leading-relaxed text-slate-500 transition-colors duration-300 dark:text-mist sm:text-base">
                         {dict.journey.description}
                     </p>
+                    </BlurFade>
 
                     {/* Filter Tabs */}
+                    <BlurFade delay={0.15}>
                     <div
                         role="tablist"
                         aria-label="Filter kategori perjalanan karir"
@@ -128,8 +136,10 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
                             );
                         })}
                     </div>
+                    </BlurFade>
 
                     {/* Timeline — difilter oleh tab aktif */}
+                    <BlurFade delay={0.2}>
                     <div className="relative mt-6">
                         {items.length === 0 ? (
                             <p className="text-sm text-slate-400 dark:text-mist/70">
@@ -159,6 +169,7 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
                         </div>
                         )}
                     </div>
+                    </BlurFade>
                 </div>
             </div>
         </BackgroundFX>
