@@ -2,7 +2,7 @@ import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "@/app/globals.css";
-import { ThemeProvider } from "@/components/global/theme-provider";
+import Providers from "@/components/global/providers";
 import Analytics from "@/components/global/Analytics";
 import { idDictionary } from "@/lib/i18n/id";
 import { cn } from "@/lib/utils";
@@ -52,9 +52,7 @@ export default function RootLayout({
         <Script id="lang-init" strategy="beforeInteractive">
           {`(function(){try{var m=document.cookie.match(/(?:^|; )lang=(id|en|jp)(?:;|$)/);if(m){document.documentElement.lang=m[1]==="jp"?"ja":m[1]}}catch(e){}})()`}
         </Script>
-        <ThemeProvider>
-          {children}
-        </ThemeProvider>
+        <Providers>{children}</Providers>
         <Analytics />
       </body>
     </html>
