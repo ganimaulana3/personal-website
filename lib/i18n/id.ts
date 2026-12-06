@@ -134,11 +134,9 @@ export const idDictionary = {
             contact: { label: "Hubungi Saya" },
             assistant: { label: "AI Assistant" },
             showreel: { label: "Showreel" },
-            works: { label: "Karya" },
             services: { label: "Layanan" },
             shop: { label: "Preset & Aset" },
-            request: { label: "Request Lagu" },
-            tiktok: { label: "TikTok" },
+            insights: { label: "Insights" },
         },
     }
 } as const;

@@ -1,26 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import type { ComponentType, SVGProps } from "react";
 import {
-    Bot,
     Clapperboard,
-    FolderGit2,
-    House,
-    Images,
-    Mail,
     Megaphone,
-    Music,
     ShoppingBag,
     Sparkles,
-    User,
-    Video,
-    type LucideIcon,
+    ChartNoAxesCombined,
+    Send,
 } from "lucide-react";
+import { NavAbout, NavHome, NavProjects, NavSkills } from "@/components/CustomIcons";
 import { useI18n } from "./I18nProvider";
 
 type MenuEntry = {
     href: string;
-    icon: LucideIcon;
+    icon: ComponentType<SVGProps<SVGSVGElement>>;
     label: string;
     soon?: boolean;
 };
@@ -36,23 +31,21 @@ export default function Menu() {
         {
             title: m.categories.webDev,
             items: [
-                { href: "/", icon: House, label: m.items.home.label },
-                { href: "/about", icon: User, label: m.items.about.label },
-                { href: "/skills", icon: Sparkles, label: m.items.skills.label },
-                { href: "/projects", icon: FolderGit2, label: m.items.projects.label },
-                { href: "/contact", icon: Mail, label: m.items.contact.label },
-                { href: "/chat", icon: Bot, label: m.items.assistant.label },
+                { href: "/", icon: NavHome, label: m.items.home.label },
+                { href: "/about", icon: NavAbout, label: m.items.about.label },
+                { href: "/skills", icon: NavSkills, label: m.items.skills.label },
+                { href: "/projects", icon: NavProjects, label: m.items.projects.label },
+                { href: "/chat", icon: Send, label: m.items.contact.label },
+                { href: "/chat", icon: Sparkles, label: m.items.assistant.label },
             ],
         },
         {
             title: m.categories.contentCreator,
             items: [
+                { href: "#", icon: ChartNoAxesCombined, label: m.items.insights.label, soon: true },
                 { href: "#", icon: Clapperboard, label: m.items.showreel.label, soon: true },
-                { href: "#", icon: Images, label: m.items.works.label, soon: true },
                 { href: "#", icon: Megaphone, label: m.items.services.label, soon: true },
                 { href: "#", icon: ShoppingBag, label: m.items.shop.label, soon: true },
-                { href: "#", icon: Music, label: m.items.request.label, soon: true },
-                { href: "#", icon: Video, label: m.items.tiktok.label, soon: true },
             ],
         },
     ];

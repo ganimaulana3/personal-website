@@ -134,11 +134,9 @@ export const enDictionary = {
             contact: { label: "Contact Me" },
             assistant: { label: "AI Assistant" },
             showreel: { label: "Showreel" },
-            works: { label: "Works" },
             services: { label: "Services" },
             shop: { label: "Presets & Assets" },
-            request: { label: "Song Request" },
-            tiktok: { label: "TikTok" },
+            insights: { label: "Insights" },
         },
     }
 } as const;

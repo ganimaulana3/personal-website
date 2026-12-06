@@ -134,11 +134,9 @@ export const jpDictionary = {
             contact: { label: "お問い合わせ" },
             assistant: { label: "AIアシスタント" },
             showreel: { label: "ショーリール" },
-            works: { label: "作品" },
             services: { label: "サービス" },
-            shop: { label: "プリセット＆素材" },
-            request: { label: "楽曲リクエスト" },
-            tiktok: { label: "TikTok" },
+            shop: { label: "プリセット・素材" },
+            insights: { label: "インサイト" },
         },
     }
 } as const;
