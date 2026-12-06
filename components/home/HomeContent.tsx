@@ -164,7 +164,7 @@ export default function HomeContent({
       </div>
       <div className="space-y-10 md:space-y-16">
         {/* ===== HERO ===== */}
-        <BlurFade delay={0}>
+        <BlurFade delay={0} className="max-md:mb-5">
         <section className="relative flex items-center gap-5 !mb-5 md:grid md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
           <div className="min-w-0 flex-1 space-y-2 md:space-y-4">
             {isAvailable && (
@@ -240,7 +240,7 @@ export default function HomeContent({
 
         {/* ===== SOCIAL MEDIA ===== */}
         {socials.length > 0 && (
-        <BlurFade delay={0.08}>
+        <BlurFade delay={0.08} className="max-md:mb-5">
         <section className="flex items-center gap-3 !mb-5 md:justify-start">
           {socials.map(({ label, href, icon: Icon }) => (
             <a
@@ -259,7 +259,7 @@ export default function HomeContent({
         )}
 
         {/* CTA — Desktop only */}
-        <BlurFade delay={0.14}>
+        <BlurFade delay={0.14} className="max-md:hidden">
         <section className="hidden gap-3 pt-3 md:flex !mb-5">
           <Link
             href="/projects"
@@ -298,7 +298,8 @@ export default function HomeContent({
         </BlurFade>
 
         {/* ===== STATS ===== */}
-        <BlurFade delay={0.2}>
+        <BlurFade delay={0.2} className="max-md:mb-5">
+        <div>
         <section className="grid grid-cols-3 gap-3 md:gap-4 !mb-5">
           {stats.map((stat, i) => {
             const Icon = stat.icon;
@@ -346,11 +347,9 @@ export default function HomeContent({
             );
           })}
         </section>
-        </BlurFade>
 
         {/* CTA - Mobile */}
-        <BlurFade delay={0.24}>
-        <section className="grid grid-cols-3 gap-2 !mb-5 md:hidden">
+        <section className="mt-4 grid grid-cols-3 gap-2 md:hidden">
           <Link
             href="/projects"
             className="group inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-2 py-2 text-[11px] font-semibold leading-none text-white shadow-lg shadow-brand/30 transition-colors hover:bg-brand-soft"
@@ -374,6 +373,7 @@ export default function HomeContent({
             {dict.hero.downloadCvShort}
           </button>
         </section>
+        </div>
         </BlurFade>
 
         {/* Section Cards — masonry abstrak */}
