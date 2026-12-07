@@ -24,28 +24,37 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
-    <Suspense fallback={null}>
-      <LocalizedLayout>
-        {/* Header/Topbar butuh usePathname() — runtime value, jadi di-stream
-            per request sementara konten halaman tetap ikut static shell. */}
-        <Suspense fallback={null}>
-          <Topbar />
-          {/* Header di bagian atas */}
-          <Header />
-        </Suspense>
-        <div className="relative mx-auto min-h-dvh max-w-md overflow-hidden border border-slate-200 px-5 pb-28 pt-6 dark:border-transparent dark:bg-transparent dark:shadow-none md:max-w-6xl md:border-x-0 md:px-8 md:pb-16 md:pt-10">
-          {/* Konten utama dari page.tsx akan otomatis masuk ke {children} ini */}
-          <main>{children}</main>
-
-          {/* Navbar melayang di bagian bawah */}
+    <>
+      {/* Google AdSense — hanya di halaman publik, tidak di /admin.
+          Raw <script> dirender langsung ke HTML supaya terdeteksi crawler. */}
+      <script
+        async
+        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7680015969410863"
+        crossOrigin="anonymous"
+      />
+      <Suspense fallback={null}>
+        <LocalizedLayout>
+          {/* Header/Topbar butuh usePathname() — runtime value, jadi di-stream
+              per request sementara konten halaman tetap ikut static shell. */}
           <Suspense fallback={null}>
-            <Navbar />
-
-            {/* Floating action button AI Assistant */}
-            <ChatFab />
+            <Topbar />
+            {/* Header di bagian atas */}
+            <Header />
           </Suspense>
-        </div>
-      </LocalizedLayout>
-    </Suspense>
+          <div className="relative mx-auto min-h-dvh max-w-md overflow-hidden border border-slate-200 px-5 pb-28 pt-6 dark:border-transparent dark:bg-transparent dark:shadow-none md:max-w-6xl md:border-x-0 md:px-8 md:pb-16 md:pt-10">
+            {/* Konten utama dari page.tsx akan otomatis masuk ke {children} ini */}
+            <main>{children}</main>
+
+            {/* Navbar melayang di bagian bawah */}
+            <Suspense fallback={null}>
+              <Navbar />
+
+              {/* Floating action button AI Assistant */}
+              <ChatFab />
+            </Suspense>
+          </div>
+        </LocalizedLayout>
+      </Suspense>
+    </>
   );
 }
