@@ -14,6 +14,15 @@ import {
   offTopicReply,
   parseChatMessages,
 } from "@/lib/chat/guard";
+import {
+  draftQuestion,
+  getActiveDraft,
+  getOwnerName,
+  handleDraftTurn,
+  normalizeSessionId,
+  parseSendCommand,
+  startDraft,
+} from "@/lib/chat/draft";
 
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
 const RATE_LIMIT_MAX = 20;
@@ -45,13 +54,6 @@ const TEXT_HEADERS = {
 } as const;
 
 export async function POST(request: Request) {
-  if (!getGeminiClient()) {
-    return NextResponse.json(
-      { error: "Chat backend belum dikonfigurasi" },
-      { status: 503 }
-    );
-  }
-
   const ip = getClientIp(request);
   if (isRateLimited(ip)) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
@@ -72,6 +74,52 @@ export async function POST(request: Request) {
   const cookieStore = await cookies();
   const locale = normalizeLocale(cookieStore.get("lang")?.value);
   const lastUserMessage = messages[messages.length - 1].content;
+  const sessionId = normalizeSessionId(
+    (body as { sessionId?: unknown }).sessionId
+  );
+
+  // Flow "#send" — scripted state machine, tidak butuh Gemini sama sekali
+  // sehingga tetap jalan saat AI backend bermasalah.
+  try {
+    const sendRemainder = parseSendCommand(lastUserMessage);
+    if (sendRemainder !== null && sessionId) {
+      const draft = await startDraft(sessionId, locale);
+      const ownerName = await getOwnerName(locale);
+      const reply = sendRemainder
+        ? await handleDraftTurn({
+            draft,
+            text: sendRemainder,
+            locale,
+            ownerName,
+          })
+        : draftQuestion("name", draft, locale, ownerName);
+      return new Response(reply, { headers: TEXT_HEADERS });
+    }
+
+    if (sessionId) {
+      const draft = await getActiveDraft(sessionId);
+      if (draft) {
+        const ownerName = await getOwnerName(locale);
+        const reply = await handleDraftTurn({
+          draft,
+          text: lastUserMessage,
+          locale,
+          ownerName,
+        });
+        return new Response(reply, { headers: TEXT_HEADERS });
+      }
+    }
+  } catch (error) {
+    console.error("Chat draft error:", error);
+    return NextResponse.json({ error: "draft_failed" }, { status: 500 });
+  }
+
+  if (!getGeminiClient()) {
+    return NextResponse.json(
+      { error: "Chat backend belum dikonfigurasi" },
+      { status: 503 }
+    );
+  }
 
   // Guardrail lapis 1 (klasifikasi topik) dan fetch konteks portfolio
   // dijalankan paralel untuk mengurangi latency. Klasifikasi fail-open.

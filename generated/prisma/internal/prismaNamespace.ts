@@ -16,10 +16,10 @@
  */
 
 import * as runtime from "@prisma/client/runtime/client"
-import type * as Prisma from "../models"
-import { type PrismaClient } from "./class"
+import type * as Prisma from "../models.ts"
+import { type PrismaClient } from "./class.ts"
 
-export type * from '../models'
+export type * from '../models.ts'
 
 export type DMMF = typeof runtime.DMMF
 
@@ -413,6 +413,8 @@ export const ModelName = {
   TimelineItemTranslation: 'TimelineItemTranslation',
   Asset: 'Asset',
   AssetTranslation: 'AssetTranslation',
+  ChatDraft: 'ChatDraft',
+  ChatSubmission: 'ChatSubmission',
   SkillGroup: 'SkillGroup',
   SkillGroupTranslation: 'SkillGroupTranslation',
   SkillCategory: 'SkillCategory',
@@ -433,7 +435,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "linkItem" | "linkItemTranslation" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation" | "asset" | "assetTranslation" | "skillGroup" | "skillGroupTranslation" | "skillCategory" | "skillCategoryTranslation" | "skill"
+    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "linkItem" | "linkItemTranslation" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation" | "asset" | "assetTranslation" | "chatDraft" | "chatSubmission" | "skillGroup" | "skillGroupTranslation" | "skillCategory" | "skillCategoryTranslation" | "skill"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1621,6 +1623,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ChatDraft: {
+      payload: Prisma.$ChatDraftPayload<ExtArgs>
+      fields: Prisma.ChatDraftFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ChatDraftFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatDraftPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ChatDraftFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatDraftPayload>
+        }
+        findFirst: {
+          args: Prisma.ChatDraftFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatDraftPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ChatDraftFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatDraftPayload>
+        }
+        findMany: {
+          args: Prisma.ChatDraftFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatDraftPayload>[]
+        }
+        create: {
+          args: Prisma.ChatDraftCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatDraftPayload>
+        }
+        createMany: {
+          args: Prisma.ChatDraftCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ChatDraftCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatDraftPayload>[]
+        }
+        delete: {
+          args: Prisma.ChatDraftDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatDraftPayload>
+        }
+        update: {
+          args: Prisma.ChatDraftUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatDraftPayload>
+        }
+        deleteMany: {
+          args: Prisma.ChatDraftDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ChatDraftUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ChatDraftUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatDraftPayload>[]
+        }
+        upsert: {
+          args: Prisma.ChatDraftUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatDraftPayload>
+        }
+        aggregate: {
+          args: Prisma.ChatDraftAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateChatDraft>
+        }
+        groupBy: {
+          args: Prisma.ChatDraftGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChatDraftGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ChatDraftCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChatDraftCountAggregateOutputType> | number
+        }
+      }
+    }
+    ChatSubmission: {
+      payload: Prisma.$ChatSubmissionPayload<ExtArgs>
+      fields: Prisma.ChatSubmissionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ChatSubmissionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatSubmissionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ChatSubmissionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatSubmissionPayload>
+        }
+        findFirst: {
+          args: Prisma.ChatSubmissionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatSubmissionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ChatSubmissionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatSubmissionPayload>
+        }
+        findMany: {
+          args: Prisma.ChatSubmissionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatSubmissionPayload>[]
+        }
+        create: {
+          args: Prisma.ChatSubmissionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatSubmissionPayload>
+        }
+        createMany: {
+          args: Prisma.ChatSubmissionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ChatSubmissionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatSubmissionPayload>[]
+        }
+        delete: {
+          args: Prisma.ChatSubmissionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatSubmissionPayload>
+        }
+        update: {
+          args: Prisma.ChatSubmissionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatSubmissionPayload>
+        }
+        deleteMany: {
+          args: Prisma.ChatSubmissionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ChatSubmissionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ChatSubmissionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatSubmissionPayload>[]
+        }
+        upsert: {
+          args: Prisma.ChatSubmissionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatSubmissionPayload>
+        }
+        aggregate: {
+          args: Prisma.ChatSubmissionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateChatSubmission>
+        }
+        groupBy: {
+          args: Prisma.ChatSubmissionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChatSubmissionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ChatSubmissionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChatSubmissionCountAggregateOutputType> | number
+        }
+      }
+    }
     SkillGroup: {
       payload: Prisma.$SkillGroupPayload<ExtArgs>
       fields: Prisma.SkillGroupFieldRefs
@@ -2255,6 +2405,35 @@ export const AssetTranslationScalarFieldEnum = {
 export type AssetTranslationScalarFieldEnum = (typeof AssetTranslationScalarFieldEnum)[keyof typeof AssetTranslationScalarFieldEnum]
 
 
+export const ChatDraftScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  step: 'step',
+  name: 'name',
+  contact: 'contact',
+  message: 'message',
+  locale: 'locale',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ChatDraftScalarFieldEnum = (typeof ChatDraftScalarFieldEnum)[keyof typeof ChatDraftScalarFieldEnum]
+
+
+export const ChatSubmissionScalarFieldEnum = {
+  id: 'id',
+  draftId: 'draftId',
+  name: 'name',
+  contact: 'contact',
+  message: 'message',
+  locale: 'locale',
+  createdAt: 'createdAt'
+} as const
+
+export type ChatSubmissionScalarFieldEnum = (typeof ChatSubmissionScalarFieldEnum)[keyof typeof ChatSubmissionScalarFieldEnum]
+
+
 export const SkillGroupScalarFieldEnum = {
   id: 'id',
   slug: 'slug',
@@ -2574,6 +2753,8 @@ export type GlobalOmitConfig = {
   timelineItemTranslation?: Prisma.TimelineItemTranslationOmit
   asset?: Prisma.AssetOmit
   assetTranslation?: Prisma.AssetTranslationOmit
+  chatDraft?: Prisma.ChatDraftOmit
+  chatSubmission?: Prisma.ChatSubmissionOmit
   skillGroup?: Prisma.SkillGroupOmit
   skillGroupTranslation?: Prisma.SkillGroupTranslationOmit
   skillCategory?: Prisma.SkillCategoryOmit

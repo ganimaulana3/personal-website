@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect, type FormEvent } from "react";
+import { useState, useRef, useEffect, useCallback, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
+import type { DraftClientState } from "@/lib/chat/draft";
 import {
   Briefcase,
   Code2,
@@ -15,6 +16,7 @@ import {
   User,
 } from "lucide-react";
 import BackgroundFX from "./BackgroundFX";
+import DraftCard from "./DraftCard";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
 
@@ -53,15 +55,73 @@ const SUGGESTIONS = [
   },
 ] as const;
 
+const SESSION_STORAGE_KEY = "chat-draft-session";
+
 export default function ChatContent() {
   const { dict } = useI18n();
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isTyping, setIsTyping] = useState(false);
+  const [sessionId] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    let id = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!id) {
+      id = crypto.randomUUID();
+      window.localStorage.setItem(SESSION_STORAGE_KEY, id);
+    }
+    return id;
+  });
+  const [draft, setDraft] = useState<DraftClientState | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const nextIdRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+
+  const refreshDraft = useCallback(async () => {
+    if (!sessionId) return;
+    try {
+      const res = await fetch(
+        `/api/chat/draft?sessionId=${encodeURIComponent(sessionId)}`,
+        { cache: "no-store" }
+      );
+      if (!res.ok) {
+        setDraft(null);
+        return;
+      }
+      const data = (await res.json()) as { draft?: DraftClientState | null };
+      setDraft(data.draft ?? null);
+    } catch {
+      // biarkan state draft apa adanya
+    }
+  }, [sessionId]);
+
+  useEffect(() => {
+    if (!sessionId) return;
+    let cancelled = false;
+    fetch(
+      `/api/chat/draft?sessionId=${encodeURIComponent(sessionId)}`,
+      { cache: "no-store" }
+    )
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return (await res.json()) as { draft?: DraftClientState | null };
+      })
+      .then((data) => {
+        if (!cancelled) setDraft(data?.draft ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId]);
+
+  const appendAssistantMessage = useCallback((content: string) => {
+    const id = ++nextIdRef.current;
+    setMessages((prev) => [
+      ...prev,
+      { id: `assistant-${id}`, role: "assistant", content },
+    ]);
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -110,7 +170,10 @@ export default function ChatContent() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({
+          messages: history,
+          sessionId: sessionId ?? undefined,
+        }),
         signal: controller.signal,
       });
 
@@ -144,6 +207,7 @@ export default function ChatContent() {
     } finally {
       setIsTyping(false);
       abortRef.current = null;
+      void refreshDraft();
     }
   };
 
@@ -157,6 +221,13 @@ export default function ChatContent() {
     setMessages([]);
     setIsTyping(false);
     setInput("");
+    setDraft(null);
+    if (sessionId) {
+      fetch(
+        `/api/chat/draft?sessionId=${encodeURIComponent(sessionId)}`,
+        { method: "DELETE" }
+      ).catch(() => {});
+    }
     inputRef.current?.focus();
   };
 
@@ -370,6 +441,17 @@ export default function ChatContent() {
 
                 <div ref={messagesEndRef} />
               </div>
+
+              {draft && sessionId && (
+                <div className="mt-3">
+                  <DraftCard
+                    sessionId={sessionId}
+                    draft={draft}
+                    onRefresh={refreshDraft}
+                    onSystemMessage={appendAssistantMessage}
+                  />
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

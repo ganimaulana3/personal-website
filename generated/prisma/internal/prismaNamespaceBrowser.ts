@@ -17,8 +17,8 @@
 
 import * as runtime from "@prisma/client/runtime/index-browser"
 
-export type * from '../models'
-export type * from './prismaNamespace'
+export type * from '../models.ts'
+export type * from './prismaNamespace.ts'
 
 export const Decimal = runtime.Decimal
 
@@ -67,6 +67,8 @@ export const ModelName = {
   TimelineItemTranslation: 'TimelineItemTranslation',
   Asset: 'Asset',
   AssetTranslation: 'AssetTranslation',
+  ChatDraft: 'ChatDraft',
+  ChatSubmission: 'ChatSubmission',
   SkillGroup: 'SkillGroup',
   SkillGroupTranslation: 'SkillGroupTranslation',
   SkillCategory: 'SkillCategory',
@@ -313,6 +315,35 @@ export const AssetTranslationScalarFieldEnum = {
 } as const
 
 export type AssetTranslationScalarFieldEnum = (typeof AssetTranslationScalarFieldEnum)[keyof typeof AssetTranslationScalarFieldEnum]
+
+
+export const ChatDraftScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  step: 'step',
+  name: 'name',
+  contact: 'contact',
+  message: 'message',
+  locale: 'locale',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ChatDraftScalarFieldEnum = (typeof ChatDraftScalarFieldEnum)[keyof typeof ChatDraftScalarFieldEnum]
+
+
+export const ChatSubmissionScalarFieldEnum = {
+  id: 'id',
+  draftId: 'draftId',
+  name: 'name',
+  contact: 'contact',
+  message: 'message',
+  locale: 'locale',
+  createdAt: 'createdAt'
+} as const
+
+export type ChatSubmissionScalarFieldEnum = (typeof ChatSubmissionScalarFieldEnum)[keyof typeof ChatSubmissionScalarFieldEnum]
 
 
 export const SkillGroupScalarFieldEnum = {

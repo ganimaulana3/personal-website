@@ -234,6 +234,37 @@ model AssetTranslation {
   @@unique([assetId, locale])
 }
 
+//Schema Chat Draft — flow "#send" di /chat. Pertanyaan dijawab satu per satu
+//(nama → kontak → pesan), lalu user konfirmasi sebelum data disimpan permanen.
+//sessionId digenerate client agar draft bisa dilanjutkan setelah refresh.
+
+model ChatDraft {
+  id          String           @id @default(cuid())
+  sessionId   String           @unique
+  step        String           @default("name") // "name" | "contact" | "message" | "confirming" | "done" | "cancelled"
+  name        String?
+  contact     String?          // email atau nomor WA
+  message     String?
+  locale      String?
+  expiresAt   DateTime
+  submission  ChatSubmission?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([expiresAt])
+}
+
+model ChatSubmission {
+  id        String     @id @default(cuid())
+  draftId   String?    @unique
+  draft     ChatDraft? @relation(fields: [draftId], references: [id], onDelete: SetNull)
+  name      String
+  contact   String
+  message   String
+  locale    String?
+  createdAt DateTime   @default(now())
+}
+
 //Schema Skills
 
 model SkillGroup {

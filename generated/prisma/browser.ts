@@ -13,10 +13,10 @@
  * 🟢 You can import this file directly.
  */
 
-import * as Prisma from './internal/prismaNamespaceBrowser'
+import * as Prisma from './internal/prismaNamespaceBrowser.ts'
 export { Prisma }
-export * as $Enums from './enums'
-export * from './enums';
+export * as $Enums from './enums.ts'
+export * from './enums.ts';
 /**
  * Model User
  * 
@@ -97,6 +97,16 @@ export type Asset = Prisma.AssetModel
  * 
  */
 export type AssetTranslation = Prisma.AssetTranslationModel
+/**
+ * Model ChatDraft
+ * 
+ */
+export type ChatDraft = Prisma.ChatDraftModel
+/**
+ * Model ChatSubmission
+ * 
+ */
+export type ChatSubmission = Prisma.ChatSubmissionModel
 /**
  * Model SkillGroup
  * 
