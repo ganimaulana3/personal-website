@@ -209,13 +209,13 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                         slides.map((slide) => (
                                             <div
                                                 key={slide.id}
-                                                className="relative min-w-0 flex-[0_0_100%]"
+                                                className="relative h-full min-w-0 flex-[0_0_100%]"
                                             >
                                                 <Image
                                                     src={slide.url}
                                                     alt={slide.alt ?? title}
                                                     fill
-                                                    className="object-cover"
+                                                    className="object-contain"
                                                     sizes="(max-width: 1024px) 100vw, 1024px"
                                                 />
                                             </div>
