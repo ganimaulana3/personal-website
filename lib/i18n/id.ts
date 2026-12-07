@@ -97,7 +97,7 @@ export const idDictionary = {
         placeholder: "Ketik pesan...",
         empty: "Mulai percakapan dengan Asisten AI.",
         notReady: "Asisten AI belum tersambung ke backend. Nantinya pesanmu akan dijawab di sini.",
-        error: "Maaf, asisten AI sedang tidak bisa menjawab. Coba lagi nanti ya.",
+        error: "Maaf, asisten AI sedang tidak bisa menjawab. Kamu tetap bisa kirim pesan langsung dengan mengetik #send, atau coba lagi nanti ya.",
         rateLimited: "Terlalu banyak pesan. Tunggu sebentar lalu coba lagi.",
         offTopic: "Maaf, saya hanya bisa membantu pertanyaan seputar portfolio saya — profil, skill, project, karir, dan cara menghubungi. Ada yang ingin kamu tanyakan tentang itu?",
         draft: {

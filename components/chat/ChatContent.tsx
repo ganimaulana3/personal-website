@@ -57,6 +57,20 @@ const SUGGESTIONS = [
 
 const SESSION_STORAGE_KEY = "chat-draft-session";
 
+// crypto.randomUUID hanya ada di secure context (HTTPS/localhost).
+// Fallback untuk akses via HTTP/IP LAN.
+function generateSessionId(): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
+  }
+  return `s-${Date.now().toString(36)}-${Math.random()
+    .toString(36)
+    .slice(2, 12)}`;
+}
+
 export default function ChatContent() {
   const { dict } = useI18n();
   const [input, setInput] = useState("");
@@ -66,7 +80,7 @@ export default function ChatContent() {
     if (typeof window === "undefined") return null;
     let id = window.localStorage.getItem(SESSION_STORAGE_KEY);
     if (!id) {
-      id = crypto.randomUUID();
+      id = generateSessionId();
       window.localStorage.setItem(SESSION_STORAGE_KEY, id);
     }
     return id;
