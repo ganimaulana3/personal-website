@@ -91,6 +91,10 @@ export const pageMetadata = {
     "Keahlian",
     "Daftar keahlian teknis, bahasa pemrograman, framework, dan tools yang dikuasai oleh Gani Maulana."
   ),
+  insights: createPageMetadata(
+    "Insights",
+    "Statistik kreator, performa konten, dan metrik audiens @avlxedits."
+  ),
   admin: {
     title: "Admin",
     description: "Panel admin portofolio Gani Maulana.",

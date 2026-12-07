@@ -59,58 +59,58 @@ export default function Menu() {
 
             {categories.map((category, categoryIndex) => (
                 <BlurFade key={category.title} delay={categoryIndex * 0.1}>
-                <section>
-                    <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-mist">
-                        {category.title}
-                    </h2>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                        {category.items.map((item, itemIndex) => {
-                            const Icon = item.icon;
-                            const content = (
-                                <>
-                                    <Icon className="h-6 w-6 text-slate-600 dark:text-mist" />
-                                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                                        {item.label}
-                                    </span>
-                                    {item.soon && (
-                                        <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
-                                            {m.comingSoon}
+                    <section>
+                        <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-mist">
+                            {category.title}
+                        </h2>
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                            {category.items.map((item, itemIndex) => {
+                                const Icon = item.icon;
+                                const content = (
+                                    <>
+                                        <Icon className="h-6 w-6 text-slate-600 dark:text-mist" />
+                                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                            {item.label}
                                         </span>
-                                    )}
-                                </>
-                            );
+                                        {item.soon && (
+                                            <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
+                                                {m.comingSoon}
+                                            </span>
+                                        )}
+                                    </>
+                                );
 
-                            if (item.soon) {
+                                if (item.soon) {
+                                    return (
+                                        <BlurFade
+                                            key={item.label}
+                                            delay={itemIndex * 0.04}
+                                        >
+                                            <div
+                                                className={`${cardBase} cursor-not-allowed opacity-50`}
+                                            >
+                                                {content}
+                                            </div>
+                                        </BlurFade>
+                                    );
+                                }
+
                                 return (
                                     <BlurFade
                                         key={item.label}
                                         delay={itemIndex * 0.04}
                                     >
-                                    <div
-                                        className={`${cardBase} cursor-not-allowed opacity-50`}
-                                    >
-                                        {content}
-                                    </div>
+                                        <Link
+                                            href={item.href}
+                                            className={`${cardBase} hover:bg-slate-50 active:scale-[0.98] dark:hover:bg-[#27253B]`}
+                                        >
+                                            {content}
+                                        </Link>
                                     </BlurFade>
                                 );
-                            }
-
-                            return (
-                                <BlurFade
-                                    key={item.label}
-                                    delay={itemIndex * 0.04}
-                                >
-                                <Link
-                                    href={item.href}
-                                    className={`${cardBase} hover:bg-slate-50 active:scale-[0.98] dark:hover:bg-[#27253B]`}
-                                >
-                                    {content}
-                                </Link>
-                                </BlurFade>
-                            );
-                        })}
-                    </div>
-                </section>
+                            })}
+                        </div>
+                    </section>
                 </BlurFade>
             ))}
         </div>

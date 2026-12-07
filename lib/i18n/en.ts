@@ -130,5 +130,37 @@ export const enDictionary = {
             shop: { label: "Presets & Assets" },
             insights: { label: "Insights" },
         },
-    }
+    },
+    insights: {
+        eyebrow: "Creator Analytics",
+        title: "Insights",
+        subtitle: "Overview of creator account performance and audience reach.",
+        publicProfile: "Public profile",
+        openOnTikTok: "Open on TikTok",
+        stats: {
+            followers: "Followers",
+            averageViews: "Average views",
+            medianViews: "Median views",
+            totalViews: "Total views",
+            engagement: "Engagement",
+        },
+        highlightsTitle: "Performance Highlights",
+        highlights: [
+            {
+                label: "Engagement Consistency",
+                value: "20.41%",
+                description: "High audience interaction rate well above the short-form creator average.",
+            },
+            {
+                label: "Average Reach",
+                value: "173.6 K",
+                description: "Average views per post driven by steady organic distribution.",
+            },
+            {
+                label: "Follower Base",
+                value: "1.7 M",
+                description: "Active and growing community on TikTok.",
+            },
+        ],
+    },
 } as const;

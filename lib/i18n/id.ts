@@ -130,5 +130,37 @@ export const idDictionary = {
             shop: { label: "Preset & Aset" },
             insights: { label: "Insights" },
         },
-    }
+    },
+    insights: {
+        eyebrow: "Analitik Kreator",
+        title: "Insights",
+        subtitle: "Ringkasan performa akun dan jangkauan audiens konten kreator.",
+        publicProfile: "Public profile",
+        openOnTikTok: "Open on TikTok",
+        stats: {
+            followers: "Followers",
+            averageViews: "Average views",
+            medianViews: "Median views",
+            totalViews: "Total views",
+            engagement: "Engagement",
+        },
+        highlightsTitle: "Sorotan Performa",
+        highlights: [
+            {
+                label: "Konsistensi Engagement",
+                value: "20.41%",
+                description: "Rasio interaksi audiens yang tinggi di atas rata-rata kreator video pendek.",
+            },
+            {
+                label: "Jangkauan Rata-rata",
+                value: "173.6 K",
+                description: "Rata-rata penayangan per unggahan dengan pertumbuhan organik yang stabil.",
+            },
+            {
+                label: "Basis Pengikut",
+                value: "1.7 M",
+                description: "Komunitas aktif yang terus bertumbuh di platform TikTok.",
+            },
+        ],
+    },
 } as const;

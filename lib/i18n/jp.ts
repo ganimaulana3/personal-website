@@ -130,5 +130,37 @@ export const jpDictionary = {
             shop: { label: "プリセット・素材" },
             insights: { label: "インサイト" },
         },
-    }
+    },
+    insights: {
+        eyebrow: "クリエイター分析",
+        title: "インサイト",
+        subtitle: "クリエイターアカウントのパフォーマンスと視聴者リーチの概要。",
+        publicProfile: "Public profile",
+        openOnTikTok: "Open on TikTok",
+        stats: {
+            followers: "Followers",
+            averageViews: "Average views",
+            medianViews: "Median views",
+            totalViews: "Total views",
+            engagement: "Engagement",
+        },
+        highlightsTitle: "パフォーマンスハイライト",
+        highlights: [
+            {
+                label: "高いエンゲージメント",
+                value: "20.41%",
+                description: "ショート動画クリエイターの平均を大きく上回る反応率。",
+            },
+            {
+                label: "平均リーチ",
+                value: "173.6 K",
+                description: "安定したオーガニック拡散による投稿あたりの平均視聴数。",
+            },
+            {
+                label: "フォロワー基盤",
+                value: "1.7 M",
+                description: "TikTok上で成長を続けるアクティブなコミュニティ。",
+            },
+        ],
+    },
 } as const;
