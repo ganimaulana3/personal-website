@@ -71,6 +71,10 @@ export const pageMetadata = {
     "Tautan",
     "Semua tautan penting Gani Maulana — portofolio, proyek, dan media sosial."
   ),
+  privacy: createPageMetadata(
+    "Kebijakan Privasi",
+    "Kebijakan privasi ganii.my.id — data yang dikumpulkan, cookie, iklan, dan hak Anda."
+  ),
   chat: createPageMetadata(
     "Asisten AI",
     "Tanya asisten AI untuk mengenal profil, keahlian, dan proyek Gani Maulana."
