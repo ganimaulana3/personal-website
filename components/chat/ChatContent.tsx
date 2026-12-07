@@ -71,6 +71,17 @@ function generateSessionId(): string {
     .slice(2, 12)}`;
 }
 
+const SEND_ACTION_HREF = "#send-action";
+
+// Ubah sebutan `#send` / #send di jawaban assistant menjadi link internal
+// yang dirender sebagai chip clickable — menekan chip langsung mengirim "#send".
+function sendifyMarkdown(text: string): string {
+  return text.replace(
+    /`#send`|(?<![\w/#])#send(?![\w-])/g,
+    `[#send](${SEND_ACTION_HREF})`
+  );
+}
+
 export default function ChatContent() {
   const { dict } = useI18n();
   const [input, setInput] = useState("");
@@ -389,16 +400,29 @@ export default function ChatContent() {
                             p: ({ children }) => (
                               <p className="mb-2 last:mb-0">{children}</p>
                             ),
-                            a: ({ href, children }) => (
-                              <a
-                                href={href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-medium text-brand underline decoration-brand/40 underline-offset-2 transition-colors hover:text-brand-soft dark:text-brand-soft dark:hover:text-white"
-                              >
-                                {children}
-                              </a>
-                            ),
+                            a: ({ href, children }) => {
+                              if (href === SEND_ACTION_HREF) {
+                                return (
+                                  <button
+                                    type="button"
+                                    onClick={() => sendMessage("#send")}
+                                    className="cursor-pointer rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.85em] text-brand transition-colors hover:bg-brand/15 dark:bg-white/10 dark:text-brand-soft"
+                                  >
+                                    {children}
+                                  </button>
+                                );
+                              }
+                              return (
+                                <a
+                                  href={href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-medium text-brand underline decoration-brand/40 underline-offset-2 transition-colors hover:text-brand-soft dark:text-brand-soft dark:hover:text-white"
+                                >
+                                  {children}
+                                </a>
+                              );
+                            },
                             img: ({ src, alt }) => (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
@@ -430,7 +454,7 @@ export default function ChatContent() {
                             ),
                           }}
                         >
-                          {msg.content}
+                          {sendifyMarkdown(msg.content)}
                         </ReactMarkdown>
                       ) : (
                         msg.content
