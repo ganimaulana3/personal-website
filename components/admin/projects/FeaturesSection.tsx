@@ -16,7 +16,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Plus, Trash2 } from "lucide-react";
+import { GripVertical, Languages, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -113,6 +113,8 @@ function SortableFeatureItem({
 export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
   const [activeKind, setActiveKind] = React.useState<ProjectFeatureKind>("feature");
   const [activeLocale, setActiveLocale] = React.useState<Locale>("id");
+  const [translating, setTranslating] = React.useState(false);
+  const [translateError, setTranslateError] = React.useState<string | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const kindFeatures = React.useMemo(
@@ -148,6 +150,80 @@ export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
     onChange((prev) =>
       prev.map((f) => (f.clientKey === clientKey ? { ...f, ...patch } : f))
     );
+  }
+
+  async function handleAutoTranslate() {
+    const targets = (["en", "jp"] as const).filter(
+      (locale) =>
+        kindFeatures.some(
+          (f) => f.text.trim() && !(f.translations?.[locale] ?? "").trim()
+        )
+    );
+    if (targets.length === 0 || translating) return;
+
+    setTranslating(true);
+    setTranslateError(null);
+    try {
+      const results = await Promise.all(
+        targets.map(async (locale) => {
+          const entries = kindFeatures
+            .filter(
+              (f) => f.text.trim() && !(f.translations?.[locale] ?? "").trim()
+            )
+            .map((f) => ({ clientKey: f.clientKey, text: f.text.trim() }));
+
+          const res = await fetch("/api/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              target: locale,
+              texts: entries.map((e) => e.text),
+            }),
+          });
+          if (!res.ok) {
+            const data = (await res.json().catch(() => null)) as {
+              error?: string;
+            } | null;
+            throw new Error(data?.error ?? `Translate ${locale.toUpperCase()} gagal`);
+          }
+          const data = (await res.json()) as { translations?: unknown };
+          if (
+            !Array.isArray(data.translations) ||
+            data.translations.length !== entries.length
+          ) {
+            throw new Error(`Response ${locale.toUpperCase()} tidak valid`);
+          }
+          return {
+            locale,
+            entries,
+            translations: data.translations as string[],
+          };
+        })
+      );
+
+      onChange((prev) =>
+        prev.map((f) => {
+          const patch: Partial<Record<Locale, string>> = {};
+          for (const result of results) {
+            const idx = result.entries.findIndex(
+              (e) => e.clientKey === f.clientKey
+            );
+            if (idx >= 0) patch[result.locale] = result.translations[idx];
+          }
+          if (Object.keys(patch).length === 0) return f;
+          return {
+            ...f,
+            translations: { ...(f.translations ?? {}), ...patch },
+          };
+        })
+      );
+    } catch (error) {
+      setTranslateError(
+        error instanceof Error ? error.message : "Terjemahan gagal"
+      );
+    } finally {
+      setTranslating(false);
+    }
   }
 
   function removeFeature(clientKey: string) {
@@ -265,10 +341,34 @@ export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
           </div>
         )}
 
-        <Button type="button" variant="outline" size="sm" onClick={addFeature}>
-          <Plus className="size-4" />
-          Add {activeKind === "feature" ? "Feature" : "Contribution"}
-        </Button>
+        {translateError && (
+          <p className="text-xs text-destructive">{translateError}</p>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={addFeature}>
+            <Plus className="size-4" />
+            Add {activeKind === "feature" ? "Feature" : "Contribution"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleAutoTranslate}
+            disabled={
+              translating ||
+              !kindFeatures.some((f) => f.text.trim())
+            }
+          >
+            <Languages className="size-4" />
+            {translating
+              ? "Translating..."
+              : "Auto Translate EN/JP"}
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Auto Translate mengisi terjemahan EN &amp; JP yang masih kosong dari
+          teks utama (ID).
+        </p>
       </CardContent>
     </Card>
   );
