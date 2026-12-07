@@ -8,7 +8,7 @@ async function main() {
     update: {},
     create: {
       email: "admin@gmail.com",
-      password: hashPassword("123"), // ganti!
+      password: hashPassword("010505"), // ganti!
       name: "Admin",
       role: "admin",
     },
