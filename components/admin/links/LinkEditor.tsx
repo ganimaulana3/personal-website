@@ -319,18 +319,22 @@ export function LinkEditor({
             </Field>
           </div>
 
-          <Field className="flex flex-row items-center justify-between rounded-lg border p-3">
-            <div className="space-y-0.5">
-              <FieldLabel htmlFor="lk-active">Aktif</FieldLabel>
-              <FieldDescription>
-                Link nonaktif disembunyikan dari halaman /links.
-              </FieldDescription>
+          <Field>
+            <div className="flex items-center justify-between gap-4 rounded-lg border bg-muted/30 px-3.5 py-2.5">
+              <div className="space-y-0.5">
+                <FieldLabel htmlFor="lk-active" className="cursor-pointer">
+                  Aktif
+                </FieldLabel>
+                <FieldDescription className="text-xs">
+                  Link nonaktif disembunyikan dari halaman /links.
+                </FieldDescription>
+              </div>
+              <Switch
+                id="lk-active"
+                checked={draft.isActive}
+                onCheckedChange={(v) => patch({ isActive: v })}
+              />
             </div>
-            <Switch
-              id="lk-active"
-              checked={draft.isActive}
-              onCheckedChange={(v) => patch({ isActive: v })}
-            />
           </Field>
         </FieldGroup>
 

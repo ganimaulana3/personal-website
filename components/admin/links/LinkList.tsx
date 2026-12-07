@@ -18,6 +18,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ExternalLink, Globe, GripVertical } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "cn";
 import { locales } from "@/lib/i18n";
 import {
@@ -153,24 +154,17 @@ function SortableCard({
           </span>
         </button>
 
-        <button
-          type="button"
-          role="switch"
-          aria-checked={item.isActive}
-          aria-label={item.isActive ? "Nonaktifkan link" : "Aktifkan link"}
-          onClick={() => onToggleActive(!item.isActive)}
-          className={cn(
-            "mt-1 inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors",
-            item.isActive ? "bg-primary" : "bg-muted-foreground/30"
-          )}
+        <span
+          role="presentation"
+          onClick={(e) => e.stopPropagation()}
+          className="mt-1 shrink-0"
         >
-          <span
-            className={cn(
-              "size-4 rounded-full bg-white shadow transition-transform",
-              item.isActive ? "translate-x-4" : "translate-x-0"
-            )}
+          <Switch
+            checked={item.isActive}
+            onCheckedChange={onToggleActive}
+            aria-label={item.isActive ? "Nonaktifkan link" : "Aktifkan link"}
           />
-        </button>
+        </span>
       </div>
     </div>
   );
