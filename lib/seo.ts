@@ -67,6 +67,10 @@ export const pageMetadata = {
     "Menu",
     "Navigasi halaman portofolio Gani Maulana."
   ),
+  links: createPageMetadata(
+    "Tautan",
+    "Semua tautan penting Gani Maulana — portofolio, proyek, dan media sosial."
+  ),
   chat: createPageMetadata(
     "Asisten AI",
     "Tanya asisten AI untuk mengenal profil, keahlian, dan proyek Gani Maulana."

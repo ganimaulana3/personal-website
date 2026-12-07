@@ -9,6 +9,7 @@ import {
     Sparkles,
     ChartNoAxesCombined,
     Send,
+    Link2,
 } from "lucide-react";
 import { NavAbout, NavHome, NavProjects, NavSkills } from "@/components/CustomIcons";
 import { BlurFade } from "@/components/magicui/blur-fade";
@@ -36,6 +37,7 @@ export default function Menu() {
                 { href: "/about", icon: NavAbout, label: m.items.about.label },
                 { href: "/skills", icon: NavSkills, label: m.items.skills.label },
                 { href: "/projects", icon: NavProjects, label: m.items.projects.label },
+                { href: "/links", icon: Link2, label: m.items.links.label },
                 { href: "/chat", icon: Send, label: m.items.contact.label },
                 { href: "/chat", icon: Sparkles, label: m.items.assistant.label },
             ],

@@ -121,6 +121,7 @@ export const jpDictionary = {
             about: { label: "プロフィール" },
             skills: { label: "スキル" },
             projects: { label: "プロジェクト" },
+            links: { label: "リンク" },
             contact: { label: "お問い合わせ" },
             assistant: { label: "AIアシスタント" },
             showreel: { label: "ショーリール" },

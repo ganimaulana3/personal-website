@@ -121,6 +121,7 @@ export const enDictionary = {
             about: { label: "About" },
             skills: { label: "Skills" },
             projects: { label: "Projects" },
+            links: { label: "Links" },
             contact: { label: "Contact Me" },
             assistant: { label: "AI Assistant" },
             showreel: { label: "Showreel" },

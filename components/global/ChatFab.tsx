@@ -291,6 +291,7 @@ export default function ChatFab() {
 
   if (
     pathname === "/menu" ||
+    pathname === "/links" ||
     pathname.startsWith("/chat") ||
     pathname.split("/").filter(Boolean).length > 1
   )

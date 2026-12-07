@@ -121,6 +121,7 @@ export const idDictionary = {
             about: { label: "Tentang" },
             skills: { label: "Keahlian" },
             projects: { label: "Proyek" },
+            links: { label: "Tautan" },
             contact: { label: "Hubungi Saya" },
             assistant: { label: "AI Assistant" },
             showreel: { label: "Showreel" },
