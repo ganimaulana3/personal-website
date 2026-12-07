@@ -9,7 +9,7 @@ export const metadata = pageMetadata.links;
 
 function LinksFallback() {
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-8 pb-6 pt-4">
+    <div className="mx-auto flex w-full flex-col items-center gap-8 pb-6 pt-4">
       <div className="flex flex-col items-center gap-4">
         <Skeleton className="h-28 w-28 rounded-full" />
         <Skeleton className="h-6 w-40" />

@@ -40,20 +40,10 @@ export default function LinksContent({
         `${translation?.firstName ?? ""} ${translation?.lastName ?? ""}`.trim() ||
         "Gani Maulana";
 
-    // LinkItem dari tabel LinkItem adalah sumber utama. Kalau masih kosong,
-    // fallback ke SocialLink profile supaya halaman tidak benar-benar kosong.
-    const links =
-        linkItems.length > 0
-            ? linkItems.map((item) => resolveLinkItem(item, locale))
-            : (profile?.socials ?? []).map((s) => ({
-                  title: s.platform,
-                  description: null,
-                  url: s.url,
-                  icon: linkIcons[(s.iconKey ?? s.platform).toLowerCase()] ?? Globe,
-              }));
+    const links = linkItems.map((item) => resolveLinkItem(item, locale));
 
     return (
-        <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-8 pb-6 pt-4">
+        <div className="mx-auto flex w-full flex-col items-center gap-8 pb-6 pt-4">
             {/* ===== HEADER ===== */}
             <BlurFade delay={0} className="flex flex-col items-center gap-4 text-center">
                 <div className="relative h-28 w-28">
@@ -81,7 +71,7 @@ export default function LinksContent({
 
             {/* ===== LINK LIST ===== */}
             {links.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-slate-300 px-5 py-4 text-center text-xs text-slate-400 dark:border-line dark:text-mist">
+                <p className="w-full rounded-2xl border border-dashed border-slate-300 px-5 py-4 text-center text-xs text-slate-400 dark:border-line dark:text-mist">
                     Belum ada tautan.
                 </p>
             ) : (
