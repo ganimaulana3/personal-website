@@ -29,6 +29,7 @@ import {
   type LinkLocaleStatus,
 } from "@/lib/links";
 import { linkIcons } from "@/components/links/linkIcons";
+import { getSkillIcon } from "@/components/skills/skillIconRegistry";
 import { DEFAULT_LINK_LOCALE } from "@/lib/links";
 
 const STATUS_DOT: Record<LinkLocaleStatus, string> = {
@@ -96,7 +97,10 @@ function SortableCard({
 
   const [isHovered, setIsHovered] = useState(false);
   const { title } = resolveLinkText(item, DEFAULT_LINK_LOCALE);
-  const Icon = linkIcons[(item.iconKey ?? "").toLowerCase()] ?? Globe;
+  const Icon =
+    linkIcons[(item.iconKey ?? "").toLowerCase()] ??
+    getSkillIcon(item.iconKey) ??
+    Globe;
 
   return (
     <div

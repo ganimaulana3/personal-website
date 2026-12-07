@@ -20,13 +20,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -44,12 +37,13 @@ import {
 import { locales, type Locale } from "@/lib/i18n";
 import {
   DEFAULT_LINK_LOCALE,
-  LINK_ICON_KEYS,
   LOCALE_META,
   type LinkItemData,
   type LinkLocaleStatus,
 } from "@/lib/links";
 import { linkIcons } from "@/components/links/linkIcons";
+import { getSkillIcon } from "@/components/skills/skillIconRegistry";
+import { SkillIconPicker } from "@/components/admin/skills/SkillIconPicker";
 import {
   deleteLinkItemAction,
   saveLinkItemAction,
@@ -81,7 +75,7 @@ interface LinkDraft {
   title: string;
   description: string;
   url: string;
-  iconKey: string;
+  iconKey: string | null;
   isActive: boolean;
   locales: Record<Locale, LocaleDraft>;
 }
@@ -107,7 +101,7 @@ function toDraft(item: LinkItemData): LinkDraft {
     title: item.title,
     description: item.description ?? "",
     url: item.url,
-    iconKey: item.iconKey ?? "globe",
+    iconKey: item.iconKey === "globe" ? null : item.iconKey,
     isActive: item.isActive,
     locales: localesDraft,
   };
@@ -128,7 +122,7 @@ function toPayload(id: string, draft: LinkDraft): LinkItemPayload {
     title: draft.title,
     description: draft.description,
     url: draft.url,
-    iconKey: draft.iconKey === "globe" ? null : draft.iconKey,
+    iconKey: draft.iconKey,
     isActive: draft.isActive,
     translations,
   };
@@ -244,7 +238,10 @@ export function LinkEditor({
 
   const translationCount = item.translations.length;
   const activeIsDefault = activeLocale === DEFAULT_LINK_LOCALE;
-  const PreviewIcon = linkIcons[draft.iconKey.toLowerCase()] ?? Globe;
+  const PreviewIcon =
+    linkIcons[(draft.iconKey ?? "").toLowerCase()] ??
+    getSkillIcon(draft.iconKey) ??
+    Globe;
 
   return (
     <Card>
@@ -256,7 +253,9 @@ export function LinkEditor({
             </CardTitle>
             <Badge variant="secondary" className="gap-1">
               <PreviewIcon className="size-3" />
-              {ICON_LABELS[draft.iconKey] ?? draft.iconKey}
+              {draft.iconKey
+                ? (ICON_LABELS[draft.iconKey] ?? draft.iconKey)
+                : "Globe (default)"}
             </Badge>
             {!draft.isActive && <Badge variant="outline">Nonaktif</Badge>}
           </div>
@@ -300,22 +299,14 @@ export function LinkEditor({
 
             <Field data-invalid={Boolean(fieldErrors.iconKey)}>
               <FieldLabel>Icon</FieldLabel>
-              <Select
+              <SkillIconPicker
                 value={draft.iconKey}
-                onValueChange={(v) => patch({ iconKey: v })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {LINK_ICON_KEYS.map((key) => (
-                    <SelectItem key={key} value={key}>
-                      {ICON_LABELS[key] ?? key}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                onChange={(v) => patch({ iconKey: v })}
+              />
               <FieldError>{fieldErrors.iconKey}</FieldError>
+              <FieldDescription>
+                Kosongkan untuk ikon Globe default. Iconify dicari online.
+              </FieldDescription>
             </Field>
           </div>
 

@@ -10,6 +10,7 @@ import {
   toLinkItemData,
   type LinkItemRecord,
 } from "@/lib/links";
+import { isSkillIconKey } from "@/components/skills/skillIconKeys";
 import type {
   CreateLinkResult,
   DeleteLinkResult,
@@ -98,7 +99,11 @@ export async function saveLinkItemAction(
     fieldErrors.url = "URL harus berupa tautan http/https yang valid.";
 
   const iconKey = toNullable(payload.iconKey);
-  if (iconKey && !(LINK_ICON_KEYS as readonly string[]).includes(iconKey)) {
+  if (
+    iconKey &&
+    !(LINK_ICON_KEYS as readonly string[]).includes(iconKey) &&
+    !isSkillIconKey(iconKey)
+  ) {
     fieldErrors.iconKey = "Icon key tidak dikenal.";
   }
 

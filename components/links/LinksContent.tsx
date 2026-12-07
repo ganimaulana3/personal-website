@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { ArrowUpRight, Globe, UserRound } from "lucide-react";
 import { linkIcons } from "@/components/links/linkIcons";
+import { getSkillIcon } from "@/components/skills/skillIconRegistry";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
 import type { Locale } from "@/lib/i18n";
@@ -18,7 +19,10 @@ function resolveLinkItem(item: LinkItemData, locale: Locale) {
         title,
         description,
         url: item.url,
-        icon: linkIcons[(item.iconKey ?? "").toLowerCase()] ?? Globe,
+        icon:
+            linkIcons[(item.iconKey ?? "").toLowerCase()] ??
+            getSkillIcon(item.iconKey) ??
+            Globe,
     };
 }
 
