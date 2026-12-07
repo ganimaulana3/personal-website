@@ -65,6 +65,8 @@ export const ModelName = {
   ProjectFeatureTranslation: 'ProjectFeatureTranslation',
   TimelineItem: 'TimelineItem',
   TimelineItemTranslation: 'TimelineItemTranslation',
+  Asset: 'Asset',
+  AssetTranslation: 'AssetTranslation',
   SkillGroup: 'SkillGroup',
   SkillGroupTranslation: 'SkillGroupTranslation',
   SkillCategory: 'SkillCategory',
@@ -276,6 +278,41 @@ export const TimelineItemTranslationScalarFieldEnum = {
 } as const
 
 export type TimelineItemTranslationScalarFieldEnum = (typeof TimelineItemTranslationScalarFieldEnum)[keyof typeof TimelineItemTranslationScalarFieldEnum]
+
+
+export const AssetScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  type: 'type',
+  category: 'category',
+  title: 'title',
+  description: 'description',
+  fileUrl: 'fileUrl',
+  fileName: 'fileName',
+  fileSize: 'fileSize',
+  mimeType: 'mimeType',
+  previewUrl: 'previewUrl',
+  tags: 'tags',
+  license: 'license',
+  isActive: 'isActive',
+  isFeatured: 'isFeatured',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetScalarFieldEnum = (typeof AssetScalarFieldEnum)[keyof typeof AssetScalarFieldEnum]
+
+
+export const AssetTranslationScalarFieldEnum = {
+  id: 'id',
+  assetId: 'assetId',
+  locale: 'locale',
+  title: 'title',
+  description: 'description'
+} as const
+
+export type AssetTranslationScalarFieldEnum = (typeof AssetTranslationScalarFieldEnum)[keyof typeof AssetTranslationScalarFieldEnum]
 
 
 export const SkillGroupScalarFieldEnum = {

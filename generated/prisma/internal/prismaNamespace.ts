@@ -411,6 +411,8 @@ export const ModelName = {
   ProjectFeatureTranslation: 'ProjectFeatureTranslation',
   TimelineItem: 'TimelineItem',
   TimelineItemTranslation: 'TimelineItemTranslation',
+  Asset: 'Asset',
+  AssetTranslation: 'AssetTranslation',
   SkillGroup: 'SkillGroup',
   SkillGroupTranslation: 'SkillGroupTranslation',
   SkillCategory: 'SkillCategory',
@@ -431,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "linkItem" | "linkItemTranslation" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation" | "skillGroup" | "skillGroupTranslation" | "skillCategory" | "skillCategoryTranslation" | "skill"
+    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "linkItem" | "linkItemTranslation" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation" | "asset" | "assetTranslation" | "skillGroup" | "skillGroupTranslation" | "skillCategory" | "skillCategoryTranslation" | "skill"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1471,6 +1473,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Asset: {
+      payload: Prisma.$AssetPayload<ExtArgs>
+      fields: Prisma.AssetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AssetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AssetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>
+        }
+        findFirst: {
+          args: Prisma.AssetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AssetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>
+        }
+        findMany: {
+          args: Prisma.AssetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>[]
+        }
+        create: {
+          args: Prisma.AssetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>
+        }
+        createMany: {
+          args: Prisma.AssetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AssetCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>[]
+        }
+        delete: {
+          args: Prisma.AssetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>
+        }
+        update: {
+          args: Prisma.AssetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>
+        }
+        deleteMany: {
+          args: Prisma.AssetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AssetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AssetUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>[]
+        }
+        upsert: {
+          args: Prisma.AssetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetPayload>
+        }
+        aggregate: {
+          args: Prisma.AssetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAsset>
+        }
+        groupBy: {
+          args: Prisma.AssetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AssetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssetCountAggregateOutputType> | number
+        }
+      }
+    }
+    AssetTranslation: {
+      payload: Prisma.$AssetTranslationPayload<ExtArgs>
+      fields: Prisma.AssetTranslationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AssetTranslationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetTranslationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AssetTranslationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetTranslationPayload>
+        }
+        findFirst: {
+          args: Prisma.AssetTranslationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetTranslationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AssetTranslationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetTranslationPayload>
+        }
+        findMany: {
+          args: Prisma.AssetTranslationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetTranslationPayload>[]
+        }
+        create: {
+          args: Prisma.AssetTranslationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetTranslationPayload>
+        }
+        createMany: {
+          args: Prisma.AssetTranslationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AssetTranslationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetTranslationPayload>[]
+        }
+        delete: {
+          args: Prisma.AssetTranslationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetTranslationPayload>
+        }
+        update: {
+          args: Prisma.AssetTranslationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetTranslationPayload>
+        }
+        deleteMany: {
+          args: Prisma.AssetTranslationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AssetTranslationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AssetTranslationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetTranslationPayload>[]
+        }
+        upsert: {
+          args: Prisma.AssetTranslationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetTranslationPayload>
+        }
+        aggregate: {
+          args: Prisma.AssetTranslationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAssetTranslation>
+        }
+        groupBy: {
+          args: Prisma.AssetTranslationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssetTranslationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AssetTranslationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssetTranslationCountAggregateOutputType> | number
+        }
+      }
+    }
     SkillGroup: {
       payload: Prisma.$SkillGroupPayload<ExtArgs>
       fields: Prisma.SkillGroupFieldRefs
@@ -2070,6 +2220,41 @@ export const TimelineItemTranslationScalarFieldEnum = {
 export type TimelineItemTranslationScalarFieldEnum = (typeof TimelineItemTranslationScalarFieldEnum)[keyof typeof TimelineItemTranslationScalarFieldEnum]
 
 
+export const AssetScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  type: 'type',
+  category: 'category',
+  title: 'title',
+  description: 'description',
+  fileUrl: 'fileUrl',
+  fileName: 'fileName',
+  fileSize: 'fileSize',
+  mimeType: 'mimeType',
+  previewUrl: 'previewUrl',
+  tags: 'tags',
+  license: 'license',
+  isActive: 'isActive',
+  isFeatured: 'isFeatured',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetScalarFieldEnum = (typeof AssetScalarFieldEnum)[keyof typeof AssetScalarFieldEnum]
+
+
+export const AssetTranslationScalarFieldEnum = {
+  id: 'id',
+  assetId: 'assetId',
+  locale: 'locale',
+  title: 'title',
+  description: 'description'
+} as const
+
+export type AssetTranslationScalarFieldEnum = (typeof AssetTranslationScalarFieldEnum)[keyof typeof AssetTranslationScalarFieldEnum]
+
+
 export const SkillGroupScalarFieldEnum = {
   id: 'id',
   slug: 'slug',
@@ -2387,6 +2572,8 @@ export type GlobalOmitConfig = {
   projectFeatureTranslation?: Prisma.ProjectFeatureTranslationOmit
   timelineItem?: Prisma.TimelineItemOmit
   timelineItemTranslation?: Prisma.TimelineItemTranslationOmit
+  asset?: Prisma.AssetOmit
+  assetTranslation?: Prisma.AssetTranslationOmit
   skillGroup?: Prisma.SkillGroupOmit
   skillGroupTranslation?: Prisma.SkillGroupTranslationOmit
   skillCategory?: Prisma.SkillCategoryOmit

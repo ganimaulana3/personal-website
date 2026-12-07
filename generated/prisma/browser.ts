@@ -88,6 +88,16 @@ export type TimelineItem = Prisma.TimelineItemModel
  */
 export type TimelineItemTranslation = Prisma.TimelineItemTranslationModel
 /**
+ * Model Asset
+ * 
+ */
+export type Asset = Prisma.AssetModel
+/**
+ * Model AssetTranslation
+ * 
+ */
+export type AssetTranslation = Prisma.AssetTranslationModel
+/**
  * Model SkillGroup
  * 
  */

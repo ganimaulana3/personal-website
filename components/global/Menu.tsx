@@ -49,7 +49,7 @@ export default function Menu() {
                 { href: "#", icon: ChartNoAxesCombined, label: m.items.insights.label, soon: true },
                 { href: "#", icon: Clapperboard, label: m.items.showreel.label, soon: true },
                 { href: "#", icon: Megaphone, label: m.items.services.label, soon: true },
-                { href: "#", icon: ShoppingBag, label: m.items.shop.label, soon: true },
+                { href: "/assets", icon: ShoppingBag, label: m.items.shop.label },
             ],
         },
     ];

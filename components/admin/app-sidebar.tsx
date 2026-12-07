@@ -6,6 +6,7 @@ import {
     Sparkles,
     History,
     Link2,
+    Package,
     Inbox,
     ShieldCheck,
     LogOut,
@@ -84,6 +85,14 @@ export async function AppSidebar() {
                                     <Link href="/admin/links">
                                         <Link2 />
                                         Links
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild>
+                                    <Link href="/admin/assets">
+                                        <Package />
+                                        Assets
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>

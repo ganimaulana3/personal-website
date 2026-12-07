@@ -195,6 +195,45 @@ model TimelineItemTranslation {
   @@unique([timelineItemId, locale])
 }
 
+//Schema Assets (/assets) — preset, footage & audio yang bisa diunduh.
+// fileUrl menunjuk ke hosting eksternal (Google Drive/dll); previewUrl opsional.
+
+model Asset {
+  id            String              @id @default(cuid())
+  slug          String              @unique
+  type          String              // "preset" | "footage" | "audio"
+  category      String?             // "luts" | "transition" | "bgm" | "sfx" | dst
+  title         String              // fallback/default locale
+  description   String?
+  fileUrl       String              // URL download langsung (eksternal)
+  fileName      String?
+  fileSize      Int?                // bytes — untuk label ukuran di UI
+  mimeType      String?
+  previewUrl    String?             // thumbnail / cover
+  tags          String[]            // untuk search & filter client-side
+  license       String?             // "free" | "cc-by" | dst
+  isActive      Boolean             @default(true)
+  isFeatured    Boolean             @default(false)
+  sortOrder     Int                 @default(0)
+  translations  AssetTranslation[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([type, isActive, sortOrder])
+  @@index([category])
+}
+
+model AssetTranslation {
+  id          String @id @default(cuid())
+  assetId     String
+  locale      String // "id" | "en" | "jp" — samakan dengan lib/i18n
+  title       String?
+  description String?
+  asset       Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([assetId, locale])
+}
+
 //Schema Skills
 
 model SkillGroup {

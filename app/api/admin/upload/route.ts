@@ -63,7 +63,7 @@ export async function POST(request: Request) {
         );
       }
       ext = ".pdf";
-    } else if (kind === "project-image") {
+    } else if (kind === "project-image" || kind === "asset-preview") {
       ext = AVATAR_MIME_TO_EXT[file.type] ?? "";
       if (!ext) {
         return NextResponse.json(
@@ -84,7 +84,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const folder = kind === "project-image" ? "projects" : "profile";
+    const folder =
+      kind === "project-image"
+        ? "projects"
+        : kind === "asset-preview"
+          ? "assets"
+          : "profile";
     const filename = `${kind}-${randomUUID()}${ext}`;
     const bytes = Buffer.from(await file.arrayBuffer());
 

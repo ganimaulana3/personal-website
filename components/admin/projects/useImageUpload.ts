@@ -2,10 +2,10 @@
 
 import * as React from "react";
 
-export async function uploadProjectImage(file: File): Promise<string> {
+async function uploadImage(file: File, kind: string): Promise<string> {
   const formData = new FormData();
   formData.append("file", file);
-  formData.append("kind", "project-image");
+  formData.append("kind", kind);
 
   const res = await fetch("/api/admin/upload", {
     method: "POST",
@@ -17,6 +17,14 @@ export async function uploadProjectImage(file: File): Promise<string> {
     throw new Error(`${data.error ?? "Upload gagal"}${detail}`);
   }
   return data.url as string;
+}
+
+export function uploadProjectImage(file: File): Promise<string> {
+  return uploadImage(file, "project-image");
+}
+
+export function uploadAssetPreview(file: File): Promise<string> {
+  return uploadImage(file, "asset-preview");
 }
 
 export function useImageUploads() {
