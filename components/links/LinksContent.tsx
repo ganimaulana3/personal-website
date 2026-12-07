@@ -36,8 +36,14 @@ export default function LinksContent({
         profile?.translations?.find((t) => t.locale === "id") ??
         profile?.translations?.[0];
 
+    // Sama seperti home — JP pakai "・", locale lain pakai spasi.
+    const nameSeparator = locale === "jp" ? "・" : " ";
+    const firstName = (translation?.firstName ?? "").trim();
+    const lastName = (translation?.lastName ?? "")
+        .replace(/^[\s・]+/, "")
+        .trim();
     const name =
-        `${translation?.firstName ?? ""} ${translation?.lastName ?? ""}`.trim() ||
+        [firstName, lastName].filter(Boolean).join(nameSeparator) ||
         "Gani Maulana";
 
     const links = linkItems.map((item) => resolveLinkItem(item, locale));
