@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, PackageOpen } from "lucide-react";
+import { LayoutGrid, List, Search, PackageOpen } from "lucide-react";
 import AssetCard from "@/components/assets/AssetCard";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
@@ -13,10 +13,12 @@ import {
 } from "@/lib/assets";
 
 type TypeFilter = "all" | AssetType;
+type ViewMode = "grid" | "list";
 
 export default function AssetsContent({ assets }: { assets: AssetData[] }) {
   const { locale, dict } = useI18n();
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  const [view, setView] = useState<ViewMode>("grid");
   const [query, setQuery] = useState("");
 
   const filters: { key: TypeFilter; label: string }[] = [
@@ -73,21 +75,48 @@ export default function AssetsContent({ assets }: { assets: AssetData[] }) {
             className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-brand dark:border-line dark:bg-ink-900 dark:text-white dark:focus:border-brand-soft"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
-          {filters.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => setTypeFilter(f.key)}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
-                typeFilter === f.key
-                  ? "bg-brand text-white dark:bg-brand-soft dark:text-ink-900"
-                  : "border border-slate-200 bg-white text-slate-600 hover:border-brand hover:text-brand dark:border-line dark:bg-ink-900 dark:text-mist dark:hover:border-brand dark:hover:text-brand-soft"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          {/* Filter chips — scroll horizontal kalau tidak muat */}
+          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {filters.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setTypeFilter(f.key)}
+                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                  typeFilter === f.key
+                    ? "bg-brand text-white dark:bg-brand-soft dark:text-ink-900"
+                    : "border border-slate-200 bg-white text-slate-600 hover:border-brand hover:text-brand dark:border-line dark:bg-ink-900 dark:text-mist dark:hover:border-brand dark:hover:text-brand-soft"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {/* View toggle: grid / list */}
+          <div className="flex shrink-0 rounded-xl border border-slate-200 bg-white p-1 dark:border-line dark:bg-ink-900">
+            {(
+              [
+                { key: "grid", icon: LayoutGrid },
+                { key: "list", icon: List },
+              ] as const
+            ).map(({ key, icon: Icon }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setView(key)}
+                aria-label={key === "grid" ? "Tampilan grid" : "Tampilan daftar"}
+                className={`rounded-lg p-1.5 transition-colors ${
+                  view === key
+                    ? "bg-brand text-white dark:bg-brand-soft dark:text-ink-900"
+                    : "text-slate-400 hover:text-slate-600 dark:hover:text-mist"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+              </button>
+            ))}
+          </div>
         </div>
       </BlurFade>
 
@@ -106,7 +135,7 @@ export default function AssetsContent({ assets }: { assets: AssetData[] }) {
               : dict.assets.noResultsText}
           </p>
         </div>
-      ) : (
+      ) : view === "grid" ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {visible.map((asset, i) => (
             <AssetCard
@@ -114,6 +143,19 @@ export default function AssetsContent({ assets }: { assets: AssetData[] }) {
               asset={asset}
               locale={locale}
               index={i}
+              variant="grid"
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {visible.map((asset, i) => (
+            <AssetCard
+              key={asset.id}
+              asset={asset}
+              locale={locale}
+              index={i}
+              variant="list"
             />
           ))}
         </div>

@@ -20,28 +20,43 @@ export default function AssetCard({
   asset,
   locale,
   index,
+  variant = "grid",
 }: {
   asset: AssetData;
   locale: Locale;
   index: number;
+  variant?: "grid" | "list";
 }) {
   const { dict } = useI18n();
   const { title, description } = resolveAssetText(asset, locale);
   const TypeIcon = TYPE_ICONS[asset.type];
   const size = formatFileSize(asset.fileSize);
+  const isList = variant === "list";
 
   return (
-    <BlurFade delay={0.05 * (index + 1)}>
-      <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand hover:shadow-md dark:border-line dark:bg-ink-900 dark:hover:border-brand">
+    <BlurFade delay={0.05 * (index + 1)} className={isList ? undefined : "h-full"}>
+      <article
+        className={
+          isList
+            ? "group flex overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand hover:shadow-md dark:border-line dark:bg-ink-900 dark:hover:border-brand"
+            : "group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand hover:shadow-md dark:border-line dark:bg-ink-900 dark:hover:border-brand"
+        }
+      >
         {/* Preview */}
-        <div className="relative aspect-video w-full overflow-hidden bg-gradient-to-br from-brand/15 via-slate-100 to-slate-200 dark:from-brand-soft/10 dark:via-surface-2 dark:to-ink-800">
+        <div
+          className={
+            isList
+              ? "relative aspect-video w-32 shrink-0 overflow-hidden bg-gradient-to-br from-brand/15 via-slate-100 to-slate-200 sm:w-48 dark:from-brand-soft/10 dark:via-surface-2 dark:to-ink-800"
+              : "relative aspect-video w-full overflow-hidden bg-gradient-to-br from-brand/15 via-slate-100 to-slate-200 dark:from-brand-soft/10 dark:via-surface-2 dark:to-ink-800"
+          }
+        >
           {asset.previewUrl ? (
             <Image
               src={asset.previewUrl}
               alt={title}
               fill
               className="object-cover"
-              sizes="(max-width: 640px) 100vw, 50vw"
+              sizes={isList ? "128px, 192px" : "(max-width: 640px) 100vw, 50vw"}
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
@@ -59,7 +74,13 @@ export default function AssetCard({
         </div>
 
         {/* Body */}
-        <div className="flex flex-1 flex-col gap-2 p-4">
+        <div
+          className={
+            isList
+              ? "flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5"
+              : "flex flex-1 flex-col gap-2 p-4"
+          }
+        >
           <h3 className="truncate text-sm font-bold text-slate-800 dark:text-white">
             {title}
           </h3>
@@ -85,7 +106,11 @@ export default function AssetCard({
             href={asset.fileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-brand-deep dark:bg-brand-soft dark:hover:bg-brand"
+            className={
+              isList
+                ? "mt-3 inline-flex w-fit items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-brand-deep dark:bg-brand-soft dark:hover:bg-brand"
+                : "mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-brand-deep dark:bg-brand-soft dark:hover:bg-brand"
+            }
           >
             <Download className="h-3.5 w-3.5" />
             {dict.assets.download}
