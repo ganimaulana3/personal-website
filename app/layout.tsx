@@ -35,6 +35,13 @@ export default function RootLayout({
         <Script id="lang-init" strategy="beforeInteractive">
           {`(function(){try{var m=document.cookie.match(/(?:^|; )lang=(id|en|jp)(?:;|$)/);if(m){document.documentElement.lang=m[1]==="jp"?"ja":m[1]}}catch(e){}})()`}
         </Script>
+        {/* Google AdSense — verifikasi & ads */}
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7680015969410863"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
         <Providers>{children}</Providers>
         <Analytics />
       </body>
