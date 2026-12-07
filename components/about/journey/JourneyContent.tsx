@@ -69,7 +69,7 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
         .filter((i) => i.type === dbType)
         .map((item) => ({
             key: item.id,
-            href: `/about/journey/detail-journey?id=${item.id}`,
+            href: "#",
             year: item.year,
             title: resolveTimelineText(item, locale, "title") ?? "",
             subtitle: resolveTimelineText(item, locale, "subtitle") ?? "",
