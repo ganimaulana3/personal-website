@@ -257,6 +257,20 @@ export async function getPublishedProjects(): Promise<ProjectSummary[]> {
   return projects.map(mapProjectToSummary);
 }
 
+export async function getPublishedProjectSlugs(): Promise<string[]> {
+  "use cache";
+  cacheLife("days");
+  cacheTag("projects");
+
+  const projects = await prisma.project.findMany({
+    where: { isPublished: true },
+    select: { slug: true },
+    orderBy: { sortOrder: "asc" },
+  });
+
+  return projects.map((project) => project.slug);
+}
+
 export async function getPublishedProjectCount(): Promise<number> {
   "use cache";
   cacheLife("days");
