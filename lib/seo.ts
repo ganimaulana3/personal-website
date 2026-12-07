@@ -12,7 +12,7 @@ export const SITE_TITLE = idDictionary.meta.title;
 export const SITE_DESCRIPTION = idDictionary.meta.description;
 
 export const siteMetadata: Metadata = {
-  metadataBase: new URL("https://ganimaulana.vercel.app"),
+  metadataBase: new URL("https://ganii.my.id"),
   title: {
     default: SITE_TITLE,
     template: `%s | ${SITE_NAME}`,

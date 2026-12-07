@@ -61,6 +61,19 @@ html.dark {
   background-color: #0C0B16;
 }
 
+/* Transisi global sementara saat toggle theme — dipasang theme-provider
+   selama ~400ms supaya pergantian light/dark tidak snap tiba-tiba. */
+html.theme-animating,
+html.theme-animating *,
+html.theme-animating *::before,
+html.theme-animating *::after {
+  transition-property:
+    background-color, color, border-color, outline-color,
+    fill, stroke, box-shadow, text-decoration-color !important;
+  transition-duration: 300ms !important;
+  transition-timing-function: ease !important;
+}
+
 body {
   background-image:
     linear-gradient(rgba(100, 116, 139, 0.07) 1px, transparent 1px),

@@ -14,8 +14,8 @@ const THEME_EVENT = "theme-change";
 
 function readTheme(): Theme {
     const saved = localStorage.getItem("theme");
-    if (saved === "dark" || saved === "light") return saved;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    // Default light — tidak mengikuti prefers-color-scheme.
+    return saved === "dark" ? "dark" : "light";
 }
 
 function subscribe(callback: () => void) {
@@ -42,8 +42,13 @@ export function ThemeProvider({children}: {children: React.ReactNode}) {
 
     const toggleTheme = () => {
         const next: Theme = theme === "light" ? "dark" : "light";
+        // Aktifkan transisi global sementara supaya pergantian theme smooth.
+        document.documentElement.classList.add("theme-animating");
         localStorage.setItem("theme", next);
         window.dispatchEvent(new Event(THEME_EVENT));
+        setTimeout(() => {
+            document.documentElement.classList.remove("theme-animating");
+        }, 400);
     };
 
     return (
