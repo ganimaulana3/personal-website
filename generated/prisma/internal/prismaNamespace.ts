@@ -401,6 +401,8 @@ export const ModelName = {
   Profile: 'Profile',
   ProfileTranslation: 'ProfileTranslation',
   SocialLink: 'SocialLink',
+  LinkItem: 'LinkItem',
+  LinkItemTranslation: 'LinkItemTranslation',
   Project: 'Project',
   ProjectImage: 'ProjectImage',
   ProjectTag: 'ProjectTag',
@@ -429,7 +431,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation" | "skillGroup" | "skillGroupTranslation" | "skillCategory" | "skillCategoryTranslation" | "skill"
+    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "linkItem" | "linkItemTranslation" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation" | "skillGroup" | "skillGroupTranslation" | "skillCategory" | "skillCategoryTranslation" | "skill"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -726,6 +728,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.SocialLinkCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.SocialLinkCountAggregateOutputType> | number
+        }
+      }
+    }
+    LinkItem: {
+      payload: Prisma.$LinkItemPayload<ExtArgs>
+      fields: Prisma.LinkItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LinkItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LinkItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemPayload>
+        }
+        findFirst: {
+          args: Prisma.LinkItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LinkItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemPayload>
+        }
+        findMany: {
+          args: Prisma.LinkItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemPayload>[]
+        }
+        create: {
+          args: Prisma.LinkItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemPayload>
+        }
+        createMany: {
+          args: Prisma.LinkItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LinkItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemPayload>[]
+        }
+        delete: {
+          args: Prisma.LinkItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemPayload>
+        }
+        update: {
+          args: Prisma.LinkItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.LinkItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LinkItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LinkItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.LinkItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemPayload>
+        }
+        aggregate: {
+          args: Prisma.LinkItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLinkItem>
+        }
+        groupBy: {
+          args: Prisma.LinkItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LinkItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LinkItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LinkItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    LinkItemTranslation: {
+      payload: Prisma.$LinkItemTranslationPayload<ExtArgs>
+      fields: Prisma.LinkItemTranslationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LinkItemTranslationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemTranslationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LinkItemTranslationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemTranslationPayload>
+        }
+        findFirst: {
+          args: Prisma.LinkItemTranslationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemTranslationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LinkItemTranslationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemTranslationPayload>
+        }
+        findMany: {
+          args: Prisma.LinkItemTranslationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemTranslationPayload>[]
+        }
+        create: {
+          args: Prisma.LinkItemTranslationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemTranslationPayload>
+        }
+        createMany: {
+          args: Prisma.LinkItemTranslationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LinkItemTranslationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemTranslationPayload>[]
+        }
+        delete: {
+          args: Prisma.LinkItemTranslationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemTranslationPayload>
+        }
+        update: {
+          args: Prisma.LinkItemTranslationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemTranslationPayload>
+        }
+        deleteMany: {
+          args: Prisma.LinkItemTranslationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LinkItemTranslationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LinkItemTranslationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemTranslationPayload>[]
+        }
+        upsert: {
+          args: Prisma.LinkItemTranslationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinkItemTranslationPayload>
+        }
+        aggregate: {
+          args: Prisma.LinkItemTranslationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLinkItemTranslation>
+        }
+        groupBy: {
+          args: Prisma.LinkItemTranslationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LinkItemTranslationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LinkItemTranslationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LinkItemTranslationCountAggregateOutputType> | number
         }
       }
     }
@@ -1793,6 +1943,32 @@ export const SocialLinkScalarFieldEnum = {
 export type SocialLinkScalarFieldEnum = (typeof SocialLinkScalarFieldEnum)[keyof typeof SocialLinkScalarFieldEnum]
 
 
+export const LinkItemScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  url: 'url',
+  description: 'description',
+  iconKey: 'iconKey',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LinkItemScalarFieldEnum = (typeof LinkItemScalarFieldEnum)[keyof typeof LinkItemScalarFieldEnum]
+
+
+export const LinkItemTranslationScalarFieldEnum = {
+  id: 'id',
+  linkItemId: 'linkItemId',
+  locale: 'locale',
+  title: 'title',
+  description: 'description'
+} as const
+
+export type LinkItemTranslationScalarFieldEnum = (typeof LinkItemTranslationScalarFieldEnum)[keyof typeof LinkItemTranslationScalarFieldEnum]
+
+
 export const ProjectScalarFieldEnum = {
   id: 'id',
   slug: 'slug',
@@ -2201,6 +2377,8 @@ export type GlobalOmitConfig = {
   profile?: Prisma.ProfileOmit
   profileTranslation?: Prisma.ProfileTranslationOmit
   socialLink?: Prisma.SocialLinkOmit
+  linkItem?: Prisma.LinkItemOmit
+  linkItemTranslation?: Prisma.LinkItemTranslationOmit
   project?: Prisma.ProjectOmit
   projectImage?: Prisma.ProjectImageOmit
   projectTag?: Prisma.ProjectTagOmit

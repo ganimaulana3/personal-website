@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import LinksContent from "@/components/links/LinksContent";
 import { getProfile } from "@/lib/profile";
+import { getLinkItems } from "@/lib/links-server";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata.links;
@@ -25,8 +26,11 @@ function LinksFallback() {
 }
 
 async function LinksLoader() {
-  const profile = await getProfile();
-  return <LinksContent profile={profile} />;
+  const [profile, linkItems] = await Promise.all([
+    getProfile(),
+    getLinkItems(),
+  ]);
+  return <LinksContent profile={profile} linkItems={linkItems} />;
 }
 
 export default function Links() {

@@ -5,6 +5,7 @@ import {
     FolderKanban,
     Sparkles,
     History,
+    Link2,
     Inbox,
     ShieldCheck,
     LogOut,
@@ -75,6 +76,14 @@ export async function AppSidebar() {
                                     <Link href="/admin/timeline">
                                         <History />
                                         Timeline
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild>
+                                    <Link href="/admin/links">
+                                        <Link2 />
+                                        Links
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>

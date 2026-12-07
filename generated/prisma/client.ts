@@ -62,6 +62,16 @@ export type ProfileTranslation = Prisma.ProfileTranslationModel
  */
 export type SocialLink = Prisma.SocialLinkModel
 /**
+ * Model LinkItem
+ * 
+ */
+export type LinkItem = Prisma.LinkItemModel
+/**
+ * Model LinkItemTranslation
+ * 
+ */
+export type LinkItemTranslation = Prisma.LinkItemTranslationModel
+/**
  * Model Project
  * 
  */

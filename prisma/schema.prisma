@@ -68,6 +68,35 @@ model SocialLink {
   @@index([profileId, sortOrder])
 }
 
+// Schema Linktree (/links) — terpisah dari SocialLink di home,
+// jadi daftar tautan di halaman links bisa diatur independen.
+
+model LinkItem {
+  id           String              @id @default(cuid())
+  title        String              // fallback/default locale
+  url          String
+  description  String?
+  iconKey      String?             // kunci mapping ke komponen ikon di kode
+  isActive     Boolean             @default(true)
+  sortOrder    Int                 @default(0)
+  translations LinkItemTranslation[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model LinkItemTranslation {
+  id          String   @id @default(cuid())
+  linkItemId  String
+  locale      String   // "id" | "en" | "jp" — samakan dengan lib/i18n
+  title       String?
+  description String?
+  linkItem    LinkItem @relation(fields: [linkItemId], references: [id], onDelete: Cascade)
+
+  @@unique([linkItemId, locale])
+}
+
 // Schema Project
 
 model Project {

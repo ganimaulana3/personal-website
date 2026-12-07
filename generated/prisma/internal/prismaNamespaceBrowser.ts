@@ -55,6 +55,8 @@ export const ModelName = {
   Profile: 'Profile',
   ProfileTranslation: 'ProfileTranslation',
   SocialLink: 'SocialLink',
+  LinkItem: 'LinkItem',
+  LinkItemTranslation: 'LinkItemTranslation',
   Project: 'Project',
   ProjectImage: 'ProjectImage',
   ProjectTag: 'ProjectTag',
@@ -147,6 +149,32 @@ export const SocialLinkScalarFieldEnum = {
 } as const
 
 export type SocialLinkScalarFieldEnum = (typeof SocialLinkScalarFieldEnum)[keyof typeof SocialLinkScalarFieldEnum]
+
+
+export const LinkItemScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  url: 'url',
+  description: 'description',
+  iconKey: 'iconKey',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LinkItemScalarFieldEnum = (typeof LinkItemScalarFieldEnum)[keyof typeof LinkItemScalarFieldEnum]
+
+
+export const LinkItemTranslationScalarFieldEnum = {
+  id: 'id',
+  linkItemId: 'linkItemId',
+  locale: 'locale',
+  title: 'title',
+  description: 'description'
+} as const
+
+export type LinkItemTranslationScalarFieldEnum = (typeof LinkItemTranslationScalarFieldEnum)[keyof typeof LinkItemTranslationScalarFieldEnum]
 
 
 export const ProjectScalarFieldEnum = {

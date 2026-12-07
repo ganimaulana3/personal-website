@@ -1,29 +1,34 @@
 "use client";
 
 import Image from "next/image";
-import type { ComponentType, SVGProps } from "react";
 import { ArrowUpRight, Globe, UserRound } from "lucide-react";
-import { Github, Instagram, Linkedin, Tiktok, Youtube, Discord } from "@/components/ShadcnIcons";
+import { linkIcons } from "@/components/links/linkIcons";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
+import type { Locale } from "@/lib/i18n";
+import { resolveLinkText, type LinkItemData } from "@/lib/links";
 import type { getProfile } from "@/lib/profile";
-
-type SizedIconComponent = ComponentType<
-    SVGProps<SVGSVGElement> & { size?: number | string }
->;
 
 type ProfileData = Awaited<ReturnType<typeof getProfile>>;
 
-const socialIcons: Record<string, SizedIconComponent> = {
-    github: Github,
-    linkedin: Linkedin,
-    instagram: Instagram,
-    tiktok: Tiktok,
-    youtube: Youtube,
-    discord: Discord,
-};
+function resolveLinkItem(item: LinkItemData, locale: Locale) {
+    const { title, description } = resolveLinkText(item, locale);
 
-export default function LinksContent({ profile }: { profile: ProfileData }) {
+    return {
+        title,
+        description,
+        url: item.url,
+        icon: linkIcons[(item.iconKey ?? "").toLowerCase()] ?? Globe,
+    };
+}
+
+export default function LinksContent({
+    profile,
+    linkItems,
+}: {
+    profile: ProfileData;
+    linkItems: LinkItemData[];
+}) {
     const { locale } = useI18n();
 
     const translation =
@@ -34,14 +39,18 @@ export default function LinksContent({ profile }: { profile: ProfileData }) {
     const name =
         `${translation?.firstName ?? ""} ${translation?.lastName ?? ""}`.trim() ||
         "Gani Maulana";
-    const tagline = translation?.tagline;
-    const description = translation?.description;
 
-    const socials = (profile?.socials ?? []).map((s) => ({
-        label: s.platform,
-        href: s.url,
-        icon: socialIcons[(s.iconKey ?? s.platform).toLowerCase()] ?? Globe,
-    }));
+    // LinkItem dari tabel LinkItem adalah sumber utama. Kalau masih kosong,
+    // fallback ke SocialLink profile supaya halaman tidak benar-benar kosong.
+    const links =
+        linkItems.length > 0
+            ? linkItems.map((item) => resolveLinkItem(item, locale))
+            : (profile?.socials ?? []).map((s) => ({
+                  title: s.platform,
+                  description: null,
+                  url: s.url,
+                  icon: linkIcons[(s.iconKey ?? s.platform).toLowerCase()] ?? Globe,
+              }));
 
     return (
         <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-8 pb-6 pt-4">
@@ -65,19 +74,22 @@ export default function LinksContent({ profile }: { profile: ProfileData }) {
                         )}
                     </div>
                 </div>
-                <div className="space-y-1.5">
-                    <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-                        {name}
-                    </h1>
-                </div>
+                <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+                    {name}
+                </h1>
             </BlurFade>
 
-            {/* ===== SOCIAL LINKS ===== */}
+            {/* ===== LINK LIST ===== */}
+            {links.length === 0 ? (
+                <p className="rounded-2xl border border-dashed border-slate-300 px-5 py-4 text-center text-xs text-slate-400 dark:border-line dark:text-mist">
+                    Belum ada tautan.
+                </p>
+            ) : (
             <nav className="flex w-full flex-col gap-3">
-                {socials.map(({ label, href, icon: Icon }, i) => (
-                    <BlurFade key={label} delay={0.06 * (i + 1)}>
+                {links.map(({ title, description, url, icon: Icon }, i) => (
+                    <BlurFade key={`${url}-${i}`} delay={0.06 * (i + 1)}>
                         <a
-                            href={href}
+                            href={url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand hover:text-brand hover:shadow-md dark:border-line dark:bg-ink-900 dark:text-mist dark:hover:border-brand dark:hover:text-brand-soft"
@@ -85,14 +97,22 @@ export default function LinksContent({ profile }: { profile: ProfileData }) {
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white dark:bg-brand-soft/15 dark:text-brand-soft dark:group-hover:bg-brand dark:group-hover:text-white">
                                 <Icon size={18} />
                             </span>
-                            <span className="flex-1 text-left capitalize">
-                                {label}
+                            <span className="min-w-0 flex-1 text-left">
+                                <span className="block truncate capitalize">
+                                    {title}
+                                </span>
+                                {description && (
+                                    <span className="block truncate text-[11px] font-normal text-slate-400 dark:text-mist">
+                                        {description}
+                                    </span>
+                                )}
                             </span>
-                            <ArrowUpRight className="h-4 w-4 text-slate-400 transition-colors group-hover:text-brand dark:group-hover:text-brand-soft" />
+                            <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-brand dark:group-hover:text-brand-soft" />
                         </a>
                     </BlurFade>
                 ))}
             </nav>
+            )}
         </div>
     );
 }
