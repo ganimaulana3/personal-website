@@ -7,7 +7,7 @@ import Analytics from "@/components/global/Analytics";
 import { siteMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = siteMetadata;
 
@@ -36,12 +36,8 @@ export default function RootLayout({
           {`(function(){try{var m=document.cookie.match(/(?:^|; )lang=(id|en|jp)(?:;|$)/);if(m){document.documentElement.lang=m[1]==="jp"?"ja":m[1]}}catch(e){}})()`}
         </Script>
         {/* Google AdSense — verifikasi & ads */}
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7680015969410863"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7680015969410863"
+          crossOrigin="anonymous" />
         <Providers>{children}</Providers>
         <Analytics />
       </body>
