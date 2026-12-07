@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { cn } from "cn";
-import { Copy, ExternalLink, Globe, Save, Trash2 } from "lucide-react";
+import { Copy, ExternalLink, Save, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,8 +41,7 @@ import {
   type LinkItemData,
   type LinkLocaleStatus,
 } from "@/lib/links";
-import { linkIcons } from "@/components/links/linkIcons";
-import { getSkillIcon } from "@/components/skills/skillIconRegistry";
+import { linkIconNode } from "@/components/links/linkIcons";
 import { SkillIconPicker } from "@/components/admin/skills/SkillIconPicker";
 import {
   deleteLinkItemAction,
@@ -238,10 +237,10 @@ export function LinkEditor({
 
   const translationCount = item.translations.length;
   const activeIsDefault = activeLocale === DEFAULT_LINK_LOCALE;
-  const PreviewIcon =
-    linkIcons[(draft.iconKey ?? "").toLowerCase()] ??
-    getSkillIcon(draft.iconKey) ??
-    Globe;
+  const previewIcon = linkIconNode(draft.iconKey, {
+    size: 12,
+    className: "size-3",
+  });
 
   return (
     <Card>
@@ -252,7 +251,7 @@ export function LinkEditor({
               {draft.title.trim() || "Untitled"}
             </CardTitle>
             <Badge variant="secondary" className="gap-1">
-              <PreviewIcon className="size-3" />
+              {previewIcon}
               {draft.iconKey
                 ? (ICON_LABELS[draft.iconKey] ?? draft.iconKey)
                 : "Globe (default)"}

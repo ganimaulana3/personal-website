@@ -17,7 +17,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ExternalLink, Globe, GripVertical } from "lucide-react";
+import { ExternalLink, GripVertical } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "cn";
 import { locales } from "@/lib/i18n";
@@ -28,8 +28,7 @@ import {
   type LinkItemData,
   type LinkLocaleStatus,
 } from "@/lib/links";
-import { linkIcons } from "@/components/links/linkIcons";
-import { getSkillIcon } from "@/components/skills/skillIconRegistry";
+import { linkIconNode } from "@/components/links/linkIcons";
 import { DEFAULT_LINK_LOCALE } from "@/lib/links";
 
 const STATUS_DOT: Record<LinkLocaleStatus, string> = {
@@ -97,10 +96,6 @@ function SortableCard({
 
   const [isHovered, setIsHovered] = useState(false);
   const { title } = resolveLinkText(item, DEFAULT_LINK_LOCALE);
-  const Icon =
-    linkIcons[(item.iconKey ?? "").toLowerCase()] ??
-    getSkillIcon(item.iconKey) ??
-    Globe;
 
   return (
     <div
@@ -137,7 +132,7 @@ function SortableCard({
           className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
         >
           <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <Icon className="size-4" />
+            {linkIconNode(item.iconKey, { size: 16, className: "size-4" })}
           </span>
           <span className="min-w-0 flex-1">
             <span className="flex items-center justify-between gap-2">

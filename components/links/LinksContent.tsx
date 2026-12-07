@@ -1,9 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowUpRight, Globe, UserRound } from "lucide-react";
-import { linkIcons } from "@/components/links/linkIcons";
-import { getSkillIcon } from "@/components/skills/skillIconRegistry";
+import { ArrowUpRight, UserRound } from "lucide-react";
+import { linkIconNode } from "@/components/links/linkIcons";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
 import type { Locale } from "@/lib/i18n";
@@ -19,10 +18,7 @@ function resolveLinkItem(item: LinkItemData, locale: Locale) {
         title,
         description,
         url: item.url,
-        icon:
-            linkIcons[(item.iconKey ?? "").toLowerCase()] ??
-            getSkillIcon(item.iconKey) ??
-            Globe,
+        iconKey: item.iconKey,
     };
 }
 
@@ -80,7 +76,7 @@ export default function LinksContent({
                 </p>
             ) : (
             <nav className="flex w-full flex-col gap-3">
-                {links.map(({ title, description, url, icon: Icon }, i) => (
+                {links.map(({ title, description, url, iconKey }, i) => (
                     <BlurFade key={`${url}-${i}`} delay={0.06 * (i + 1)}>
                         <a
                             href={url}
@@ -89,7 +85,7 @@ export default function LinksContent({
                             className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand hover:text-brand hover:shadow-md dark:border-line dark:bg-ink-900 dark:text-mist dark:hover:border-brand dark:hover:text-brand-soft"
                         >
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white dark:bg-brand-soft/15 dark:text-brand-soft dark:group-hover:bg-brand dark:group-hover:text-white">
-                                <Icon size={18} />
+                                {linkIconNode(iconKey, { size: 18 })}
                             </span>
                             <span className="min-w-0 flex-1 text-left">
                                 <span className="block truncate capitalize">
