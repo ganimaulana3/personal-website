@@ -189,7 +189,7 @@ export function draftQuestion(
     case "message":
       return d.askMessage;
     case "confirming":
-      return fill(d.recap, vars);
+      return d.confirmAsk;
     default:
       return "";
   }
@@ -403,6 +403,8 @@ export interface DraftClientState {
   name: string | null;
   contact: string | null;
   message: string | null;
+  /** Pertanyaan untuk step saat ini — dipakai client untuk restore setelah refresh. */
+  prompt?: string;
 }
 
 export function toClientDraft(draft: ChatDraft): DraftClientState {
@@ -416,7 +418,8 @@ export function toClientDraft(draft: ChatDraft): DraftClientState {
 
 /** Draft untuk GET — null jika tidak ada / expired / sudah selesai. */
 export async function getDraftForClient(
-  sessionId: string
+  sessionId: string,
+  locale: Locale
 ): Promise<DraftClientState | null> {
   const draft = await prisma.chatDraft.findUnique({ where: { sessionId } });
   if (!draft) return null;
@@ -425,7 +428,11 @@ export async function getDraftForClient(
     return null;
   }
   if (!ACTIVE_STEPS.has(draft.step as DraftStep)) return null;
-  return toClientDraft(draft);
+  const ownerName = await getOwnerName(locale);
+  return {
+    ...toClientDraft(draft),
+    prompt: draftQuestion(draft.step as DraftStep, draft, locale, ownerName),
+  };
 }
 
 /** PATCH — edit satu field dari draft card. Tidak mengubah step. */

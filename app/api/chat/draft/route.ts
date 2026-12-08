@@ -22,8 +22,11 @@ export async function GET(request: Request) {
   );
   if (!sessionId) return badRequest("invalid_session");
 
+  const cookieStore = await cookies();
+  const locale = normalizeLocale(cookieStore.get("lang")?.value);
+
   try {
-    const draft = await getDraftForClient(sessionId);
+    const draft = await getDraftForClient(sessionId, locale);
     return NextResponse.json({ draft }, { headers: JSON_HEADERS });
   } catch (error) {
     console.error("Chat draft GET error:", error);

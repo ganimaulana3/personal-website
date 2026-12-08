@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
-import type { DraftClientState } from "@/lib/chat/draft";
+import type { DraftClientState, DraftField } from "@/lib/chat/draft";
 import {
   Briefcase,
   Code2,
@@ -16,7 +16,6 @@ import {
   User,
 } from "lucide-react";
 import BackgroundFX from "./BackgroundFX";
-import DraftCard from "./DraftCard";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
 
@@ -97,10 +96,18 @@ export default function ChatContent() {
     return id;
   });
   const [draft, setDraft] = useState<DraftClientState | null>(null);
+  const [editingMessage, setEditingMessage] = useState<{
+    id: string;
+    value: string;
+  } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const nextIdRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+  // Peta bubble user → field draft (name/contact/message) untuk edit via double-click
+  const [fieldByMessageId, setFieldByMessageId] = useState<
+    Record<string, DraftField>
+  >({});
 
   const refreshDraft = useCallback(async () => {
     if (!sessionId) return;
@@ -132,21 +139,32 @@ export default function ChatContent() {
         return (await res.json()) as { draft?: DraftClientState | null };
       })
       .then((data) => {
-        if (!cancelled) setDraft(data?.draft ?? null);
+        if (cancelled) return;
+        const d = data?.draft ?? null;
+        setDraft(d);
+        // Restore konteks kalau draft masih aktif tapi riwayat chat kosong
+        // (misal setelah refresh) — tampilkan pertanyaan step saat ini.
+        if (d?.prompt) {
+          const id = ++nextIdRef.current;
+          setMessages((prev) =>
+            prev.length === 0
+              ? [
+                  ...prev,
+                  {
+                    id: `assistant-${id}`,
+                    role: "assistant" as const,
+                    content: d.prompt ?? "",
+                  },
+                ]
+              : prev
+          );
+        }
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, [sessionId]);
-
-  const appendAssistantMessage = useCallback((content: string) => {
-    const id = ++nextIdRef.current;
-    setMessages((prev) => [
-      ...prev,
-      { id: `assistant-${id}`, role: "assistant", content },
-    ]);
-  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -166,6 +184,20 @@ export default function ChatContent() {
       role: "user",
       content: trimmed,
     };
+
+    // Petakan bubble ini ke field draft jika sedang dalam mode collecting,
+    // supaya bubble-nya bisa diedit via double-click.
+    const step = draft?.step;
+    if (
+      draft &&
+      (step === "name" || step === "contact" || step === "message") &&
+      !trimmed.startsWith("#")
+    ) {
+      setFieldByMessageId((prev) => ({
+        ...prev,
+        [userMessage.id]: step,
+      }));
+    }
     const assistantId = ++nextIdRef.current;
     const assistantMessage: ChatMessage = {
       id: `assistant-${assistantId}`,
@@ -233,6 +265,30 @@ export default function ChatContent() {
       setIsTyping(false);
       abortRef.current = null;
       void refreshDraft();
+    }
+  };
+
+  const saveMessageEdit = async () => {
+    if (!editingMessage || !sessionId) return;
+    const { id, value } = editingMessage;
+    setEditingMessage(null);
+    const trimmed = value.trim();
+    const field = fieldByMessageId[id];
+    const original = messages.find((m) => m.id === id)?.content ?? "";
+    if (!field || !trimmed || trimmed === original) return;
+
+    setMessages((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, content: trimmed } : m))
+    );
+    try {
+      await fetch("/api/chat/draft", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, field, value: trimmed }),
+      });
+      void refreshDraft();
+    } catch {
+      // biarkan edit lokal tetap tampil
     }
   };
 
@@ -456,6 +512,42 @@ export default function ChatContent() {
                         >
                           {sendifyMarkdown(msg.content)}
                         </ReactMarkdown>
+                      ) : editingMessage?.id === msg.id ? (
+                        <textarea
+                          autoFocus
+                          value={editingMessage.value}
+                          onChange={(e) =>
+                            setEditingMessage({
+                              id: msg.id,
+                              value: e.target.value,
+                            })
+                          }
+                          onBlur={saveMessageEdit}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && !e.shiftKey) {
+                              e.preventDefault();
+                              saveMessageEdit();
+                            }
+                            if (e.key === "Escape") setEditingMessage(null);
+                          }}
+                          rows={Math.min(
+                            6,
+                            Math.max(1, Math.ceil(msg.content.length / 60))
+                          )}
+                          className="w-full resize-none bg-transparent text-sm text-white outline-none"
+                        />
+                      ) : fieldByMessageId[msg.id] ? (
+                        <span
+                          onDoubleClick={() =>
+                            setEditingMessage({
+                              id: msg.id,
+                              value: msg.content,
+                            })
+                          }
+                          className="cursor-text"
+                        >
+                          {msg.content}
+                        </span>
                       ) : (
                         msg.content
                       )}
@@ -479,17 +571,6 @@ export default function ChatContent() {
 
                 <div ref={messagesEndRef} />
               </div>
-
-              {draft && sessionId && (
-                <div className="mt-3">
-                  <DraftCard
-                    sessionId={sessionId}
-                    draft={draft}
-                    onRefresh={refreshDraft}
-                    onSystemMessage={appendAssistantMessage}
-                  />
-                </div>
-              )}
             </motion.div>
           )}
         </AnimatePresence>
