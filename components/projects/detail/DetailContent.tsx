@@ -184,8 +184,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                 (b.category?.sortOrder ?? Number.MAX_SAFE_INTEGER)
         );
     })();
-    const baseGalleryImages =
-        project.gallery.length > 0 ? project.gallery : project.mockups;
+    const baseGalleryImages = project.gallery;
     const featureGalleryImages: ProjectImageItem[] = keyFeatureItems
         .flatMap((feature) =>
             feature.images
