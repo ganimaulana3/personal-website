@@ -26,32 +26,11 @@ interface ChatMessage {
 }
 
 const SUGGESTIONS = [
-  {
-    id: "about",
-    label: "Ceritakan tentang dirimu",
-    icon: User,
-  },
-  {
-    id: "skills",
-    label: "Apa skill kamu?",
-    icon: Code2,
-  },
-  {
-    id: "projects",
-    label: "Project apa saja?",
-    icon: Briefcase,
-  },
-  {
-    id: "career",
-    label: "Bagaimana perjalanan karirmu?",
-    icon: GraduationCap,
-  },
-  {
-    id: "contact",
-    label: "Bagaimana cara menghubungimu?",
-    icon: Mail,
-    fullWidthCentered: true,
-  },
+  { id: "about", icon: User },
+  { id: "skills", icon: Code2 },
+  { id: "projects", icon: Briefcase },
+  { id: "career", icon: GraduationCap },
+  { id: "contact", icon: Mail, fullWidthCentered: true },
 ] as const;
 
 const SESSION_STORAGE_KEY = "chat-draft-session";
@@ -83,6 +62,7 @@ function sendifyMarkdown(text: string): string {
 
 export default function ChatContent() {
   const { dict } = useI18n();
+  const chatDict = dict.chat;
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isTyping, setIsTyping] = useState(false);
@@ -333,13 +313,13 @@ export default function ChatContent() {
               {/* AI Assistant Pill Badge */}
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-4 py-1.5 text-xs font-medium text-brand backdrop-blur-md dark:border-brand/35 dark:bg-[#162838]/80 dark:text-slate-200 dark:shadow-[0_0_20px_rgba(6,182,212,0.22)]">
                 <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_8px_#06B6D4] dark:bg-brand-soft dark:shadow-[0_0_8px_#22D3EE]" />
-                <span>AI Assistant</span>
+                <span>{dict.common.chatAssistant}</span>
               </div>
 
               {/* Hero Title */}
               <h1 className="text-center text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
                 <span className="block">
-                  Hello!{" "}
+                  {chatDict.hero.greeting}{" "}
                   <span
                     role="img"
                     aria-label="wave"
@@ -349,17 +329,16 @@ export default function ChatContent() {
                   </span>
                 </span>
                 <span className="mt-1 block">
-                  Ask{" "}
+                  {chatDict.hero.titlePrefix}{" "}
                   <span className="bg-gradient-to-r from-brand via-brand-soft to-[#A5F3FC] bg-clip-text text-transparent">
-                    Me Anything
+                    {chatDict.hero.titleAccent}
                   </span>
                 </span>
               </h1>
 
               {/* Subtitle */}
               <p className="mt-3 max-w-sm text-center text-sm leading-relaxed text-slate-600 dark:text-slate-300/80">
-                Tanyakan apa pun tentang saya, mulai dari proyek, skill, hingga
-                perjalanan karir.
+                {chatDict.hero.subtitle}
               </p>
 
               {/* Glowing Accent Divider */}
@@ -370,9 +349,9 @@ export default function ChatContent() {
                 <div className="mb-3.5 flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-white">
                   <Sparkles className="h-4 w-4 text-brand dark:text-brand-soft" />
                   <span>
-                    Contoh{" "}
+                    {chatDict.hero.suggestionsPrefix}{" "}
                     <span className="text-brand dark:text-brand-soft">
-                      Pertanyaan
+                      {chatDict.hero.suggestionsAccent}
                     </span>
                   </span>
                 </div>
@@ -382,19 +361,20 @@ export default function ChatContent() {
                     const Icon = item.icon;
                     const isCentered =
                       "fullWidthCentered" in item && item.fullWidthCentered;
+                    const label = chatDict.suggestions[item.id];
 
                     return (
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => sendMessage(item.label)}
+                        onClick={() => sendMessage(label)}
                         className={`group flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-left text-xs font-medium text-slate-700 transition-all duration-200 hover:border-brand/40 hover:bg-brand/5 hover:text-slate-900 active:scale-[0.98] dark:border-brand/20 dark:bg-[#162838]/80 dark:text-slate-200 dark:hover:border-brand-soft/60 dark:hover:bg-[#1F364B] dark:hover:text-white sm:px-4 sm:py-2.5 sm:text-[13px] ${isCentered ? "col-span-2 mx-auto w-fit px-4" : "w-full"
                           }`}
                       >
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand transition-colors group-hover:bg-brand/20 dark:bg-brand/15 dark:text-brand-soft">
                           <Icon className="h-3.5 w-3.5" />
                         </span>
-                        <span className="leading-snug">{item.label}</span>
+                        <span className="leading-snug">{label}</span>
                       </button>
                     );
                   })}
@@ -414,7 +394,7 @@ export default function ChatContent() {
               <div className="mb-4 flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-2.5 backdrop-blur-xl dark:border-brand/20 dark:bg-[#0F1D29]/75">
                 <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
                   <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_8px_#06B6D4] dark:bg-brand-soft dark:shadow-[0_0_8px_#22D3EE]" />
-                  <span>AI Assistant</span>
+                  <span>{dict.common.chatAssistant}</span>
                 </div>
                 <button
                   type="button"
@@ -422,7 +402,7 @@ export default function ChatContent() {
                   className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:border-brand/25 dark:bg-[#162838] dark:text-slate-300 dark:hover:bg-[#1F364B] dark:hover:text-white"
                 >
                   <RotateCcw className="h-3 w-3" />
-                  <span>Reset</span>
+                  <span>{chatDict.reset}</span>
                 </button>
               </div>
 
@@ -593,14 +573,14 @@ export default function ChatContent() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ketik pertanyaan kamu..."
-                aria-label="Ketik pertanyaan kamu"
+                placeholder={chatDict.placeholder}
+                aria-label={chatDict.placeholder}
                 className="w-full bg-transparent py-2 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none md:text-sm dark:text-white dark:placeholder:text-slate-400/80"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || isTyping}
-                aria-label="Kirim pesan"
+                aria-label={chatDict.sendLabel}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_0_16px_rgba(6,182,212,0.5)] transition-all hover:bg-brand-soft active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
@@ -609,7 +589,7 @@ export default function ChatContent() {
 
             <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 dark:text-mist">
               <Info className="h-3.5 w-3.5 text-brand dark:text-brand-soft" />
-              <span>Chat tidak akan terlihat oleh pengguna lain</span>
+              <span>{chatDict.privacyNote}</span>
             </p>
           </div>
         </div>
