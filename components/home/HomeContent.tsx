@@ -26,7 +26,6 @@ const ResumeSheet = dynamic(() => import("@/components/home/ResumeSheet"), {
 import { Github, Linkedin, Instagram, Tiktok, Youtube, Discord } from "@/components/ShadcnIcons";
 import ShiningStars from "@/components/ShiningStars";
 import ShootingStars from "@/components/ShootingStars";
-import BackgroundFX from "@/components/home/BackgroundFX";
 import TimelineCard from "@/components/TimelineCard";
 import SkillsCard from "@/components/SkillsCard";
 import { BlurFade } from "@/components/magicui/blur-fade";
@@ -157,7 +156,7 @@ export default function HomeContent({
 
 
   return (
-    <BackgroundFX>
+    <>
       <div className="md:hidden">
         <ShiningStars />
         <ShootingStars />
@@ -452,6 +451,6 @@ export default function HomeContent({
           emptyText={dict.hero.resumeEmptyText}
         />
       )}
-    </BackgroundFX>
+    </>
   );
 }
