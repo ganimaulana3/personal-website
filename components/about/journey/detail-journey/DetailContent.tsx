@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { ArrowLeft, Briefcase, CalendarDays, GraduationCap } from 'lucide-react';
-import BackgroundFX from './BackgroundFX';
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
 import { formatTimelineYear, resolveTimelineText, type TimelineItemData } from "@/lib/timeline";
@@ -12,7 +11,7 @@ export default function DetailContent({ item }: { item: TimelineItemData | null 
 
   if (!item) {
     return (
-      <BackgroundFX>
+      <>
         <div className="relative z-10 py-16 text-center">
           <h1 className="text-2xl font-bold text-slate-900 transition-colors dark:text-white">
             Item tidak ditemukan
@@ -28,7 +27,7 @@ export default function DetailContent({ item }: { item: TimelineItemData | null 
             Kembali ke Journey
           </Link>
         </div>
-      </BackgroundFX>
+      </>
     );
   }
 
@@ -47,7 +46,7 @@ export default function DetailContent({ item }: { item: TimelineItemData | null 
     .filter(Boolean);
 
   return (
-    <BackgroundFX>
+    <>
       <div className="relative z-10">
         <Link
           href="/about/journey"
@@ -110,6 +109,6 @@ export default function DetailContent({ item }: { item: TimelineItemData | null 
         </section>
         </BlurFade>
       </div>
-    </BackgroundFX>
+    </>
   );
 }

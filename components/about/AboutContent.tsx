@@ -2,7 +2,6 @@
 
 import { useI18n } from "@/components/global/I18nProvider";
 import { Code2, PenLine, FolderClosed, Calendar, GraduationCap, Rocket, ArrowRight, Briefcase, UserRound, type LucideIcon } from "lucide-react";
-import BackgroundFX from "./BackgroundFX";
 import TimelineCard from "../TimelineCard";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import {
@@ -128,7 +127,7 @@ export default function AboutContent({
     const skillItems: AboutSkill[] = dbSkills.slice(0, 10).map(toAboutSkill);
 
     return (
-    <BackgroundFX>
+    <>
         <div className="relative z-10 mx-auto max-w-6xl space-y-6 md:space-y-8">
 
             {/* ===== HERO: teks kiri + foto kanan ===== */}
@@ -345,6 +344,6 @@ export default function AboutContent({
             </BlurFade>
 
         </div>
-    </BackgroundFX>
+    </>
 );
 }

@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useI18n } from "@/components/global/I18nProvider";
 import { BlurFade } from "@/components/magicui/blur-fade";
-import BackgroundFX from "./BackgroundFX";
 import { ArrowRight, Briefcase, GraduationCap } from 'lucide-react';
 import {
     formatTimelineYear,
@@ -76,7 +75,7 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
         }));
 
     return (
-        <BackgroundFX>
+        <>
             <div className="relative z-10 mx-auto max-w-6xl space-y-6 md:space-y-8">
                 <div className="flex max-w-[235px] flex-col space-y-1.5 sm:max-w-md md:max-w-xl md:space-y-2.5">
                     {/* Header halaman */}
@@ -172,6 +171,6 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
                     </BlurFade>
                 </div>
             </div>
-        </BackgroundFX>
+        </>
     );
 }
