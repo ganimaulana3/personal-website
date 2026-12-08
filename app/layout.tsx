@@ -25,7 +25,10 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={cn(geist.variable, "font-sans")}
+      className={cn(
+        geist.variable,
+        "font-sans scrollbar-thin scrollbar-track-transparent scrollbar-thumb-slate-300 hover:scrollbar-thumb-slate-400 dark:scrollbar-thumb-slate-600 dark:hover:scrollbar-thumb-slate-500"
+      )}
       suppressHydrationWarning
     >
       <body className="antialiased bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-ink-950 dark:text-slate-50">
