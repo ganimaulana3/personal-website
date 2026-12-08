@@ -23,6 +23,7 @@ import {
   Images,
   Languages,
   Loader2,
+  Pencil,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -35,6 +36,7 @@ import { uploadProjectImage } from "./useImageUpload";
 import {
   createFeatureCategoryAction,
   deleteFeatureCategoryAction,
+  updateFeatureCategoryAction,
 } from "@/app/admin/(dashboard)/projects/actions";
 import type {
   ProjectFeatureCategoryInput,
@@ -323,6 +325,7 @@ export function FeaturesSection({ features, onChange, categories = [] }: Feature
   const [categoryError, setCategoryError] = React.useState<string | null>(null);
   const [newCategoryLabel, setNewCategoryLabel] = React.useState("");
   const [addingCategory, setAddingCategory] = React.useState(false);
+  const [editingCategoryId, setEditingCategoryId] = React.useState<string | null>(null);
   const [categoryBusy, setCategoryBusy] = React.useState(false);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
@@ -384,20 +387,31 @@ export function FeaturesSection({ features, onChange, categories = [] }: Feature
     };
   }, [features, categoryKeyOf]);
 
-  async function handleCreateCategory() {
+  async function handleSaveCategory() {
     const label = newCategoryLabel.trim();
     if (!label || categoryBusy) return;
     setCategoryBusy(true);
     setCategoryError(null);
     try {
-      const result = await createFeatureCategoryAction(label);
-      if (result.ok && result.id) {
-        setNewCategoryLabel("");
-        setAddingCategory(false);
-        setActiveCategoryTab(result.id);
-        router.refresh();
+      if (editingCategoryId) {
+        const result = await updateFeatureCategoryAction(editingCategoryId, label);
+        if (result.ok) {
+          setNewCategoryLabel("");
+          setEditingCategoryId(null);
+          router.refresh();
+        } else {
+          setCategoryError(result.error ?? "Gagal mengubah kategori.");
+        }
       } else {
-        setCategoryError(result.error ?? "Gagal membuat kategori.");
+        const result = await createFeatureCategoryAction(label);
+        if (result.ok && result.id) {
+          setNewCategoryLabel("");
+          setAddingCategory(false);
+          setActiveCategoryTab(result.id);
+          router.refresh();
+        } else {
+          setCategoryError(result.error ?? "Gagal membuat kategori.");
+        }
       }
     } finally {
       setCategoryBusy(false);
@@ -627,25 +641,46 @@ export function FeaturesSection({ features, onChange, categories = [] }: Feature
               )}
               <button
                 type="button"
-                onClick={() => setAddingCategory((v) => !v)}
+                onClick={() => {
+                  setAddingCategory((v) => !v);
+                  setEditingCategoryId(null);
+                }}
                 className="rounded-md px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                 title="Tambah kategori"
               >
                 +
               </button>
               {activeCategoryTab !== UNCATEGORIZED_TAB && categoryTabExists && (
-                <button
-                  type="button"
-                  onClick={handleDeleteCategory}
-                  disabled={categoryBusy}
-                  className="rounded-md px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50"
-                  title="Hapus kategori"
-                >
-                  <Trash2 className="size-3.5" />
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const cat = categories.find((c) => c.id === activeCategoryTab);
+                      if (!cat) return;
+                      setEditingCategoryId(cat.id);
+                      setNewCategoryLabel(cat.label);
+                      setAddingCategory(false);
+                      setCategoryError(null);
+                    }}
+                    disabled={categoryBusy}
+                    className="rounded-md px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+                    title="Ubah nama kategori"
+                  >
+                    <Pencil className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDeleteCategory}
+                    disabled={categoryBusy}
+                    className="rounded-md px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50"
+                    title="Hapus kategori"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </>
               )}
             </div>
-            {addingCategory && (
+            {(addingCategory || editingCategoryId) && (
               <div className="flex items-center gap-2">
                 <input
                   type="text"
@@ -654,16 +689,20 @@ export function FeaturesSection({ features, onChange, categories = [] }: Feature
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
-                      handleCreateCategory();
+                      handleSaveCategory();
                     }
                   }}
-                  placeholder="Nama kategori baru, mis. Backend"
+                  placeholder={
+                    editingCategoryId
+                      ? "Nama kategori baru"
+                      : "Nama kategori baru, mis. Backend"
+                  }
                   className="h-8 flex-1 rounded-md border border-input bg-background px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <Button
                   type="button"
                   size="sm"
-                  onClick={handleCreateCategory}
+                  onClick={handleSaveCategory}
                   disabled={categoryBusy || !newCategoryLabel.trim()}
                 >
                   {categoryBusy ? (
@@ -671,6 +710,18 @@ export function FeaturesSection({ features, onChange, categories = [] }: Feature
                   ) : (
                     "Simpan"
                   )}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setAddingCategory(false);
+                    setEditingCategoryId(null);
+                    setNewCategoryLabel("");
+                  }}
+                >
+                  Batal
                 </Button>
               </div>
             )}

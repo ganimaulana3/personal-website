@@ -487,6 +487,33 @@ export async function createFeatureCategoryAction(
   }
 }
 
+export async function updateFeatureCategoryAction(
+  id: string,
+  label: string
+): Promise<{ ok: boolean; error?: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Sesi Anda telah berakhir." };
+
+  const trimmed = label.trim();
+  if (!trimmed) return { ok: false, error: "Label kategori wajib diisi." };
+
+  try {
+    await prisma.projectFeatureCategory.update({
+      where: { id },
+      data: { label: trimmed },
+    });
+
+    updateTag("project-feature-categories");
+    updateTag("projects");
+    revalidatePath("/admin/projects");
+    revalidatePath("/projects");
+    return { ok: true };
+  } catch (error) {
+    console.error("updateFeatureCategoryAction error:", error);
+    return { ok: false, error: "Gagal mengubah kategori." };
+  }
+}
+
 export async function deleteFeatureCategoryAction(
   id: string
 ): Promise<{ ok: boolean; error?: string }> {
