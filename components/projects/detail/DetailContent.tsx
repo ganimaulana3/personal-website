@@ -202,7 +202,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                         <div className="relative z-10 mx-auto w-full">
                             <div
                                 ref={emblaRef}
-                                className="overflow-hidden rounded-b-2xl border border-slate-200 bg-slate-100 shadow-sm dark:border-line dark:bg-surface"
+                                className="overflow-hidden rounded-b-2xl border border-slate-200 bg-transparent shadow-sm dark:border-line"
                             >
                                 <div className="flex aspect-[16/10] touch-pan-y">
                                     {slides.length > 0 ? (
@@ -270,7 +270,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                                 aria-label={`Slide ${index + 1}`}
                                                 onClick={() => scrollTo(index)}
                                                 className={`h-2 rounded-full transition-all duration-300 ${isActive
-                                                    ? "w-6 bg-brand shadow-[0_0_8px_rgba(124,93,250,0.6)] dark:bg-brand-soft dark:shadow-[0_0_8px_rgba(142,117,255,0.6)]"
+                                                    ? "w-6 bg-brand shadow-[0_0_8px_rgba(6,182,212,0.6)] dark:bg-brand-soft dark:shadow-[0_0_8px_rgba(34,211,238,0.6)]"
                                                     : "w-2 bg-slate-300 hover:bg-slate-400 dark:bg-white/20 dark:hover:bg-white/40"
                                                     }`}
                                             />
@@ -375,7 +375,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                             href={project.link}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="mt-0.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-deep underline underline-offset-4 transition-colors hover:text-[#5B3ED6] dark:text-brand-soft dark:hover:text-white"
+                                            className="mt-0.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-deep underline underline-offset-4 transition-colors hover:text-[#155E75] dark:text-brand-soft dark:hover:text-white"
                                         >
                                             <span>View Site</span>
                                             <ArrowUpRight className="h-4 w-4 shrink-0" />
@@ -480,7 +480,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <button
                                         type="button"
                                         onClick={() => setShowAllFeatures(true)}
-                                        className="group mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-deep transition-colors hover:text-[#5B3ED6] dark:text-brand-soft dark:hover:text-white"
+                                        className="group mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-deep transition-colors hover:text-[#155E75] dark:text-brand-soft dark:hover:text-white"
                                     >
                                         Lihat selengkapnya
                                         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
