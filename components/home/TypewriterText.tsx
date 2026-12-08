@@ -62,7 +62,7 @@ function TypewriterInner({
   return (
     <span>
       <span className={current.className}>{current.text.slice(0, charCount)}</span>
-      <span className="animate-pulse font-normal" aria-hidden="true">
+      <span className="animate-pulse font-normal text-slate-900 dark:text-white" aria-hidden="true">
         {cursor}
       </span>
     </span>

@@ -173,7 +173,7 @@ export default function HomeContent({
             )}
             <h1
               key={locale}
-              className="animate-in fade-in slide-in-from-bottom-1 text-2xl font-bold leading-tight md:text-6xl md:font-extrabold md:leading-[1.05] md:tracking-tight"
+              className="animate-in fade-in slide-in-from-bottom-1 text-2xl font-bold leading-tight text-slate-900 dark:text-white md:text-6xl md:font-extrabold md:leading-[1.05] md:tracking-tight"
             >
               <span className="mb-1 block animate-pulse text-sm font-normal text-slate-500 transition-colors duration-300 dark:text-mist md:text-base">
                 {hero.greeting}
@@ -185,7 +185,7 @@ export default function HomeContent({
                     text: `${nameSeparator}${hero.lastName}`,
                     className: "text-brand dark:text-brand-soft",
                   },
-                  { text: hero.lastGreeting },
+                  { text: hero.lastGreeting, className: "text-slate-900 dark:text-white" },
                 ]}
               />
             </h1>
