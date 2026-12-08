@@ -615,37 +615,35 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                         ).map((feature, index) => (
                                             <li
                                                 key={`${feature.id}-${index}`}
-                                                className="flex items-start gap-3.5"
+                                                className="flex items-start gap-3"
                                             >
                                                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand dark:bg-brand/20 dark:text-brand-soft">
                                                     <Check className="h-3 w-3 stroke-[2.5]" />
                                                 </span>
-                                                <div className="min-w-0 flex-1">
-                                                    <span className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
-                                                        {feature.text}
-                                                    </span>
-                                                    {feature.images.length > 0 && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                setFeatureViewer({
-                                                                    title: feature.text,
-                                                                    images: feature.images.map(
-                                                                        (image) => ({
-                                                                            id: image.id,
-                                                                            url: image.url,
-                                                                            alt: image.alt,
-                                                                        })
-                                                                    ),
-                                                                })
-                                                            }
-                                                            className="group/img mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-500 transition-colors hover:border-brand/40 hover:text-brand-deep dark:border-line dark:text-mist dark:hover:border-brand-soft/50 dark:hover:text-brand-soft"
-                                                        >
-                                                            <ImageIcon className="h-3.5 w-3.5" />
-                                                            Lihat Gambar ({feature.images.length})
-                                                        </button>
-                                                    )}
-                                                </div>
+                                                <span className="min-w-0 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
+                                                    {feature.text}
+                                                </span>
+                                                {feature.images.length > 0 && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setFeatureViewer({
+                                                                title: feature.text,
+                                                                images: feature.images.map(
+                                                                    (image) => ({
+                                                                        id: image.id,
+                                                                        url: image.url,
+                                                                        alt: image.alt,
+                                                                    })
+                                                                ),
+                                                            })
+                                                        }
+                                                        className="mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-slate-500 transition-colors hover:border-brand/40 hover:text-brand-deep dark:border-line dark:text-mist dark:hover:border-brand-soft/50 dark:hover:text-brand-soft"
+                                                    >
+                                                        <ImageIcon className="h-3.5 w-3.5" />
+                                                        Lihat Gambar ({feature.images.length})
+                                                    </button>
+                                                )}
                                             </li>
                                         ))}
                                     </ul>
