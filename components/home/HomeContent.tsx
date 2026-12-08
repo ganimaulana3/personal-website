@@ -5,8 +5,6 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import TypewriterText from "@/components/home/TypewriterText";
-import bgLaptopLight from "@/public/images/light/bg-laptop-light.webp";
-import bgLaptopDark from "@/public/images/dark/bg-laptop-dark.webp";
 import {
   ArrowRight,
   CodeXml,
@@ -398,23 +396,6 @@ export default function HomeContent({
           {/* About Me */}
           <BlurFade className="mb-4 break-inside-avoid md:mb-6" delay={0.4}>
             <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors dark:border-line dark:bg-surface md:p-6">
-              <Image
-                src={bgLaptopLight}
-                alt=""
-                fill
-                className="object-cover dark:hidden"
-                sizes="(max-width: 768px) 384px, 550px"
-                loading="eager"
-                fetchPriority="high"
-              />
-              <Image
-                src={bgLaptopDark}
-                alt=""
-                fill
-                className="hidden object-cover dark:block"
-                sizes="(max-width: 768px) 384px, 550px"
-                loading="lazy"
-              />
               <div className="relative z-10 max-w-[65%]">
                 <div className="flex items-center gap-2.5">
                   <span className="text-brand dark:text-brand-soft"><UserRound /></span>

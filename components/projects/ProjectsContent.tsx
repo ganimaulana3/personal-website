@@ -184,7 +184,7 @@ export default function ProjectsContent({
                                     aria-selected={isActive}
                                     onClick={() => setActiveCategory(category.id)}
                                     className={`group flex shrink-0 cursor-pointer items-center gap-2.5 rounded-full border px-4 py-2 text-xs font-medium transition-all duration-200 sm:px-5 sm:py-2.5 sm:text-sm ${isActive
-                                        ? "border-brand/50 bg-gradient-to-r from-brand to-brand-soft text-white shadow-[0_0_20px_rgba(124,93,250,0.4)]"
+                                        ? "border-brand/50 bg-gradient-to-r from-brand to-brand-soft text-white shadow-[0_0_20px_rgba(6,182,212,0.4)]"
                                         : "border-slate-200 bg-white/80 text-slate-500 hover:border-brand/50 hover:bg-slate-50 hover:text-brand dark:border-line dark:bg-surface-2/80 dark:text-mist dark:hover:bg-surface-2 dark:hover:text-white"
                                         }`}
                                 >
@@ -216,7 +216,7 @@ export default function ProjectsContent({
                                 delay={Math.min(index * 0.05, 0.3)}
                             >
                             <article
-                                className="group relative flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white/90 p-4 transition-all duration-300 hover:border-brand/60 hover:bg-slate-50 hover:shadow-[0_8px_30px_rgba(124,93,250,0.12)] dark:border-line dark:bg-surface/90 dark:hover:bg-surface sm:flex-row sm:items-center sm:p-5"
+                                className="group relative flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white/90 p-4 transition-all duration-300 hover:border-brand/60 hover:bg-slate-50 hover:shadow-[0_8px_30px_rgba(6,182,212,0.12)] dark:border-line dark:bg-surface/90 dark:hover:bg-surface sm:flex-row sm:items-center sm:p-5"
                             >
                                 {/* Thumbnail Preview (Kiri) */}
                                 <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 sm:w-64 md:w-72 dark:border-line/80 dark:bg-ink-900">
@@ -346,7 +346,7 @@ export default function ProjectsContent({
             <BlurFade delay={0.2}>
             <section className="relative mt-6">
                 <div className="mx-auto max-w-6xl">
-                    <div className="relative overflow-hidden rounded-2xl border border-brand-soft/30 bg-gradient-to-r from-[#2D1F5E] via-[#3B267A] to-[#23194A] px-5 py-4 shadow-[0_12px_40px_rgba(124,93,250,0.25)] sm:rounded-3xl sm:px-8 sm:py-5">
+                    <div className="relative overflow-hidden rounded-2xl border border-brand-soft/30 bg-gradient-to-r from-[#0A151E] via-[#164E63] to-[#0A151E] px-5 py-4 shadow-[0_12px_40px_rgba(6,182,212,0.25)] sm:rounded-3xl sm:px-8 sm:py-5">
 
                         {/* Efek Cahaya Dekoratif */}
                         <div className="pointer-events-none absolute -top-16 -left-16 h-40 w-40 rounded-full bg-brand/30 blur-3xl" />
@@ -364,7 +364,7 @@ export default function ProjectsContent({
                                         strokeWidth="1.8"
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
-                                        className="h-5 w-5 -rotate-12 text-brand-soft drop-shadow-[0_0_8px_rgba(142,117,255,0.6)] sm:h-6 sm:w-6"
+                                        className="h-5 w-5 -rotate-12 text-brand-soft drop-shadow-[0_0_8px_rgba(34,211,238,0.6)] sm:h-6 sm:w-6"
                                     >
                                         <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
                                         <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />

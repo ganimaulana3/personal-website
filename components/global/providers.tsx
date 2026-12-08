@@ -10,7 +10,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <SmoothScroll />
       <ProgressProvider
         height="3px"
-        color="#7C5DFA"
+        color="var(--color-brand)"
         options={{ showSpinner: false }}
         shallowRouting
       >

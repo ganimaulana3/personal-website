@@ -14,7 +14,7 @@ export default function BackgroundFX({ children, className = "" }: { children: R
     <>
       <div
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0C0B16] ${className}`}
+        className={`pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#060E14] ${className}`}
       >
         {/* =====================================
           BASE BACKGROUND
@@ -24,10 +24,10 @@ export default function BackgroundFX({ children, className = "" }: { children: R
           className="absolute inset-0"
           style={{
             backgroundImage: `
-            radial-gradient(ellipse at 80% 18%, rgba(124,93,250,0.13), transparent 35%),
-            radial-gradient(ellipse at 0% 65%, rgba(124,93,250,0.07), transparent 38%),
-            radial-gradient(ellipse at 50% 100%, rgba(30,25,60,0.32), transparent 55%),
-            linear-gradient(180deg, #0C0B16 0%, #0C0B16 65%, #12111F 100%)
+            radial-gradient(ellipse at 80% 18%, rgba(6,182,212,0.13), transparent 35%),
+            radial-gradient(ellipse at 0% 65%, rgba(6,182,212,0.07), transparent 38%),
+            radial-gradient(ellipse at 50% 100%, rgba(22,40,56,0.32), transparent 55%),
+            linear-gradient(180deg, #060E14 0%, #060E14 65%, #0A151E 100%)
           `,
           }}
         />
@@ -37,7 +37,7 @@ export default function BackgroundFX({ children, className = "" }: { children: R
           className="absolute inset-0 opacity-30"
           style={{
             backgroundImage:
-              "radial-gradient(circle, rgba(142,117,255,0.24) 1px, transparent 1.5px)",
+              "radial-gradient(circle, rgba(34,211,238,0.24) 1px, transparent 1.5px)",
             backgroundSize: "24px 24px",
             maskImage:
               "linear-gradient(to bottom, black 0%, black 85%, transparent 100%)",
@@ -47,14 +47,14 @@ export default function BackgroundFX({ children, className = "" }: { children: R
         />
 
         {/* =====================================
-          TOP LEFT - PURPLE WAVES
+          TOP LEFT - CYAN WAVES
       ====================================== */}
 
-        <div className="absolute -left-40 -top-36 h-[280px] w-[500px] rotate-[-28deg] rounded-[45%] bg-gradient-to-br from-[#6338E8] via-[#39216F] to-transparent opacity-85 sm:h-[350px] sm:w-[620px] md:-left-48 md:-top-48 md:h-[450px] md:w-[780px] lg:h-[520px] lg:w-[900px]" />
+        <div className="absolute -left-40 -top-36 h-[280px] w-[500px] rotate-[-28deg] rounded-[45%] bg-gradient-to-br from-[#0891B2] via-[#164E63] to-transparent opacity-85 sm:h-[350px] sm:w-[620px] md:-left-48 md:-top-48 md:h-[450px] md:w-[780px] lg:h-[520px] lg:w-[900px]" />
 
-        <div className="absolute -left-24 -top-40 h-[230px] w-[440px] rotate-[-15deg] rounded-[45%] bg-gradient-to-br from-[#8E75FF]/30 via-[#39256F]/20 to-transparent blur-2xl md:-top-52 md:h-[380px] md:w-[650px]" />
+        <div className="absolute -left-24 -top-40 h-[230px] w-[440px] rotate-[-15deg] rounded-[45%] bg-gradient-to-br from-[#22D3EE]/30 via-[#164E63]/20 to-transparent blur-2xl md:-top-52 md:h-[380px] md:w-[650px]" />
 
-        <div className="absolute -left-20 -top-44 h-[240px] w-[430px] rotate-[-42deg] rounded-[45%] border-b border-[#8E75FF]/25 md:h-[360px] md:w-[650px]" />
+        <div className="absolute -left-20 -top-44 h-[240px] w-[430px] rotate-[-42deg] rounded-[45%] border-b border-[#22D3EE]/25 md:h-[360px] md:w-[650px]" />
 
         {/* =====================================
             TOP RIGHT - TECH ORBIT
@@ -75,8 +75,8 @@ export default function BackgroundFX({ children, className = "" }: { children: R
                 y2="380"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop stopColor="#2E234D" />
-                <stop offset="1" stopColor="#0C0B16" />
+                <stop stopColor="#162838" />
+                <stop offset="1" stopColor="#060E14" />
               </linearGradient>
 
               <linearGradient
@@ -87,9 +87,9 @@ export default function BackgroundFX({ children, className = "" }: { children: R
                 y2="385"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop stopColor="#C4B5FD" />
-                <stop offset="0.5" stopColor="#7C5DFA" />
-                <stop offset="1" stopColor="#3B2573" />
+                <stop stopColor="#A5F3FC" />
+                <stop offset="0.5" stopColor="#06B6D4" />
+                <stop offset="1" stopColor="#0E7490" />
               </linearGradient>
 
               <linearGradient
@@ -100,9 +100,9 @@ export default function BackgroundFX({ children, className = "" }: { children: R
                 y2="425"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop stopColor="#DDD6FE" />
-                <stop offset="0.4" stopColor="#8E75FF" />
-                <stop offset="1" stopColor="#39256F" />
+                <stop stopColor="#CFFAFE" />
+                <stop offset="0.4" stopColor="#22D3EE" />
+                <stop offset="1" stopColor="#164E63" />
               </linearGradient>
 
               <linearGradient
@@ -113,8 +113,8 @@ export default function BackgroundFX({ children, className = "" }: { children: R
                 y2="415"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop stopColor="#6D4AFF" />
-                <stop offset="1" stopColor="#2A1954" />
+                <stop stopColor="#0891B2" />
+                <stop offset="1" stopColor="#164E63" />
               </linearGradient>
 
               <linearGradient
@@ -125,8 +125,8 @@ export default function BackgroundFX({ children, className = "" }: { children: R
                 y2="160"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop stopColor="#A78BFA" />
-                <stop offset="1" stopColor="#4C279F" />
+                <stop stopColor="#67E8F9" />
+                <stop offset="1" stopColor="#155E75" />
               </linearGradient>
 
               <filter id="skillsGlow" x="-20%" y="-20%" width="140%" height="140%">
@@ -140,7 +140,7 @@ export default function BackgroundFX({ children, className = "" }: { children: R
               cy="240"
               rx="200"
               ry="150"
-              fill="#7C5DFA"
+              fill="#06B6D4"
               opacity="0.14"
               filter="url(#skillsGlow)"
             />
@@ -154,7 +154,7 @@ export default function BackgroundFX({ children, className = "" }: { children: R
               rx="240"
               ry="85"
               transform="rotate(-18 330 230)"
-              stroke="#8E75FF"
+              stroke="#22D3EE"
               strokeWidth="1.4"
               opacity="0.85"
             />
@@ -165,38 +165,38 @@ export default function BackgroundFX({ children, className = "" }: { children: R
               rx="210"
               ry="118"
               transform="rotate(-35 330 230)"
-              stroke="#7C5DFA"
+              stroke="#06B6D4"
               strokeWidth="1"
               strokeDasharray="6 6"
               opacity="0.55"
             />
 
             {/* Orbit nodes */}
-            <circle cx="96" cy="285" r="4.5" fill="#A78BFA" />
-            <circle cx="556" cy="162" r="4.5" fill="#8E75FF" />
-            <circle cx="172" cy="152" r="4" fill="#7C5DFA" />
-            <circle cx="524" cy="308" r="4" fill="#C4B5FD" />
+            <circle cx="96" cy="285" r="4.5" fill="#67E8F9" />
+            <circle cx="556" cy="162" r="4.5" fill="#22D3EE" />
+            <circle cx="172" cy="152" r="4" fill="#06B6D4" />
+            <circle cx="524" cy="308" r="4" fill="#A5F3FC" />
 
             {/* ==================================
         GEAR ICON (Hexagon Badge + Gear)
     ================================== */}
             <g transform="translate(150, 132)">
               {/* Outer Glow */}
-              <circle r="38" fill="#7C5DFA" opacity="0.18" filter="url(#skillsGlow)" />
+              <circle r="38" fill="#06B6D4" opacity="0.18" filter="url(#skillsGlow)" />
 
               {/* Hexagon Frame */}
               <polygon
                 points="0,-50 43.3,-25 43.3,25 0,50 -43.3,25 -43.3,-25"
-                fill="#1E163B"
+                fill="#162838"
                 fillOpacity="0.8"
-                stroke="#8E75FF"
+                stroke="#22D3EE"
                 strokeWidth="1.5"
               />
 
               {/* Gear Teeth (8 symmetrical teeth) */}
               <circle
                 r="21"
-                stroke="#A78BFA"
+                stroke="#67E8F9"
                 strokeWidth="7"
                 strokeDasharray="9.5 7"
               />
@@ -204,11 +204,11 @@ export default function BackgroundFX({ children, className = "" }: { children: R
               {/* Gear Inner Ring */}
               <circle
                 r="14"
-                fill="#0C0B16"
-                stroke="#C4B5FD"
+                fill="#060E14"
+                stroke="#A5F3FC"
                 strokeWidth="2"
               />
-              <circle r="5" fill="#8E75FF" />
+              <circle r="5" fill="#22D3EE" />
             </g>
 
             {/* ==================================
@@ -218,27 +218,27 @@ export default function BackgroundFX({ children, className = "" }: { children: R
               {/* Top Face */}
               <polygon
                 points="0,-42 38,-21 0,0 -38,-21"
-                fill="#C4B5FD"
+                fill="#A5F3FC"
                 fillOpacity="0.85"
-                stroke="#E9D5FF"
+                stroke="#ECFEFF"
                 strokeWidth="1.2"
                 strokeLinejoin="round"
               />
               {/* Left Face */}
               <polygon
                 points="-38,-21 0,0 0,44 -38,23"
-                fill="#7C5DFA"
+                fill="#06B6D4"
                 fillOpacity="0.85"
-                stroke="#A78BFA"
+                stroke="#67E8F9"
                 strokeWidth="1.2"
                 strokeLinejoin="round"
               />
               {/* Right Face */}
               <polygon
                 points="0,0 38,-21 38,23 0,44"
-                fill="#4C279F"
+                fill="#155E75"
                 fillOpacity="0.9"
-                stroke="#8E75FF"
+                stroke="#22D3EE"
                 strokeWidth="1.2"
                 strokeLinejoin="round"
               />
@@ -252,19 +252,19 @@ export default function BackgroundFX({ children, className = "" }: { children: R
                 width="76"
                 height="64"
                 rx="12"
-                fill="#1B1336"
-                stroke="#8E75FF"
+                fill="#162838"
+                stroke="#22D3EE"
                 strokeWidth="1.5"
               />
               {/* Window Dots */}
-              <circle cx="14" cy="13" r="2.2" fill="#7C5DFA" />
-              <circle cx="22" cy="13" r="2.2" fill="#A78BFA" />
-              <circle cx="30" cy="13" r="2.2" fill="#C4B5FD" />
+              <circle cx="14" cy="13" r="2.2" fill="#06B6D4" />
+              <circle cx="22" cy="13" r="2.2" fill="#67E8F9" />
+              <circle cx="30" cy="13" r="2.2" fill="#A5F3FC" />
 
               {/* Prompt >_ */}
               <path
                 d="M18 29 L30 39 L18 49 M36 49 H54"
-                stroke="#C4B5FD"
+                stroke="#A5F3FC"
                 strokeWidth="4.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -280,7 +280,7 @@ export default function BackgroundFX({ children, className = "" }: { children: R
               cy="405"
               rx="165"
               ry="24"
-              fill="#7C5DFA"
+              fill="#06B6D4"
               opacity="0.25"
               filter="url(#skillsGlow)"
             />
@@ -288,7 +288,7 @@ export default function BackgroundFX({ children, className = "" }: { children: R
             {/* Laptop Screen Back/Glow */}
             <polygon
               points="285,155 505,195 480,365 260,325"
-              fill="#7C5DFA"
+              fill="#06B6D4"
               opacity="0.28"
               filter="url(#skillsGlow)"
             />
@@ -305,8 +305,8 @@ export default function BackgroundFX({ children, className = "" }: { children: R
             {/* Inner Screen Area */}
             <polygon
               points="293,165 495,202 473,354 270,317"
-              fill="#110D22"
-              stroke="#7C5DFA"
+              fill="#0A151E"
+              stroke="#06B6D4"
               strokeWidth="1"
               strokeOpacity="0.5"
             />
@@ -322,7 +322,7 @@ export default function BackgroundFX({ children, className = "" }: { children: R
             <g transform="translate(382, 260) rotate(10)">
               <path
                 d="M-32 -16 L-50 0 L-32 16 M32 -16 L50 0 L32 16 M10 -24 L-10 24"
-                stroke="#A78BFA"
+                stroke="#67E8F9"
                 strokeWidth="7"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -333,7 +333,7 @@ export default function BackgroundFX({ children, className = "" }: { children: R
             <polygon
               points="260,325 480,365 565,392 345,352"
               fill="url(#skillsLaptopBase)"
-              stroke="#D8CCFF"
+              stroke="#CFFAFE"
               strokeWidth="1.5"
               strokeLinejoin="round"
             />
@@ -342,7 +342,7 @@ export default function BackgroundFX({ children, className = "" }: { children: R
             <polygon
               points="260,325 345,352 565,392 565,400 345,360 260,333"
               fill="url(#skillsLaptopEdge)"
-              stroke="#8E75FF"
+              stroke="#22D3EE"
               strokeWidth="1"
               strokeLinejoin="round"
             />
@@ -350,14 +350,14 @@ export default function BackgroundFX({ children, className = "" }: { children: R
             {/* Keyboard Well */}
             <polygon
               points="292,334 468,366 516,381 340,349"
-              fill="#181130"
-              stroke="#8E75FF"
+              fill="#0F1D29"
+              stroke="#22D3EE"
               strokeWidth="1"
               strokeLinejoin="round"
             />
 
             {/* Keyboard Grid Lines (Aligned with isometric angle) */}
-            <g stroke="#8E75FF" strokeWidth="1" opacity="0.5">
+            <g stroke="#22D3EE" strokeWidth="1" opacity="0.5">
               {/* Horizontal rows */}
               <line x1="304" y1="338" x2="480" y2="370" />
               <line x1="316" y1="342" x2="492" y2="374" />
@@ -373,9 +373,9 @@ export default function BackgroundFX({ children, className = "" }: { children: R
             {/* Trackpad */}
             <polygon
               points="395,363 455,374 475,380 415,369"
-              fill="#A78BFA"
+              fill="#67E8F9"
               fillOpacity="0.25"
-              stroke="#C4B5FD"
+              stroke="#A5F3FC"
               strokeWidth="1"
               strokeLinejoin="round"
             />
@@ -386,23 +386,23 @@ export default function BackgroundFX({ children, className = "" }: { children: R
           FLOATING STARS
       ====================================== */}
 
-        <span className="absolute left-[66%] top-[55px] text-4xl text-[#8E75FF] drop-shadow-[0_0_15px_#7C5DFA] md:left-[67%] md:top-[65px] md:text-5xl">
+        <span className="absolute left-[66%] top-[55px] text-4xl text-[#22D3EE] drop-shadow-[0_0_15px_#06B6D4] md:left-[67%] md:top-[65px] md:text-5xl">
           ✦
         </span>
 
-        <span className="absolute left-[7%] top-[35%] text-2xl text-[#8E75FF] drop-shadow-[0_0_12px_#7C5DFA] md:top-[33%] md:text-3xl">
+        <span className="absolute left-[7%] top-[35%] text-2xl text-[#22D3EE] drop-shadow-[0_0_12px_#06B6D4] md:top-[33%] md:text-3xl">
           ✦
         </span>
 
-        <span className="absolute right-[10%] top-[44%] text-2xl text-[#8E75FF] drop-shadow-[0_0_12px_#7C5DFA] md:right-[9%] md:top-[43%] md:text-3xl">
+        <span className="absolute right-[10%] top-[44%] text-2xl text-[#22D3EE] drop-shadow-[0_0_12px_#06B6D4] md:right-[9%] md:top-[43%] md:text-3xl">
           ✦
         </span>
 
-        <span className="absolute bottom-[17%] left-[8%] text-3xl text-[#8E75FF] drop-shadow-[0_0_12px_#7C5DFA] md:bottom-[16%] md:left-[7%]">
+        <span className="absolute bottom-[17%] left-[8%] text-3xl text-[#22D3EE] drop-shadow-[0_0_12px_#06B6D4] md:bottom-[16%] md:left-[7%]">
           ✦
         </span>
 
-        <span className="absolute right-[10%] bottom-[52%] text-xl text-[#7C5DFA] drop-shadow-[0_0_12px_#7C5DFA] md:right-[10%] md:text-2xl">
+        <span className="absolute right-[10%] bottom-[52%] text-xl text-[#06B6D4] drop-shadow-[0_0_12px_#06B6D4] md:right-[10%] md:text-2xl">
           ✦
         </span>
 
@@ -410,50 +410,50 @@ export default function BackgroundFX({ children, className = "" }: { children: R
           FLOATING PLANETS
       ====================================== */}
 
-        <div className="absolute left-[8%] top-[9%] h-8 w-8 rounded-full bg-gradient-to-br from-[#4826A5] to-[#171427] md:left-[7%] md:h-10 md:w-10" />
+        <div className="absolute left-[8%] top-[9%] h-8 w-8 rounded-full bg-gradient-to-br from-[#155E75] to-[#0A151E] md:left-[7%] md:h-10 md:w-10" />
 
-        <div className="absolute right-[8%] top-[31%] h-16 w-16 rounded-full border border-[#7C5DFA]/20 bg-gradient-to-br from-[#39256F]/70 to-[#171427]/40 md:right-[8%] md:h-20 md:w-20" />
+        <div className="absolute right-[8%] top-[31%] h-16 w-16 rounded-full border border-[#06B6D4]/20 bg-gradient-to-br from-[#164E63]/70 to-[#0A151E]/40 md:right-[8%] md:h-20 md:w-20" />
 
-        <div className="absolute right-[9%] bottom-[19%] h-8 w-8 rounded-full bg-gradient-to-br from-[#4826A5] to-[#171427] md:h-10 md:w-10" />
+        <div className="absolute right-[9%] bottom-[19%] h-8 w-8 rounded-full bg-gradient-to-br from-[#155E75] to-[#0A151E] md:h-10 md:w-10" />
 
         {/* =====================================
-          RIGHT PURPLE FLOWING WAVE
+          RIGHT CYAN FLOWING WAVE
       ====================================== */}
 
-        <div className="absolute -right-[230px] top-[37vh] h-[260px] w-[550px] rotate-[-25deg] rounded-[50%] bg-gradient-to-br from-[#7C5DFA]/70 via-[#39216F]/35 to-transparent md:-right-[280px] md:top-[36vh] md:h-[360px] md:w-[760px] lg:-right-[300px] lg:h-[450px] lg:w-[900px]" />
+        <div className="absolute -right-[230px] top-[37vh] h-[260px] w-[550px] rotate-[-25deg] rounded-[50%] bg-gradient-to-br from-[#06B6D4]/70 via-[#164E63]/35 to-transparent md:-right-[280px] md:top-[36vh] md:h-[360px] md:w-[760px] lg:-right-[300px] lg:h-[450px] lg:w-[900px]" />
 
-        <div className="absolute -right-[260px] top-[42vh] h-[200px] w-[580px] rotate-[-28deg] rounded-[50%] border border-[#8E75FF]/20 bg-gradient-to-br from-[#7C5DFA]/10 to-transparent blur-sm md:top-[43vh] md:h-[290px] md:w-[760px]" />
+        <div className="absolute -right-[260px] top-[42vh] h-[200px] w-[580px] rotate-[-28deg] rounded-[50%] border border-[#22D3EE]/20 bg-gradient-to-br from-[#06B6D4]/10 to-transparent blur-sm md:top-[43vh] md:h-[290px] md:w-[760px]" />
 
         {/* Soft right glow */}
-        <div className="absolute right-[-100px] top-[45vh] h-48 w-72 rounded-full bg-[#7C5DFA]/15 blur-3xl md:h-64 md:w-96" />
+        <div className="absolute right-[-100px] top-[45vh] h-48 w-72 rounded-full bg-[#06B6D4]/15 blur-3xl md:h-64 md:w-96" />
 
         {/* =====================================
           BOTTOM LEFT PLANET ARC
       ====================================== */}
 
-        <div className="absolute -bottom-[200px] -left-[130px] h-[330px] w-[430px] rounded-full border border-[#8E75FF]/45 bg-gradient-to-tr from-[#12111F]/90 via-[#21194A]/30 to-[#7C5DFA]/20 md:-bottom-[250px] md:-left-[150px] md:h-[470px] md:w-[600px] lg:-bottom-[300px] lg:h-[550px] lg:w-[700px]" />
+        <div className="absolute -bottom-[200px] -left-[130px] h-[330px] w-[430px] rounded-full border border-[#22D3EE]/45 bg-gradient-to-tr from-[#0A151E]/90 via-[#155E75]/30 to-[#06B6D4]/20 md:-bottom-[250px] md:-left-[150px] md:h-[470px] md:w-[600px] lg:-bottom-[300px] lg:h-[550px] lg:w-[700px]" />
 
-        <div className="absolute -bottom-[170px] -left-[100px] h-[350px] w-[430px] rounded-full border-r border-t border-[#7C5DFA]/30 md:-bottom-[220px] md:-left-[130px] md:h-[480px] md:w-[580px]" />
+        <div className="absolute -bottom-[170px] -left-[100px] h-[350px] w-[430px] rounded-full border-r border-t border-[#06B6D4]/30 md:-bottom-[220px] md:-left-[130px] md:h-[480px] md:w-[580px]" />
 
         {/* =====================================
           BOTTOM RIGHT PLANET ARC
       ====================================== */}
 
-        <div className="absolute -bottom-[220px] -right-[180px] h-[350px] w-[450px] rounded-full border border-[#7C5DFA]/25 bg-gradient-to-tl from-[#39216F]/75 via-[#21194A]/20 to-transparent md:-bottom-[260px] md:-right-[220px] md:h-[480px] md:w-[620px] lg:-bottom-[300px] lg:h-[560px] lg:w-[720px]" />
+        <div className="absolute -bottom-[220px] -right-[180px] h-[350px] w-[450px] rounded-full border border-[#06B6D4]/25 bg-gradient-to-tl from-[#164E63]/75 via-[#155E75]/20 to-transparent md:-bottom-[260px] md:-right-[220px] md:h-[480px] md:w-[620px] lg:-bottom-[300px] lg:h-[560px] lg:w-[720px]" />
 
         {/* =====================================
-          BOTTOM PURPLE WAVES
+          BOTTOM CYAN WAVES
       ====================================== */}
 
-        <div className="absolute -bottom-[240px] -left-[15%] h-[300px] w-[135%] rotate-[-8deg] rounded-[50%] bg-gradient-to-r from-[#12111F] via-[#21194A]/80 to-[#7C5DFA]/65 opacity-70 md:-bottom-[290px] md:h-[420px] lg:-bottom-[340px] lg:h-[500px]" />
+        <div className="absolute -bottom-[240px] -left-[15%] h-[300px] w-[135%] rotate-[-8deg] rounded-[50%] bg-gradient-to-r from-[#0A151E] via-[#155E75]/80 to-[#06B6D4]/65 opacity-70 md:-bottom-[290px] md:h-[420px] lg:-bottom-[340px] lg:h-[500px]" />
 
-        <div className="absolute -bottom-[260px] -right-[200px] h-[300px] w-[520px] rotate-[-22deg] rounded-[50%] bg-gradient-to-br from-[#21194A] via-[#39256F] to-[#7C5DFA] opacity-45 md:-bottom-[310px] md:-right-[240px] md:h-[420px] md:w-[720px]" />
+        <div className="absolute -bottom-[260px] -right-[200px] h-[300px] w-[520px] rotate-[-22deg] rounded-[50%] bg-gradient-to-br from-[#155E75] via-[#164E63] to-[#06B6D4] opacity-45 md:-bottom-[310px] md:-right-[240px] md:h-[420px] md:w-[720px]" />
 
         {/* Bottom ambient glow */}
-        <div className="absolute -bottom-32 left-1/2 h-56 w-[75%] -translate-x-1/2 rounded-full bg-[#7C5DFA]/[0.06] blur-3xl" />
+        <div className="absolute -bottom-32 left-1/2 h-56 w-[75%] -translate-x-1/2 rounded-full bg-[#06B6D4]/[0.06] blur-3xl" />
 
         {/* Final vignette */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#0C0B16]/30" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#060E14]/30" />
       </div>
       {children}
     </>

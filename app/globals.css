@@ -5,15 +5,15 @@
 @custom-variant dark (&:is(.dark *));
 @variant dark (&:where(.dark, .dark *));
 @theme {
-  --color-ink-950: #0C0B16;   /* Background utama */
-  --color-ink-900: #12111F;   /* Sidebar / nav panel */
-  --color-surface: #161524;   /* Card */
-  --color-surface-2: #1E1D2E; /* Input / tombol sekunder */
-  --color-line: #27253B;      /* Border */
-  --color-brand: #7C5DFA;     /* Aksen utama */
-  --color-brand-deep: #6D4DF0;/* Varian gelap brand — teks di atas putih (kontras AA) */
-  --color-brand-soft: #8E75FF;/* Sorotan teks */
-  --color-mist: #9CA3AF;      /* Teks sekunder */
+  --color-ink-950: #060E14;   /* Background utama (Deep Cyan-Slate) */
+  --color-ink-900: #0A151E;   /* Sidebar / nav panel */
+  --color-surface: #0F1D29;   /* Card */
+  --color-surface-2: #162838; /* Input / tombol sekunder */
+  --color-line: #1F364B;      /* Border */
+  --color-brand: #06B6D4;     /* Aksen utama (Vibrant Cyan) */
+  --color-brand-deep: #0E7490;/* Varian gelap brand — teks di atas putih (kontras AA) */
+  --color-brand-soft: #22D3EE;/* Sorotan teks */
+  --color-mist: #94A3B8;      /* Teks sekunder (Cool Slate) */
 }
 @keyframes shining {
   0% {
