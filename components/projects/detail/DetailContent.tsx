@@ -69,7 +69,8 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
         panY: number;
     } | null>(null);
     const lightboxDragMoved = useRef(false);
-    const { locale } = useI18n();
+    const { locale, dict: Dict } = useI18n();
+    const detailDict = Dict.projects.detail;
 
     const translation = pickByLocale(project.translations, locale);
     const title = translation?.title ?? project.title;
@@ -207,7 +208,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
     const handleShare = async () => {
         const shareData = {
             title: title,
-            text: `Lihat detail proyek ${title}`,
+            text: detailDict.shareText.replace("{title}", title),
             url: window.location.href,
         };
 
@@ -275,7 +276,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <button
                                         type="button"
                                         onClick={scrollPrev}
-                                        aria-label="Slide sebelumnya"
+                                        aria-label={detailDict.prevSlide}
                                         className="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-600 shadow-sm backdrop-blur transition-all hover:border-brand/40 hover:text-brand dark:border-line dark:bg-surface/90 dark:text-slate-300 dark:hover:border-brand-soft/50 dark:hover:text-brand-soft"
                                     >
                                         <ChevronLeft className="h-5 w-5" />
@@ -283,7 +284,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <button
                                         type="button"
                                         onClick={scrollNext}
-                                        aria-label="Slide berikutnya"
+                                        aria-label={detailDict.nextSlide}
                                         className="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-600 shadow-sm backdrop-blur transition-all hover:border-brand/40 hover:text-brand dark:border-line dark:bg-surface/90 dark:text-slate-300 dark:hover:border-brand-soft/50 dark:hover:text-brand-soft"
                                     >
                                         <ChevronRight className="h-5 w-5" />
@@ -297,7 +298,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             <div className="relative z-10 mt-4 flex items-center justify-center gap-3">
                                 <div
                                     role="tablist"
-                                    aria-label="Galeri pratinjau proyek"
+                                    aria-label={detailDict.galleryLabel}
                                     className="flex items-center gap-2"
                                 >
                                     {slides.map((slide, index) => {
@@ -308,7 +309,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                                 type="button"
                                                 role="tab"
                                                 aria-selected={isActive}
-                                                aria-label={`Slide ${index + 1}`}
+                                                aria-label={detailDict.slideLabel.replace("{n}", String(index + 1))}
                                                 onClick={() => scrollTo(index)}
                                                 className={`h-2 rounded-full transition-all duration-300 ${isActive
                                                     ? "w-6 bg-brand shadow-[0_0_8px_rgba(6,182,212,0.6)] dark:bg-brand-soft dark:shadow-[0_0_8px_rgba(34,211,238,0.6)]"
@@ -333,7 +334,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                         {project.featured && (
                             <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 dark:border-brand/40 dark:bg-brand/15">
                                 <Star className="h-3 w-3 fill-brand text-brand dark:fill-brand-soft dark:text-brand-soft" />
-                                <span className="text-xs font-semibold text-brand-deep dark:text-brand-soft">Featured</span>
+                                <span className="text-xs font-semibold text-brand-deep dark:text-brand-soft">{Dict.projects.featured}</span>
                             </div>
                         )}
 
@@ -349,7 +350,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
 
                     {/* ── 3. TECH STACK ────────────────────────────────────────── */}
                     <BlurFade delay={0.12}>
-                    <section aria-label="Teknologi yang digunakan">
+                    <section aria-label={detailDict.techStackLabel}>
                         {project.tags.length > 0 ? (
                             <div className="flex flex-wrap items-center gap-2">
                                 {project.tags.map((tag) => (
@@ -367,7 +368,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             </div>
                         ) : (
                             <p className="text-sm text-slate-500 dark:text-mist">
-                                Belum ada tech stack.
+                                {detailDict.techStackEmpty}
                             </p>
                         )}
                     </section>
@@ -375,7 +376,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
 
                     {/* ── 4. PROJECT METADATA ──────────────────────────────────── */}
                     <BlurFade delay={0.18}>
-                    <section aria-label="Informasi metadata proyek">
+                    <section aria-label={detailDict.metadataLabel}>
                         <div className="grid grid-cols-1 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white shadow-sm dark:divide-line dark:border-line dark:bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
 
                             {/* Periode */}
@@ -384,9 +385,10 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <Calendar className="h-5 w-5" />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-xs text-slate-500 dark:text-mist">Periode</p>
+                                    <p className="text-xs text-slate-500 dark:text-mist">{detailDict.period}</p>
                                     <p className="mt-0.5 truncate text-sm font-semibold text-slate-900 dark:text-white">
                                         {startDate ?? "—"}
+                                        {locale === "jp" && startDate && /\d$/.test(startDate) ? "年" : ""}
                                     </p>
                                 </div>
                             </div>
@@ -397,7 +399,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <Users className="h-5 w-5" />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-xs text-slate-500 dark:text-mist">Peran</p>
+                                    <p className="text-xs text-slate-500 dark:text-mist">{detailDict.role}</p>
                                     <p className="mt-0.5 truncate text-sm font-semibold text-slate-900 dark:text-white">
                                         {role ?? "—"}
                                     </p>
@@ -410,7 +412,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <Link2 className="h-5 w-5 -rotate-45" />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-xs text-slate-500 dark:text-mist">Live Demo</p>
+                                    <p className="text-xs text-slate-500 dark:text-mist">{detailDict.liveDemo}</p>
                                     {project.link ? (
                                         <a
                                             href={project.link}
@@ -418,12 +420,12 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                             rel="noopener noreferrer"
                                             className="mt-0.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-deep underline underline-offset-4 transition-colors hover:text-[#155E75] dark:text-brand-soft dark:hover:text-white"
                                         >
-                                            <span>View Site</span>
+                                            <span>{detailDict.viewSite}</span>
                                             <ArrowUpRight className="h-4 w-4 shrink-0" />
                                         </a>
                                     ) : (
                                         <p className="mt-0.5 text-sm font-semibold text-slate-500 dark:text-mist">
-                                            No live demo
+                                            {detailDict.noLiveDemo}
                                         </p>
                                     )}
                                 </div>
@@ -440,7 +442,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             <SectionHeading
                                 id="video-heading"
                                 icon={<Play className="h-4 w-4" />}
-                                title="Demo Video"
+                                title={detailDict.demoVideo}
                             />
                             <div className="relative mt-4 aspect-video w-full overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-sm dark:border-line">
                                 {projectVideo.type === "file" ? (
@@ -454,7 +456,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                 ) : (
                                     <iframe
                                         src={projectVideo.embedUrl}
-                                        title={`${title} demo video`}
+                                        title={`${title} ${detailDict.demoVideo.toLowerCase()}`}
                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                         allowFullScreen
                                         className="h-full w-full"
@@ -463,7 +465,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             </div>
                             {project.videoDuration && (
                                 <p className="mt-2 text-xs text-slate-500 dark:text-mist">
-                                    Durasi {project.videoDuration}
+                                    {detailDict.duration.replace("{duration}", project.videoDuration)}
                                 </p>
                             )}
                         </section>
@@ -471,7 +473,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                     )}
 
                     {/* ── 5. PROJECT OVERVIEW ──────────────────────────────────── */}
-                    <BlurFade delay={0.3}>
+                    {/* <BlurFade delay={0.3}>
                     <section aria-labelledby="overview-heading">
                         <div className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-line dark:bg-surface sm:p-6">
                             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-brand/20 bg-brand/10 text-brand dark:border-brand/30 dark:bg-brand/15 dark:text-brand-soft sm:h-14 sm:w-14">
@@ -479,7 +481,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             </div>
                             <div className="min-w-0 flex-1">
                                 <h2 id="overview-heading" className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
-                                    Project Overview
+                                    {detailDict.overview}
                                 </h2>
                                 <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-mist sm:text-base">
                                     {description}
@@ -487,7 +489,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             </div>
                         </div>
                     </section>
-                    </BlurFade>
+                    </BlurFade> */}
 
                     {/* ── 6. KEY FEATURES ──────────────────────────────────────── */}
                     <BlurFade delay={0.36}>
@@ -495,7 +497,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                         <SectionHeading
                             id="features-heading"
                             icon={<Star className="h-4 w-4 fill-brand text-brand dark:fill-brand-soft dark:text-brand-soft" />}
-                            title="Key Features"
+                            title={detailDict.keyFeatures}
                         />
 
                         {keyFeatures.length > 0 ? (
@@ -526,14 +528,14 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                         }}
                                         className="group mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-deep transition-colors hover:text-[#155E75] dark:text-brand-soft dark:hover:text-white"
                                     >
-                                        Lihat selengkapnya
+                                        {detailDict.seeAll}
                                         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                                     </button>
                                 )}
                             </>
                         ) : (
                             <p className="mt-4 text-sm text-slate-500 dark:text-mist">
-                                Belum ada key features.
+                                {detailDict.keyFeaturesEmpty}
                             </p>
                         )}
                     </section>
@@ -557,12 +559,12 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                         id="all-features-heading"
                                         className="text-base font-bold text-slate-900 dark:text-white sm:text-lg"
                                     >
-                                        Semua Key Features
+                                        {detailDict.allFeatures}
                                     </h3>
                                     <button
                                         type="button"
                                         onClick={() => setShowAllFeatures(false)}
-                                        aria-label="Tutup"
+                                        aria-label={detailDict.close}
                                         className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-line dark:bg-surface-2 dark:text-slate-300 dark:hover:bg-surface-2"
                                     >
                                         <X className="h-5 w-5" />
@@ -580,11 +582,11 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                                         : "border-slate-200 text-slate-500 hover:border-brand/40 hover:text-brand-deep dark:border-line dark:text-mist dark:hover:text-brand-soft"
                                                 }`}
                                             >
-                                                Semua ({keyFeatureItems.length})
+                                                {detailDict.all} ({keyFeatureItems.length})
                                             </button>
                                             {featureGroups.map((group) => {
                                                 const key = group.category?.id ?? "__none";
-                                                const label = group.category?.label ?? "Lainnya";
+                                                const label = group.category?.label ?? detailDict.other;
                                                 const active = featureCategoryFilter === key;
                                                 return (
                                                     <button
@@ -640,7 +642,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                                         className="mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-slate-500 transition-colors hover:border-brand/40 hover:text-brand-deep dark:border-line dark:text-mist dark:hover:border-brand-soft/50 dark:hover:text-brand-soft"
                                                     >
                                                         <ImageIcon className="h-3.5 w-3.5" />
-                                                        Lihat Gambar ({feature.images.length})
+                                                        {detailDict.viewImages} ({feature.images.length})
                                                     </button>
                                                 )}
                                             </li>
@@ -674,7 +676,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <button
                                         type="button"
                                         onClick={() => setFeatureViewer(null)}
-                                        aria-label="Tutup"
+                                        aria-label={detailDict.close}
                                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-line dark:bg-surface-2 dark:text-slate-300 dark:hover:bg-surface-2"
                                     >
                                         <X className="h-5 w-5" />
@@ -695,7 +697,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                                 });
                                             }}
                                             className="group relative aspect-video h-[60vh] shrink-0 cursor-zoom-in overflow-hidden rounded-lg"
-                                            aria-label="Perbesar gambar"
+                                            aria-label={detailDict.expandImage}
                                         >
                                             <Image
                                                 src={image.url}
@@ -717,7 +719,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                         <SectionHeading
                             id="gallery-heading"
                             icon={<ImageIcon className="h-4 w-4" />}
-                            title="Project Gallery"
+                            title={detailDict.gallery}
                         />
 
                         {galleryImages.length > 0 ? (
@@ -759,7 +761,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                                 <div className="absolute inset-0 bg-slate-900/0 transition-colors group-hover:bg-slate-900/10 dark:bg-black/0 dark:group-hover:bg-black/15" />
                                                 {item.fromFeature && (
                                                     <span className="absolute bottom-1.5 left-1.5 rounded bg-brand/90 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur dark:bg-brand-soft/90 dark:text-ink-950">
-                                                        Feature
+                                                        {detailDict.fromFeature}
                                                     </span>
                                                 )}
                                             </button>
@@ -773,7 +775,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                             <button
                                                 type="button"
                                                 onClick={galleryScrollPrev}
-                                                aria-label="Gambar sebelumnya"
+                                                aria-label={detailDict.prevImage}
                                                 className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-brand/40 hover:text-brand dark:border-line dark:bg-surface dark:text-slate-300 dark:hover:border-brand-soft/50 dark:hover:text-brand-soft"
                                             >
                                                 <ChevronLeft className="h-4 w-4" />
@@ -781,7 +783,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                             <button
                                                 type="button"
                                                 onClick={galleryScrollNext}
-                                                aria-label="Gambar berikutnya"
+                                                aria-label={detailDict.nextImage}
                                                 className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-brand/40 hover:text-brand dark:border-line dark:bg-surface dark:text-slate-300 dark:hover:border-brand-soft/50 dark:hover:text-brand-soft"
                                             >
                                                 <ChevronRight className="h-4 w-4" />
@@ -795,7 +797,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                             </div>
                         ) : (
                             <p className="mt-4 text-sm text-slate-500 dark:text-mist">
-                                Belum ada project gallery.
+                                {detailDict.galleryEmpty}
                             </p>
                         )}
                         </BlurFade>
@@ -815,7 +817,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     <button
                                         type="button"
                                         onClick={() => setSelectedImage(null)}
-                                        aria-label="Tutup pratinjau"
+                                        aria-label={detailDict.closePreview}
                                         className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-600 hover:bg-slate-100 dark:border-line dark:bg-surface-2/80 dark:text-slate-300 dark:hover:bg-surface-2"
                                     >
                                         <X className="h-5 w-5" />
@@ -826,7 +828,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                             type="button"
                                             onClick={() => setLightboxZoom((z) => Math.max(1, +(z - 0.5).toFixed(1)))}
                                             disabled={lightboxZoom <= 1}
-                                            aria-label="Perkecil"
+                                            aria-label={detailDict.zoomOut}
                                             className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-600 backdrop-blur transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-line dark:bg-surface-2/80 dark:text-slate-300 dark:hover:bg-surface-2"
                                         >
                                             <ZoomOut className="h-4 w-4" />
@@ -838,7 +840,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                             type="button"
                                             onClick={() => setLightboxZoom((z) => Math.min(4, +(z + 0.5).toFixed(1)))}
                                             disabled={lightboxZoom >= 4}
-                                            aria-label="Perbesar"
+                                            aria-label={detailDict.zoomIn}
                                             className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-600 backdrop-blur transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-line dark:bg-surface-2/80 dark:text-slate-300 dark:hover:bg-surface-2"
                                         >
                                             <ZoomIn className="h-4 w-4" />
@@ -850,7 +852,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                                     setLightboxZoom(1);
                                                     setLightboxPan({ x: 0, y: 0 });
                                                 }}
-                                                aria-label="Reset zoom"
+                                                aria-label={detailDict.resetZoom}
                                                 className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-600 backdrop-blur transition-colors hover:bg-slate-100 dark:border-line dark:bg-surface-2/80 dark:text-slate-300 dark:hover:bg-surface-2"
                                             >
                                                 <RotateCcw className="h-4 w-4" />
@@ -934,7 +936,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                         <SectionHeading
                             id="contributions-heading"
                             icon={<GitCommitHorizontal className="h-4 w-4" />}
-                            title="My Contributions"
+                            title={detailDict.contributions}
                         />
 
                         <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-line dark:bg-surface sm:p-6">
@@ -953,7 +955,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                 </ul>
                             ) : (
                                 <p className="text-sm text-slate-500 dark:text-mist">
-                                    Belum ada contributions.
+                                    {detailDict.contributionsEmpty}
                                 </p>
                             )}
                         </div>
@@ -962,7 +964,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
 
                     {/* ── 9. CTA — VIEW SOURCE CODE ────────────────────────────── */}
                     <BlurFade delay={0.54}>
-                    <section aria-label="Tautan sumber kode">
+                    <section aria-label={detailDict.sourceCodeLabel}>
                         <a
                             href="https://github.com"
                             target="_blank"
@@ -983,10 +985,10 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
 
                                 <div className="min-w-0">
                                     <p className="truncate text-sm font-bold text-slate-900 dark:text-white sm:text-base">
-                                        View Source Code
+                                        {detailDict.sourceCodeTitle}
                                     </p>
                                     <p className="truncate text-xs text-slate-500 dark:text-mist sm:text-sm">
-                                        Explore the repository on GitHub
+                                        {detailDict.sourceCodeSubtitle}
                                     </p>
                                 </div>
                             </div>
