@@ -534,7 +534,7 @@ export default function ChatContent() {
                             6,
                             Math.max(1, Math.ceil(msg.content.length / 60))
                           )}
-                          className="w-full resize-none bg-transparent text-sm text-white outline-none"
+                          className="w-full resize-none bg-transparent text-base text-white outline-none md:text-sm"
                         />
                       ) : fieldByMessageId[msg.id] ? (
                         <span
@@ -595,7 +595,7 @@ export default function ChatContent() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ketik pertanyaan kamu..."
                 aria-label="Ketik pertanyaan kamu"
-                className="w-full bg-transparent py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-400/80"
+                className="w-full bg-transparent py-2 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none md:text-sm dark:text-white dark:placeholder:text-slate-400/80"
               />
               <button
                 type="submit"
