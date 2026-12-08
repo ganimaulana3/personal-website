@@ -16,7 +16,7 @@ export const jpDictionary = {
         about: "プロフィール",
         skills: "スキル",
         projects: "プロジェクト",
-        menu: "その他メニュー",
+        menu: "その他",
     },
     hero: {
         available: "お仕事のご相談受付中",

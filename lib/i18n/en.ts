@@ -16,7 +16,7 @@ export const enDictionary = {
         about: "About",
         skills: "Skills",
         projects: "Projects",
-        menu: "Other Menu",
+        menu: "Others",
     },
     hero: {
         available: "Available for new projects",

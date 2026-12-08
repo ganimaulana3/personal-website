@@ -60,30 +60,47 @@ export default function BottomNav() {
   )
     return null;
 
+  const mainItems = items.filter(({ id }) => id !== "menu");
+  const menuItem = items.find(({ id }) => id === "menu");
+
+  const renderLink = ({ id, icon: Icon, href }: (typeof items)[number]) => {
+    const isActive = pathname === href;
+    return (
+      <Link
+        href={href}
+        aria-current={isActive ? "page" : undefined}
+        className={`flex flex-col items-center gap-0.5 whitespace-nowrap rounded-2xl px-2 py-1.5 text-[10px] font-semibold transition-all duration-200 ${
+          isActive
+            ? "bg-brand text-white shadow-md shadow-brand/30"
+            : "text-slate-500 hover:text-slate-800 dark:text-mist dark:hover:text-slate-100"
+        }`}
+      >
+        {/* Mengirimkan width & height via className/props tailwind ke komponen SVG */}
+        <Icon className="h-5 w-5" />
+        {dict.nav[id]}
+      </Link>
+    );
+  };
+
+  const cardClass =
+    "rounded-[28px] border border-transparent bg-white p-2 shadow-[0_8px_30px_rgba(15,23,42,0.12)] transition-colors duration-300 dark:border-line dark:bg-ink-900 dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]";
+
   return (
-    <nav className="fixed inset-x-4 bottom-4 z-50 mx-auto md:hidden max-w-md rounded-[28px] border border-transparent bg-white p-2 shadow-[0_8px_30px_rgba(15,23,42,0.12)] transition-colors duration-300 dark:border-line dark:bg-ink-900 dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
-      <ul className="flex items-center justify-between">
-        {items.map(({ id, icon: Icon, href }) => {
-          const isActive = pathname === href;
-          return (
-            <li key={id}>
-              <Link
-                href={href}
-                aria-current={isActive ? "page" : undefined}
-                className={`flex flex-col items-center gap-0.5 whitespace-nowrap rounded-2xl px-2 py-1.5 text-[10px] font-semibold transition-all duration-200 ${
-                  isActive
-                    ? "bg-brand text-white shadow-md shadow-brand/30"
-                    : "text-slate-500 hover:text-slate-800 dark:text-mist dark:hover:text-slate-100"
-                }`}
-              >
-                {/* Mengirimkan width & height via className/props tailwind ke komponen SVG */}
-                <Icon className="h-5 w-5" />
-                {dict.nav[id]}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <div className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-center justify-between gap-2 md:hidden">
+      <nav className={`${cardClass} flex-1`}>
+        <ul className="flex items-center justify-between">
+          {mainItems.map((item) => (
+            <li key={item.id}>{renderLink(item)}</li>
+          ))}
+        </ul>
+      </nav>
+      {menuItem && (
+        <nav className={`${cardClass} shrink-0`}>
+          <ul>
+            <li>{renderLink(menuItem)}</li>
+          </ul>
+        </nav>
+      )}
+    </div>
   );
 }

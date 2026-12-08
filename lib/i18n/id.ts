@@ -16,7 +16,7 @@ export const idDictionary = {
         about: "Tentang",
         skills: "Keahlian",
         projects: "Proyek",
-        menu: "Menu Lainnya",
+        menu: "Lainnya",
     },
     hero: {
         available: "Tersedia untuk proyek baru",
