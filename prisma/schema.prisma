@@ -143,9 +143,23 @@ model ProjectFeature {
   projectId String
   text      String                          // KEY_FEATURES / MY_CONTRIBUTIONS
   kind      String  @default("feature")     // "feature" | "contribution"
+  category  String  @default("frontend")    // "frontend" | "admin" (hanya kind "feature")
   sortOrder Int     @default(0)
   translations ProjectFeatureTranslation[]
+  images    ProjectFeatureImage[]
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ProjectFeatureImage {
+  id            String         @id @default(cuid())
+  featureId     String
+  url           String
+  alt           String?
+  showInGallery Boolean        @default(true)
+  sortOrder     Int            @default(0)
+  feature       ProjectFeature @relation(fields: [featureId], references: [id], onDelete: Cascade)
+
+  @@index([featureId])
 }
 
 model ProjectTranslation {

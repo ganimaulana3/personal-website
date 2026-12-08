@@ -54,6 +54,10 @@ function SectionHeading({
 export default function DetailContent({ project }: { project: ProjectDetail }) {
     const [selectedImage, setSelectedImage] = useState<ProjectImageItem | null>(null);
     const [showAllFeatures, setShowAllFeatures] = useState(false);
+    const [featureViewer, setFeatureViewer] = useState<{
+        title: string;
+        images: { id: string; url: string; alt: string | null }[];
+    } | null>(null);
     const [lightboxZoom, setLightboxZoom] = useState(1);
     const [lightboxPan, setLightboxPan] = useState({ x: 0, y: 0 });
     const lightboxDrag = useRef<{
@@ -153,11 +157,28 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
         lightboxDragMoved.current = false;
         setSelectedImage(item);
     }, []);
-    const galleryImages =
+    const keyFeatureItems = project.keyFeatures.map((feature) => ({
+        ...feature,
+        text:
+            pickByLocale(feature.translations, locale)?.text ?? feature.text,
+    }));
+    const keyFeatures = keyFeatureItems.map((feature) => feature.text);
+    const baseGalleryImages =
         project.gallery.length > 0 ? project.gallery : project.mockups;
-    const keyFeatures = project.keyFeatures.map(
-        (feature) => pickByLocale(feature.translations, locale)?.text ?? feature.text
-    );
+    const featureGalleryImages: ProjectImageItem[] = keyFeatureItems
+        .flatMap((feature) =>
+            feature.images
+                .filter((image) => image.showInGallery)
+                .map((image) => ({
+                    id: image.id,
+                    url: image.url,
+                    alt: image.alt ?? feature.text,
+                    kind: "gallery" as const,
+                    sortOrder: image.sortOrder,
+                    fromFeature: true,
+                }))
+        );
+    const galleryImages = [...baseGalleryImages, ...featureGalleryImages];
     const contributions = project.contributions.map(
         (feature) => pickByLocale(feature.translations, locale)?.text ?? feature.text
     );
@@ -524,18 +545,125 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                         <X className="h-5 w-5" />
                                     </button>
                                 </div>
-                                <ul className="space-y-3.5 overflow-y-auto px-5 py-5">
-                                    {keyFeatures.map((feature, index) => (
-                                        <li key={`${feature}-${index}`} className="flex items-start gap-3.5">
-                                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand dark:bg-brand/20 dark:text-brand-soft">
-                                                <Check className="h-3 w-3 stroke-[2.5]" />
-                                            </span>
-                                            <span className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
-                                                {feature}
-                                            </span>
-                                        </li>
+                                <div className="space-y-6 overflow-y-auto px-5 py-5">
+                                    {(
+                                        [
+                                            ["frontend", "Frontend"],
+                                            ["admin", "Admin"],
+                                        ] as const
+                                    ).map(([category, label]) => {
+                                        const items = keyFeatureItems.filter(
+                                            (feature) => feature.category === category
+                                        );
+                                        if (items.length === 0) return null;
+                                        return (
+                                            <div key={category}>
+                                                <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-mist">
+                                                    {label}
+                                                </h4>
+                                                <ul className="space-y-3.5">
+                                                    {items.map((feature, index) => (
+                                                        <li
+                                                            key={`${feature.id}-${index}`}
+                                                            className="flex items-start gap-3.5"
+                                                        >
+                                                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand dark:bg-brand/20 dark:text-brand-soft">
+                                                                <Check className="h-3 w-3 stroke-[2.5]" />
+                                                            </span>
+                                                            <div className="min-w-0 flex-1">
+                                                                <span className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
+                                                                    {feature.text}
+                                                                </span>
+                                                                {feature.images.length > 0 && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            setFeatureViewer({
+                                                                                title: feature.text,
+                                                                                images: feature.images.map(
+                                                                                    (image) => ({
+                                                                                        id: image.id,
+                                                                                        url: image.url,
+                                                                                        alt: image.alt,
+                                                                                    })
+                                                                                ),
+                                                                            })
+                                                                        }
+                                                                        className="group/img mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-500 transition-colors hover:border-brand/40 hover:text-brand-deep dark:border-line dark:text-mist dark:hover:border-brand-soft/50 dark:hover:text-brand-soft"
+                                                                    >
+                                                                        <ImageIcon className="h-3.5 w-3.5" />
+                                                                        Lihat Gambar ({feature.images.length})
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ── 6c. FEATURE IMAGE VIEWER — SCROLL HORIZONTAL ────────── */}
+                    {featureViewer && (
+                        <div
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="feature-viewer-heading"
+                            onClick={() => setFeatureViewer(null)}
+                            className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-md dark:bg-ink-950/85"
+                        >
+                            <div
+                                onClick={(e) => e.stopPropagation()}
+                                className="relative flex max-h-[85vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-line dark:bg-surface"
+                            >
+                                <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-line">
+                                    <h3
+                                        id="feature-viewer-heading"
+                                        className="min-w-0 truncate text-base font-bold text-slate-900 dark:text-white sm:text-lg"
+                                    >
+                                        {featureViewer.title}
+                                    </h3>
+                                    <button
+                                        type="button"
+                                        onClick={() => setFeatureViewer(null)}
+                                        aria-label="Tutup"
+                                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-line dark:bg-surface-2 dark:text-slate-300 dark:hover:bg-surface-2"
+                                    >
+                                        <X className="h-5 w-5" />
+                                    </button>
+                                </div>
+                                <div className="flex gap-4 overflow-x-auto px-5 py-5">
+                                    {featureViewer.images.map((image) => (
+                                        <button
+                                            key={image.id}
+                                            type="button"
+                                            onClick={() => {
+                                                setFeatureViewer(null);
+                                                openLightbox({
+                                                    id: image.id,
+                                                    url: image.url,
+                                                    alt: image.alt,
+                                                    kind: "gallery",
+                                                    sortOrder: 0,
+                                                });
+                                            }}
+                                            className="group relative h-[60vh] w-auto shrink-0 cursor-zoom-in"
+                                            aria-label="Perbesar gambar"
+                                        >
+                                            <Image
+                                                src={image.url}
+                                                alt={image.alt ?? featureViewer.title}
+                                                width={1280}
+                                                height={800}
+                                                className="h-full w-auto rounded-lg object-contain"
+                                            />
+                                        </button>
                                     ))}
-                                </ul>
+                                </div>
                             </div>
                         </div>
                     )}
@@ -586,6 +714,11 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                                     sizes="(max-width: 640px) 78vw, (max-width: 1024px) 50vw, 33vw"
                                                 />
                                                 <div className="absolute inset-0 bg-slate-900/0 transition-colors group-hover:bg-slate-900/10 dark:bg-black/0 dark:group-hover:bg-black/15" />
+                                                {item.fromFeature && (
+                                                    <span className="absolute bottom-1.5 left-1.5 rounded bg-brand/90 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur dark:bg-brand-soft/90 dark:text-ink-950">
+                                                        Feature
+                                                    </span>
+                                                )}
                                             </button>
                                         ))}
                                     </div>

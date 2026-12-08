@@ -22,7 +22,7 @@ async function EditProjectLoader({ id }: { id: string }) {
         images: true,
         tags: true,
         translations: true,
-        features: { include: { translations: true } },
+        features: { include: { translations: true, images: true } },
       },
     }),
     prisma.projectTag.findMany({
@@ -58,8 +58,19 @@ async function EditProjectLoader({ id }: { id: string }) {
       clientKey: f.id,
       text: f.text,
       kind: f.kind === "contribution" ? "contribution" : "feature",
+      category: f.category === "admin" ? "admin" : "frontend",
       sortOrder: f.sortOrder,
       translations: toFeatureTranslationsMap(f.translations),
+      images: [...f.images]
+        .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id))
+        .map((img) => ({
+          id: img.id,
+          clientKey: img.id,
+          url: img.url,
+          alt: img.alt ?? "",
+          showInGallery: img.showInGallery,
+          sortOrder: img.sortOrder,
+        })),
     }));
 
   const initialData: ProjectFormPayload = {

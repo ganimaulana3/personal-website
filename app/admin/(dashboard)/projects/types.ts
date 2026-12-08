@@ -3,6 +3,7 @@ import { isLocale, type Locale } from "@/lib/i18n";
 export type ProjectCategory = "web" | "mobile" | "others";
 export type ProjectImageKind = "mockup" | "gallery";
 export type ProjectFeatureKind = "feature" | "contribution";
+export type ProjectFeatureCategory = "frontend" | "admin";
 export type UploadStatus = "done" | "uploading" | "error";
 
 // Konten utama project sudah berbahasa Indonesia — translasi hanya untuk
@@ -92,13 +93,26 @@ export interface ProjectTagInput {
   color: string;
 }
 
+export interface ProjectFeatureImageInput {
+  id?: string;
+  clientKey: string;
+  url: string;
+  alt: string;
+  showInGallery: boolean;
+  sortOrder: number;
+  status?: UploadStatus;
+  previewUrl?: string;
+}
+
 export interface ProjectFeatureInput {
   id?: string;
   clientKey: string;
   text: string;
   kind: ProjectFeatureKind;
+  category: ProjectFeatureCategory;
   sortOrder: number;
   translations?: Partial<Record<Locale, string>>;
+  images?: ProjectFeatureImageInput[];
 }
 
 export interface ProjectFormPayload {

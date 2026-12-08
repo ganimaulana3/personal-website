@@ -407,6 +407,7 @@ export const ModelName = {
   ProjectImage: 'ProjectImage',
   ProjectTag: 'ProjectTag',
   ProjectFeature: 'ProjectFeature',
+  ProjectFeatureImage: 'ProjectFeatureImage',
   ProjectTranslation: 'ProjectTranslation',
   ProjectFeatureTranslation: 'ProjectFeatureTranslation',
   TimelineItem: 'TimelineItem',
@@ -435,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "linkItem" | "linkItemTranslation" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation" | "asset" | "assetTranslation" | "chatDraft" | "chatSubmission" | "skillGroup" | "skillGroupTranslation" | "skillCategory" | "skillCategoryTranslation" | "skill"
+    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "linkItem" | "linkItemTranslation" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectFeatureImage" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation" | "asset" | "assetTranslation" | "chatDraft" | "chatSubmission" | "skillGroup" | "skillGroupTranslation" | "skillCategory" | "skillCategoryTranslation" | "skill"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1176,6 +1177,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProjectFeatureCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProjectFeatureCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProjectFeatureImage: {
+      payload: Prisma.$ProjectFeatureImagePayload<ExtArgs>
+      fields: Prisma.ProjectFeatureImageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProjectFeatureImageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureImagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProjectFeatureImageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureImagePayload>
+        }
+        findFirst: {
+          args: Prisma.ProjectFeatureImageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureImagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProjectFeatureImageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureImagePayload>
+        }
+        findMany: {
+          args: Prisma.ProjectFeatureImageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureImagePayload>[]
+        }
+        create: {
+          args: Prisma.ProjectFeatureImageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureImagePayload>
+        }
+        createMany: {
+          args: Prisma.ProjectFeatureImageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProjectFeatureImageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureImagePayload>[]
+        }
+        delete: {
+          args: Prisma.ProjectFeatureImageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureImagePayload>
+        }
+        update: {
+          args: Prisma.ProjectFeatureImageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureImagePayload>
+        }
+        deleteMany: {
+          args: Prisma.ProjectFeatureImageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProjectFeatureImageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProjectFeatureImageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureImagePayload>[]
+        }
+        upsert: {
+          args: Prisma.ProjectFeatureImageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureImagePayload>
+        }
+        aggregate: {
+          args: Prisma.ProjectFeatureImageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProjectFeatureImage>
+        }
+        groupBy: {
+          args: Prisma.ProjectFeatureImageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectFeatureImageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProjectFeatureImageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectFeatureImageCountAggregateOutputType> | number
         }
       }
     }
@@ -2316,10 +2391,23 @@ export const ProjectFeatureScalarFieldEnum = {
   projectId: 'projectId',
   text: 'text',
   kind: 'kind',
+  category: 'category',
   sortOrder: 'sortOrder'
 } as const
 
 export type ProjectFeatureScalarFieldEnum = (typeof ProjectFeatureScalarFieldEnum)[keyof typeof ProjectFeatureScalarFieldEnum]
+
+
+export const ProjectFeatureImageScalarFieldEnum = {
+  id: 'id',
+  featureId: 'featureId',
+  url: 'url',
+  alt: 'alt',
+  showInGallery: 'showInGallery',
+  sortOrder: 'sortOrder'
+} as const
+
+export type ProjectFeatureImageScalarFieldEnum = (typeof ProjectFeatureImageScalarFieldEnum)[keyof typeof ProjectFeatureImageScalarFieldEnum]
 
 
 export const ProjectTranslationScalarFieldEnum = {
@@ -2747,6 +2835,7 @@ export type GlobalOmitConfig = {
   projectImage?: Prisma.ProjectImageOmit
   projectTag?: Prisma.ProjectTagOmit
   projectFeature?: Prisma.ProjectFeatureOmit
+  projectFeatureImage?: Prisma.ProjectFeatureImageOmit
   projectTranslation?: Prisma.ProjectTranslationOmit
   projectFeatureTranslation?: Prisma.ProjectFeatureTranslationOmit
   timelineItem?: Prisma.TimelineItemOmit

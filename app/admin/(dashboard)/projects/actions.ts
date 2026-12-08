@@ -19,6 +19,7 @@ const CATEGORIES: ProjectCategory[] = ["web", "mobile", "others"];
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const IMAGE_KINDS = new Set(["mockup", "gallery"]);
 const FEATURE_KINDS = new Set(["feature", "contribution"]);
+const FEATURE_CATEGORIES = new Set(["frontend", "admin"]);
 
 function toNullable(value: string | null | undefined): string | null {
   const trimmed = (value ?? "").trim();
@@ -106,14 +107,28 @@ function cleanImages(images: ProjectImageInput[]) {
     }));
 }
 
+function cleanFeatureImages(images: ProjectFeatureInput["images"]) {
+  return (images ?? [])
+    .filter((img) => img.url.trim().length > 0)
+    .map((img, index) => ({
+      id: img.id,
+      url: img.url.trim(),
+      alt: toNullable(img.alt),
+      showInGallery: Boolean(img.showInGallery),
+      sortOrder: index,
+    }));
+}
+
 function cleanFeatures(features: ProjectFeatureInput[]) {
   return features
     .map((f, index) => ({
       id: f.id,
       text: f.text.trim(),
       kind: FEATURE_KINDS.has(f.kind) ? f.kind : "feature",
+      category: FEATURE_CATEGORIES.has(f.category) ? f.category : "frontend",
       sortOrder: index,
       translations: f.translations,
+      images: cleanFeatureImages(f.images),
     }))
     .filter((f) => f.text.length > 0);
 }
@@ -229,7 +244,12 @@ export async function saveProjectAction(
         where: { projectId, ...(keptFeatureIds.length ? { id: { notIn: keptFeatureIds } } : {}) },
       });
       for (const f of features) {
-        const data = { text: f.text, kind: f.kind, sortOrder: f.sortOrder };
+        const data = {
+          text: f.text,
+          kind: f.kind,
+          category: f.category,
+          sortOrder: f.sortOrder,
+        };
         let featureId: string;
         if (f.id) {
           const updated = await tx.projectFeature.update({
@@ -242,6 +262,33 @@ export async function saveProjectAction(
             data: { ...data, projectId },
           });
           featureId = created.id;
+        }
+
+        // Feature images
+        const keptImageIds = f.images.map((i) => i.id).filter((x): x is string => Boolean(x));
+        await tx.projectFeatureImage.deleteMany({
+          where: {
+            featureId,
+            ...(keptImageIds.length ? { id: { notIn: keptImageIds } } : {}),
+          },
+        });
+        for (const img of f.images) {
+          const imgData = {
+            url: img.url,
+            alt: img.alt,
+            showInGallery: img.showInGallery,
+            sortOrder: img.sortOrder,
+          };
+          if (img.id) {
+            await tx.projectFeatureImage.update({
+              where: { id: img.id },
+              data: imgData,
+            });
+          } else {
+            await tx.projectFeatureImage.create({
+              data: { ...imgData, featureId },
+            });
+          }
         }
 
         await Promise.all(
@@ -294,7 +341,9 @@ export async function saveProjectAction(
           images: true,
           tags: true,
           translations: true,
-          features: { include: { translations: true } },
+          features: {
+            include: { translations: true, images: true },
+          },
         },
       });
     }, { timeout: 20000, maxWait: 10000 });
@@ -349,8 +398,19 @@ export async function saveProjectAction(
             clientKey: f.id,
             text: f.text,
             kind: (f.kind === "contribution" ? "contribution" : "feature") as ProjectFeatureInput["kind"],
+            category: (f.category === "admin" ? "admin" : "frontend") as ProjectFeatureInput["category"],
             sortOrder: f.sortOrder,
             translations: toFeatureTranslationsMap(f.translations),
+            images: [...f.images]
+              .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id))
+              .map((img) => ({
+                id: img.id,
+                clientKey: img.id,
+                url: img.url,
+                alt: img.alt ?? "",
+                showInGallery: img.showInGallery,
+                sortOrder: img.sortOrder,
+              })),
           })),
         translations: toProjectTranslationsMap(saved.translations),
       },

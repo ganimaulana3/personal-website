@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import type {
   Project,
   ProjectFeature,
+  ProjectFeatureImage,
   ProjectFeatureTranslation,
   ProjectImage,
   ProjectTag,
@@ -12,6 +13,7 @@ import { prisma } from "@/lib/prisma";
 export type ProjectCategory = "web" | "mobile" | "others";
 export type ProjectImageKind = "mockup" | "gallery";
 export type ProjectFeatureKind = "feature" | "contribution";
+export type ProjectFeatureCategory = "frontend" | "admin";
 
 export interface ProjectTranslationItem {
   locale: string;
@@ -38,14 +40,25 @@ export interface ProjectImageItem {
   alt: string | null;
   kind: ProjectImageKind;
   sortOrder: number;
+  fromFeature?: boolean;
+}
+
+export interface ProjectFeatureImageItem {
+  id: string;
+  url: string;
+  alt: string | null;
+  showInGallery: boolean;
+  sortOrder: number;
 }
 
 export interface ProjectFeatureItem {
   id: string;
   text: string;
   kind: ProjectFeatureKind;
+  category: ProjectFeatureCategory;
   sortOrder: number;
   translations: ProjectFeatureTranslationItem[];
+  images: ProjectFeatureImageItem[];
 }
 
 export interface ProjectSummary {
@@ -86,10 +99,17 @@ type ProjectFeatureTranslationRecord = Pick<
   ProjectFeatureTranslation,
   "locale" | "text"
 >;
+type ProjectFeatureImageRecord = Pick<
+  ProjectFeatureImage,
+  "id" | "url" | "alt" | "showInGallery" | "sortOrder"
+>;
 type ProjectFeatureRecord = Pick<
   ProjectFeature,
-  "id" | "text" | "kind" | "sortOrder"
-> & { translations: ProjectFeatureTranslationRecord[] };
+  "id" | "text" | "kind" | "category" | "sortOrder"
+> & {
+  translations: ProjectFeatureTranslationRecord[];
+  images: ProjectFeatureImageRecord[];
+};
 
 type ProjectWithTags = Project & {
   tags: ProjectTagRecord[];
@@ -123,6 +143,10 @@ function toImageKind(value: string): ProjectImageKind {
 
 function toFeatureKind(value: string): ProjectFeatureKind {
   return value === "contribution" ? "contribution" : "feature";
+}
+
+function toFeatureCategory(value: string): ProjectFeatureCategory {
+  return value === "admin" ? "admin" : "frontend";
 }
 
 function bySortOrderThenId<T extends { id: string; sortOrder: number }>(
@@ -171,15 +195,29 @@ function mapImage(image: ProjectImageRecord): ProjectImageItem {
   };
 }
 
+function mapFeatureImage(
+  image: ProjectFeatureImageRecord
+): ProjectFeatureImageItem {
+  return {
+    id: image.id,
+    url: image.url,
+    alt: image.alt,
+    showInGallery: image.showInGallery,
+    sortOrder: image.sortOrder,
+  };
+}
+
 function mapFeature(feature: ProjectFeatureRecord): ProjectFeatureItem {
   return {
     id: feature.id,
     text: feature.text,
     kind: toFeatureKind(feature.kind),
+    category: toFeatureCategory(feature.category),
     sortOrder: feature.sortOrder,
     translations: [...feature.translations]
       .sort((a, b) => a.locale.localeCompare(b.locale))
       .map(mapFeatureTranslation),
+    images: [...feature.images].sort(bySortOrderThenId).map(mapFeatureImage),
   };
 }
 
@@ -297,7 +335,10 @@ export async function getProjectBySlug(
       },
       features: {
         orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-        include: { translations: true },
+        include: {
+          translations: true,
+          images: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
+        },
       },
     },
   });

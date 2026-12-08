@@ -61,6 +61,7 @@ export const ModelName = {
   ProjectImage: 'ProjectImage',
   ProjectTag: 'ProjectTag',
   ProjectFeature: 'ProjectFeature',
+  ProjectFeatureImage: 'ProjectFeatureImage',
   ProjectTranslation: 'ProjectTranslation',
   ProjectFeatureTranslation: 'ProjectFeatureTranslation',
   TimelineItem: 'TimelineItem',
@@ -228,10 +229,23 @@ export const ProjectFeatureScalarFieldEnum = {
   projectId: 'projectId',
   text: 'text',
   kind: 'kind',
+  category: 'category',
   sortOrder: 'sortOrder'
 } as const
 
 export type ProjectFeatureScalarFieldEnum = (typeof ProjectFeatureScalarFieldEnum)[keyof typeof ProjectFeatureScalarFieldEnum]
+
+
+export const ProjectFeatureImageScalarFieldEnum = {
+  id: 'id',
+  featureId: 'featureId',
+  url: 'url',
+  alt: 'alt',
+  showInGallery: 'showInGallery',
+  sortOrder: 'sortOrder'
+} as const
+
+export type ProjectFeatureImageScalarFieldEnum = (typeof ProjectFeatureImageScalarFieldEnum)[keyof typeof ProjectFeatureImageScalarFieldEnum]
 
 
 export const ProjectTranslationScalarFieldEnum = {

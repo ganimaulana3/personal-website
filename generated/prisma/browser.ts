@@ -68,6 +68,11 @@ export type ProjectTag = Prisma.ProjectTagModel
  */
 export type ProjectFeature = Prisma.ProjectFeatureModel
 /**
+ * Model ProjectFeatureImage
+ * 
+ */
+export type ProjectFeatureImage = Prisma.ProjectFeatureImageModel
+/**
  * Model ProjectTranslation
  * 
  */
