@@ -15,6 +15,7 @@ export interface TimelineItemPayload {
   title: string;
   subtitle: string;
   description: string;
+  certificateUrl: string;
   // Override per locale non-default; locale default tidak perlu di sini
   translations: Partial<
     Record<Locale, TimelineTranslationInput>

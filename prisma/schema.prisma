@@ -201,14 +201,15 @@ model ProjectFeatureTranslation {
 
 //Schema Timeline
 model TimelineItem {
-  id          String  @id @default(cuid())
-  type        String  // "career" | "education" — dipakai JourneyContent tabs
-  year        String  // "2025", "2023 - 2026"
-  title       String
-  subtitle    String?
-  description String?                  // untuk detail-journey page
-  sortOrder   Int     @default(0)
-  translations TimelineItemTranslation[]
+  id             String  @id @default(cuid())
+  type           String  // "career" | "education" — dipakai JourneyContent tabs
+  year           String  // "2025", "2023 - 2026"
+  title          String
+  subtitle       String?
+  description    String?                  // untuk detail-journey page
+  certificateUrl String?                  // URL gambar/PDF sertifikat (opsional)
+  sortOrder      Int     @default(0)
+  translations   TimelineItemTranslation[]
 }
 
 // Sama pola dengan ProfileTranslation — career/education punya teks per locale

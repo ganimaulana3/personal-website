@@ -63,6 +63,24 @@ export async function POST(request: Request) {
         );
       }
       ext = ".pdf";
+    } else if (kind === "certificate") {
+      if (file.type === "application/pdf") {
+        ext = ".pdf";
+      } else {
+        ext = AVATAR_MIME_TO_EXT[file.type] ?? "";
+        if (!ext) {
+          return NextResponse.json(
+            { error: "Format sertifikat harus JPG, PNG, WEBP, GIF, atau PDF" },
+            { status: 400 }
+          );
+        }
+      }
+      if (file.size > MAX_RESUME_BYTES) {
+        return NextResponse.json(
+          { error: "Ukuran sertifikat maksimal 10MB" },
+          { status: 400 }
+        );
+      }
     } else if (kind === "project-image" || kind === "asset-preview") {
       ext = AVATAR_MIME_TO_EXT[file.type] ?? "";
       if (!ext) {
@@ -89,7 +107,9 @@ export async function POST(request: Request) {
         ? "projects"
         : kind === "asset-preview"
           ? "assets"
-          : "profile";
+          : kind === "certificate"
+            ? "certificates"
+            : "profile";
     const filename = `${kind}-${randomUUID()}${ext}`;
     const bytes = Buffer.from(await file.arrayBuffer());
 

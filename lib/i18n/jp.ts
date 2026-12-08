@@ -132,6 +132,10 @@ export const jpDictionary = {
             career: "職務経歴", // Konsisten dengan bagian Home sebelumnya
             education: "学歴",
         },
+        viewCertificate: "証明書を見る",
+        certificateUnavailable: "証明書はまだありません",
+        certificateModalTitle: "証明書",
+        openInNewTab: "新しいタブで開く",
     },
     chat: {
         title: "AIアシスタント",

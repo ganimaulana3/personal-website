@@ -30,6 +30,7 @@ export interface TimelineItemData {
   title: string;
   subtitle: string | null;
   description: string | null;
+  certificateUrl: string | null;
   sortOrder: number;
   translations: TimelineTranslationData[];
 }
@@ -43,6 +44,7 @@ export interface TimelineItemRecord {
   title: string;
   subtitle: string | null;
   description: string | null;
+  certificateUrl: string | null;
   sortOrder: number;
   translations: {
     locale: string;
@@ -64,6 +66,7 @@ export function toTimelineItemData(item: TimelineItemRecord): TimelineItemData {
     title: item.title,
     subtitle: item.subtitle,
     description: item.description,
+    certificateUrl: item.certificateUrl,
     sortOrder: item.sortOrder,
     translations: item.translations
       .filter((t) => (locales as readonly string[]).includes(t.locale))

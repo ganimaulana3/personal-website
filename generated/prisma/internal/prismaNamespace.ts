@@ -2526,6 +2526,7 @@ export const TimelineItemScalarFieldEnum = {
   title: 'title',
   subtitle: 'subtitle',
   description: 'description',
+  certificateUrl: 'certificateUrl',
   sortOrder: 'sortOrder'
 } as const
 

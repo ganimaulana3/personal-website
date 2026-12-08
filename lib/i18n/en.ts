@@ -132,6 +132,10 @@ export const enDictionary = {
             career: "Career",
             education: "Education",
         },
+        viewCertificate: "View Certificate",
+        certificateUnavailable: "Certificate not available yet",
+        certificateModalTitle: "Certificate",
+        openInNewTab: "Open in New Tab",
     },
     chat: {
         title: "AI Assistant",

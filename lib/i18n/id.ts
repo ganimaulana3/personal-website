@@ -132,6 +132,10 @@ export const idDictionary = {
             career: "Karir",
             education: "Pendidikan",
         },
+        viewCertificate: "Lihat Sertifikat",
+        certificateUnavailable: "Sertifikat belum tersedia",
+        certificateModalTitle: "Sertifikat",
+        openInNewTab: "Buka di Tab Baru",
     },
     chat: {
         title: "Asisten AI",

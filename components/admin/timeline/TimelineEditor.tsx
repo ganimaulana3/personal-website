@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
-import { Copy, Trash2 } from "lucide-react";
+import { Copy, ExternalLink, Loader2, Trash2, Upload, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -77,6 +77,7 @@ interface TimelineDraft {
   title: string;
   subtitle: string;
   description: string;
+  certificateUrl: string;
   locales: Record<Locale, LocaleDraft>;
 }
 
@@ -104,6 +105,7 @@ function toDraft(item: TimelineItemData): TimelineDraft {
     title: item.title,
     subtitle: item.subtitle ?? "",
     description: item.description ?? "",
+    certificateUrl: item.certificateUrl ?? "",
     locales: localesDraft,
   };
 }
@@ -125,6 +127,7 @@ function toPayload(id: string, draft: TimelineDraft): TimelineItemPayload {
     title: draft.title,
     subtitle: draft.subtitle,
     description: draft.description,
+    certificateUrl: draft.certificateUrl,
     translations,
   };
 }
@@ -154,6 +157,9 @@ export function TimelineEditor({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [isUploadingCert, setIsUploadingCert] = useState(false);
+  const [certUploadError, setCertUploadError] = useState<string | null>(null);
+  const certFileInputRef = useRef<HTMLInputElement | null>(null);
   // JSON draft terakhir yang sudah tersimpan di server — baseline untuk dirty check
   const [savedJson, setSavedJson] = useState(() => draftJson(toDraft(item)));
 
@@ -284,6 +290,37 @@ export function TimelineEditor({
     onDeleted(item.id);
   }
 
+  async function handleCertificateUpload(
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setIsUploadingCert(true);
+    setCertUploadError(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("kind", "certificate");
+
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const json = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !json.url) {
+        setCertUploadError(json.error ?? "Gagal mengunggah sertifikat.");
+        return;
+      }
+      setDraft((p) => ({ ...p, certificateUrl: json.url ?? "" }));
+    } catch {
+      setCertUploadError("Terjadi kesalahan saat mengunggah sertifikat.");
+    } finally {
+      setIsUploadingCert(false);
+    }
+  }
+
   const translationCount = item.translations.length;
   const activeIsDefault = activeLocale === DEFAULT_TIMELINE_LOCALE;
 
@@ -362,6 +399,79 @@ export function TimelineEditor({
               </FieldDescription>
             </Field>
           </div>
+
+          <Field data-invalid={Boolean(certUploadError)}>
+            <FieldLabel htmlFor="tl-certificate">
+              Sertifikat (Opsional)
+            </FieldLabel>
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                id="tl-certificate"
+                value={draft.certificateUrl}
+                onChange={(e) =>
+                  setDraft((p) => ({ ...p, certificateUrl: e.target.value }))
+                }
+                placeholder="https://... atau upload gambar / PDF"
+                className="min-w-0 flex-1"
+              />
+              <input
+                ref={certFileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
+                className="hidden"
+                onChange={handleCertificateUpload}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isUploadingCert}
+                onClick={() => certFileInputRef.current?.click()}
+              >
+                {isUploadingCert ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  <Upload />
+                )}
+                {isUploadingCert ? "Mengunggah…" : "Upload"}
+              </Button>
+              {draft.certificateUrl.trim() && (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    asChild
+                  >
+                    <a
+                      href={draft.certificateUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ExternalLink />
+                      Lihat
+                    </a>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Hapus sertifikat"
+                    onClick={() =>
+                      setDraft((p) => ({ ...p, certificateUrl: "" }))
+                    }
+                  >
+                    <X />
+                  </Button>
+                </>
+              )}
+            </div>
+            <FieldError>{certUploadError}</FieldError>
+            <FieldDescription>
+              Link eksternal atau unggah file gambar (JPG/PNG/WEBP/GIF) atau PDF
+              maksimal 10MB.
+            </FieldDescription>
+          </Field>
         </FieldGroup>
 
         <Separator />

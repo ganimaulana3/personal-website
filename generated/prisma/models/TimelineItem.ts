@@ -41,6 +41,7 @@ export type TimelineItemMinAggregateOutputType = {
   title: string | null
   subtitle: string | null
   description: string | null
+  certificateUrl: string | null
   sortOrder: number | null
 }
 
@@ -51,6 +52,7 @@ export type TimelineItemMaxAggregateOutputType = {
   title: string | null
   subtitle: string | null
   description: string | null
+  certificateUrl: string | null
   sortOrder: number | null
 }
 
@@ -61,6 +63,7 @@ export type TimelineItemCountAggregateOutputType = {
   title: number
   subtitle: number
   description: number
+  certificateUrl: number
   sortOrder: number
   _all: number
 }
@@ -81,6 +84,7 @@ export type TimelineItemMinAggregateInputType = {
   title?: true
   subtitle?: true
   description?: true
+  certificateUrl?: true
   sortOrder?: true
 }
 
@@ -91,6 +95,7 @@ export type TimelineItemMaxAggregateInputType = {
   title?: true
   subtitle?: true
   description?: true
+  certificateUrl?: true
   sortOrder?: true
 }
 
@@ -101,6 +106,7 @@ export type TimelineItemCountAggregateInputType = {
   title?: true
   subtitle?: true
   description?: true
+  certificateUrl?: true
   sortOrder?: true
   _all?: true
 }
@@ -198,6 +204,7 @@ export type TimelineItemGroupByOutputType = {
   title: string
   subtitle: string | null
   description: string | null
+  certificateUrl: string | null
   sortOrder: number
   _count: TimelineItemCountAggregateOutputType | null
   _avg: TimelineItemAvgAggregateOutputType | null
@@ -231,6 +238,7 @@ export type TimelineItemWhereInput = {
   title?: Prisma.StringFilter<"TimelineItem"> | string
   subtitle?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
   description?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
+  certificateUrl?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
   sortOrder?: Prisma.IntFilter<"TimelineItem"> | number
   translations?: Prisma.TimelineItemTranslationListRelationFilter
 }
@@ -242,6 +250,7 @@ export type TimelineItemOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  certificateUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   translations?: Prisma.TimelineItemTranslationOrderByRelationAggregateInput
 }
@@ -256,6 +265,7 @@ export type TimelineItemWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"TimelineItem"> | string
   subtitle?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
   description?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
+  certificateUrl?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
   sortOrder?: Prisma.IntFilter<"TimelineItem"> | number
   translations?: Prisma.TimelineItemTranslationListRelationFilter
 }, "id">
@@ -267,6 +277,7 @@ export type TimelineItemOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  certificateUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   _count?: Prisma.TimelineItemCountOrderByAggregateInput
   _avg?: Prisma.TimelineItemAvgOrderByAggregateInput
@@ -285,6 +296,7 @@ export type TimelineItemScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"TimelineItem"> | string
   subtitle?: Prisma.StringNullableWithAggregatesFilter<"TimelineItem"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"TimelineItem"> | string | null
+  certificateUrl?: Prisma.StringNullableWithAggregatesFilter<"TimelineItem"> | string | null
   sortOrder?: Prisma.IntWithAggregatesFilter<"TimelineItem"> | number
 }
 
@@ -295,6 +307,7 @@ export type TimelineItemCreateInput = {
   title: string
   subtitle?: string | null
   description?: string | null
+  certificateUrl?: string | null
   sortOrder?: number
   translations?: Prisma.TimelineItemTranslationCreateNestedManyWithoutTimelineItemInput
 }
@@ -306,6 +319,7 @@ export type TimelineItemUncheckedCreateInput = {
   title: string
   subtitle?: string | null
   description?: string | null
+  certificateUrl?: string | null
   sortOrder?: number
   translations?: Prisma.TimelineItemTranslationUncheckedCreateNestedManyWithoutTimelineItemInput
 }
@@ -317,6 +331,7 @@ export type TimelineItemUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   translations?: Prisma.TimelineItemTranslationUpdateManyWithoutTimelineItemNestedInput
 }
@@ -328,6 +343,7 @@ export type TimelineItemUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   translations?: Prisma.TimelineItemTranslationUncheckedUpdateManyWithoutTimelineItemNestedInput
 }
@@ -339,6 +355,7 @@ export type TimelineItemCreateManyInput = {
   title: string
   subtitle?: string | null
   description?: string | null
+  certificateUrl?: string | null
   sortOrder?: number
 }
 
@@ -349,6 +366,7 @@ export type TimelineItemUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -359,6 +377,7 @@ export type TimelineItemUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -369,6 +388,7 @@ export type TimelineItemCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  certificateUrl?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -383,6 +403,7 @@ export type TimelineItemMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  certificateUrl?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -393,6 +414,7 @@ export type TimelineItemMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  certificateUrl?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -426,6 +448,7 @@ export type TimelineItemCreateWithoutTranslationsInput = {
   title: string
   subtitle?: string | null
   description?: string | null
+  certificateUrl?: string | null
   sortOrder?: number
 }
 
@@ -436,6 +459,7 @@ export type TimelineItemUncheckedCreateWithoutTranslationsInput = {
   title: string
   subtitle?: string | null
   description?: string | null
+  certificateUrl?: string | null
   sortOrder?: number
 }
 
@@ -462,6 +486,7 @@ export type TimelineItemUpdateWithoutTranslationsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -472,6 +497,7 @@ export type TimelineItemUncheckedUpdateWithoutTranslationsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -513,6 +539,7 @@ export type TimelineItemSelect<ExtArgs extends runtime.Types.Extensions.Internal
   title?: boolean
   subtitle?: boolean
   description?: boolean
+  certificateUrl?: boolean
   sortOrder?: boolean
   translations?: boolean | Prisma.TimelineItem$translationsArgs<ExtArgs>
   _count?: boolean | Prisma.TimelineItemCountOutputTypeDefaultArgs<ExtArgs>
@@ -525,6 +552,7 @@ export type TimelineItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   title?: boolean
   subtitle?: boolean
   description?: boolean
+  certificateUrl?: boolean
   sortOrder?: boolean
 }, ExtArgs["result"]["timelineItem"]>
 
@@ -535,6 +563,7 @@ export type TimelineItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   title?: boolean
   subtitle?: boolean
   description?: boolean
+  certificateUrl?: boolean
   sortOrder?: boolean
 }, ExtArgs["result"]["timelineItem"]>
 
@@ -545,10 +574,11 @@ export type TimelineItemSelectScalar = {
   title?: boolean
   subtitle?: boolean
   description?: boolean
+  certificateUrl?: boolean
   sortOrder?: boolean
 }
 
-export type TimelineItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "year" | "title" | "subtitle" | "description" | "sortOrder", ExtArgs["result"]["timelineItem"]>
+export type TimelineItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "year" | "title" | "subtitle" | "description" | "certificateUrl" | "sortOrder", ExtArgs["result"]["timelineItem"]>
 export type TimelineItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   translations?: boolean | Prisma.TimelineItem$translationsArgs<ExtArgs>
   _count?: boolean | Prisma.TimelineItemCountOutputTypeDefaultArgs<ExtArgs>
@@ -568,6 +598,7 @@ export type $TimelineItemPayload<ExtArgs extends runtime.Types.Extensions.Intern
     title: string
     subtitle: string | null
     description: string | null
+    certificateUrl: string | null
     sortOrder: number
   }, ExtArgs["result"]["timelineItem"]>
   composites: {}
@@ -999,6 +1030,7 @@ export interface TimelineItemFieldRefs {
   readonly title: Prisma.FieldRef<"TimelineItem", 'String'>
   readonly subtitle: Prisma.FieldRef<"TimelineItem", 'String'>
   readonly description: Prisma.FieldRef<"TimelineItem", 'String'>
+  readonly certificateUrl: Prisma.FieldRef<"TimelineItem", 'String'>
   readonly sortOrder: Prisma.FieldRef<"TimelineItem", 'Int'>
 }
     

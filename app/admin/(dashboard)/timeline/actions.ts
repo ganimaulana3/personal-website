@@ -58,6 +58,7 @@ export async function createTimelineItemAction(
         title: "Untitled",
         subtitle: null,
         description: null,
+        certificateUrl: null,
         sortOrder: (last?.sortOrder ?? -1) + 1,
       },
       include: { translations: true },
@@ -116,6 +117,7 @@ export async function saveTimelineItemAction(
         title: string;
         subtitle: string | null;
         description: string | null;
+        certificateUrl: string | null;
         sortOrder?: number;
       } = {
         type: payload.type,
@@ -123,6 +125,7 @@ export async function saveTimelineItemAction(
         title,
         subtitle: toNullable(payload.subtitle),
         description: toNullable(payload.description),
+        certificateUrl: toNullable(payload.certificateUrl),
       };
 
       // Pindah kategori → taruh di akhir urutan tipe baru

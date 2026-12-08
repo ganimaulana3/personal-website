@@ -4,7 +4,15 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useI18n } from "@/components/global/I18nProvider";
 import { BlurFade } from "@/components/magicui/blur-fade";
-import { ArrowRight, Briefcase, GraduationCap } from 'lucide-react';
+import { ArrowRight, Award, Briefcase, ExternalLink, GraduationCap } from 'lucide-react';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
 import {
     formatTimelineYear,
     resolveTimelineText,
@@ -25,6 +33,18 @@ interface DisplayItem {
     year: string;
     title: string;
     subtitle: string;
+    certificateUrl: string | null;
+}
+
+interface CertificatePreview {
+    title: string;
+    subtitle: string;
+    url: string;
+}
+
+function isPdfUrl(url: string): boolean {
+    const clean = url.split(/[?#]/)[0]?.toLowerCase() ?? "";
+    return clean.endsWith(".pdf");
 }
 
 export default function JourneyContent({ activeTab, onTabChange, items: timelineItems }: JourneyFilterTabsProps) {
@@ -32,6 +52,7 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
 
     // State internal jika komponen digunakan tanpa state dari parent (uncontrolled)
     const [internalTab, setInternalTab] = useState<JourneyCategory>('experience');
+    const [selectedCertificate, setSelectedCertificate] = useState<CertificatePreview | null>(null);
     const currentTab = activeTab ?? internalTab;
 
     const handleSelect = (tab: JourneyCategory) => {
@@ -72,6 +93,7 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
             year: item.year,
             title: resolveTimelineText(item, locale, "title") ?? "",
             subtitle: resolveTimelineText(item, locale, "subtitle") ?? "",
+            certificateUrl: item.certificateUrl,
         }));
 
     return (
@@ -147,23 +169,49 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
                         ) : (
                         <div className="relative ml-2 space-y-3 border-l-2 border-brand/30 pl-5">
                             {items.map((item) => (
-                                <Link
+                                <div
                                     key={item.key}
-                                    href={item.href}
-                                    className="group relative block rounded-lg px-3 py-2 -mx-3 transition-colors duration-300 hover:bg-brand/5 dark:hover:bg-brand/10"
+                                    className="group relative rounded-lg px-3 py-2 -mx-3 transition-colors duration-300 hover:bg-brand/5 dark:hover:bg-brand/10"
                                 >
-                                    <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full bg-brand ring-4 ring-white transition-transform duration-300 group-hover:scale-125 dark:bg-brand-soft dark:ring-surface" />
-                                    <div className="flex items-start justify-between gap-2">
-                                        <div>
-                                            <p className="text-xs text-slate-500 dark:text-mist">{formatTimelineYear(item.year, locale)}</p>
-                                            <h3 className="mt-0.5 text-sm font-semibold text-slate-900 transition-colors duration-300 group-hover:text-brand dark:text-white dark:group-hover:text-brand-soft">
-                                                {item.title}
-                                            </h3>
-                                            <p className="text-xs italic text-slate-500 dark:text-mist">{item.subtitle}</p>
+                                    <span className="absolute -left-[27px] top-3.5 h-3 w-3 rounded-full bg-brand ring-4 ring-white transition-transform duration-300 group-hover:scale-125 dark:bg-brand-soft dark:ring-surface" />
+                                    <Link href={item.href} className="block">
+                                        <div className="flex items-start justify-between gap-2">
+                                            <div>
+                                                <p className="text-xs text-slate-500 dark:text-mist">{formatTimelineYear(item.year, locale)}</p>
+                                                <h3 className="mt-0.5 text-sm font-semibold text-slate-900 transition-colors duration-300 group-hover:text-brand dark:text-white dark:group-hover:text-brand-soft">
+                                                    {item.title}
+                                                </h3>
+                                                <p className="text-xs italic text-slate-500 dark:text-mist">{item.subtitle}</p>
+                                            </div>
+                                            <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100 group-hover:text-brand dark:text-slate-600" />
                                         </div>
-                                        <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100 group-hover:text-brand dark:text-slate-600" />
-                                    </div>
-                                </Link>
+                                    </Link>
+                                    {currentTab === 'experience' && (
+                                        <div className="mt-2.5">
+                                            <button
+                                                type="button"
+                                                disabled={!item.certificateUrl}
+                                                title={!item.certificateUrl ? dict.journey.certificateUnavailable : undefined}
+                                                onClick={() => {
+                                                    if (!item.certificateUrl) return;
+                                                    setSelectedCertificate({
+                                                        title: item.title,
+                                                        subtitle: item.subtitle,
+                                                        url: item.certificateUrl,
+                                                    });
+                                                }}
+                                                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all duration-200 ${
+                                                    item.certificateUrl
+                                                        ? 'cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-brand/40 hover:text-brand dark:border-line dark:bg-surface-2 dark:text-slate-200 dark:hover:border-brand-soft/40 dark:hover:text-brand-soft'
+                                                        : 'cursor-not-allowed border-slate-200/70 bg-slate-50 text-slate-400 opacity-60 dark:border-line/60 dark:bg-surface-2/40 dark:text-mist/50'
+                                                }`}
+                                            >
+                                                <Award className="h-3.5 w-3.5 text-brand dark:text-brand-soft" />
+                                                <span>{dict.journey.viewCertificate}</span>
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
                             ))}
                         </div>
                         )}
@@ -171,6 +219,57 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
                     </BlurFade>
                 </div>
             </div>
+
+            <Dialog
+                open={Boolean(selectedCertificate)}
+                onOpenChange={(open) => {
+                    if (!open) setSelectedCertificate(null);
+                }}
+            >
+                <DialogContent className="sm:max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>
+                            {dict.journey.certificateModalTitle} — {selectedCertificate?.title}
+                        </DialogTitle>
+                        {selectedCertificate?.subtitle && (
+                            <DialogDescription>{selectedCertificate.subtitle}</DialogDescription>
+                        )}
+                    </DialogHeader>
+
+                    {selectedCertificate && (
+                        <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 dark:border-line dark:bg-surface-2">
+                            {isPdfUrl(selectedCertificate.url) ? (
+                                <iframe
+                                    src={selectedCertificate.url}
+                                    title={selectedCertificate.title}
+                                    className="h-[65vh] w-full"
+                                />
+                            ) : (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                    src={selectedCertificate.url}
+                                    alt={`${dict.journey.certificateModalTitle} ${selectedCertificate.title}`}
+                                    className="max-h-[65vh] w-full object-contain"
+                                />
+                            )}
+                        </div>
+                    )}
+
+                    <DialogFooter>
+                        {selectedCertificate && (
+                            <a
+                                href={selectedCertificate.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-brand/90"
+                            >
+                                <ExternalLink className="h-3.5 w-3.5" />
+                                <span>{dict.journey.openInNewTab}</span>
+                            </a>
+                        )}
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }
