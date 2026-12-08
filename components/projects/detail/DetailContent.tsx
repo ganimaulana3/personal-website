@@ -687,7 +687,6 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                             key={image.id}
                                             type="button"
                                             onClick={() => {
-                                                setFeatureViewer(null);
                                                 openLightbox({
                                                     id: image.id,
                                                     url: image.url,
@@ -696,15 +695,15 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                                     sortOrder: 0,
                                                 });
                                             }}
-                                            className="group relative h-[60vh] w-auto shrink-0 cursor-zoom-in"
+                                            className="group relative aspect-video h-[60vh] shrink-0 cursor-zoom-in overflow-hidden rounded-lg"
                                             aria-label="Perbesar gambar"
                                         >
                                             <Image
                                                 src={image.url}
                                                 alt={image.alt ?? featureViewer.title}
-                                                width={1280}
-                                                height={800}
-                                                className="h-full w-auto rounded-lg object-contain"
+                                                fill
+                                                className="object-cover object-top"
+                                                sizes="(max-width: 1024px) 90vw, 1024px"
                                             />
                                         </button>
                                     ))}
@@ -808,7 +807,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                 role="dialog"
                                 aria-modal="true"
                                 onClick={() => setSelectedImage(null)}
-                                className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-2 backdrop-blur-md dark:bg-ink-950/85 sm:p-4"
+                                className={`fixed inset-0 flex items-center justify-center bg-slate-900/70 p-2 backdrop-blur-md dark:bg-ink-950/85 sm:p-4 ${featureViewer ? "z-[70]" : "z-50"}`}
                             >
                                 <div
                                     onClick={(e) => e.stopPropagation()}
