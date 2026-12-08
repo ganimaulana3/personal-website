@@ -331,8 +331,8 @@ export default function ChatContent() {
 
 
               {/* AI Assistant Pill Badge */}
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-4 py-1.5 text-xs font-medium text-brand backdrop-blur-md dark:border-brand/35 dark:bg-[#1B1635]/80 dark:text-slate-200 dark:shadow-[0_0_20px_rgba(124,93,250,0.22)]">
-                <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_8px_#7C5DFA] dark:bg-brand-soft dark:shadow-[0_0_8px_#8E75FF]" />
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-4 py-1.5 text-xs font-medium text-brand backdrop-blur-md dark:border-brand/35 dark:bg-[#162838]/80 dark:text-slate-200 dark:shadow-[0_0_20px_rgba(6,182,212,0.22)]">
+                <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_8px_#06B6D4] dark:bg-brand-soft dark:shadow-[0_0_8px_#22D3EE]" />
                 <span>AI Assistant</span>
               </div>
 
@@ -350,7 +350,7 @@ export default function ChatContent() {
                 </span>
                 <span className="mt-1 block">
                   Ask{" "}
-                  <span className="bg-gradient-to-r from-brand via-brand-soft to-[#C4B5FD] bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-brand via-brand-soft to-[#A5F3FC] bg-clip-text text-transparent">
                     Me Anything
                   </span>
                 </span>
@@ -363,10 +363,10 @@ export default function ChatContent() {
               </p>
 
               {/* Glowing Accent Divider */}
-              <div className="mx-auto mt-5 h-[3px] w-14 rounded-full bg-gradient-to-r from-brand/20 via-brand-soft to-brand/20 shadow-[0_0_12px_rgba(142,117,255,0.75)]" />
+              <div className="mx-auto mt-5 h-[3px] w-14 rounded-full bg-gradient-to-r from-brand/20 via-brand-soft to-brand/20 shadow-[0_0_12px_rgba(34,211,238,0.75)]" />
 
               {/* Suggested Prompts Card */}
-              <div className="mt-6 w-full rounded-3xl border border-slate-200/90 bg-white/85 p-4 shadow-sm backdrop-blur-xl dark:border-brand/20 dark:bg-[#141126]/75 dark:shadow-[0_12px_40px_rgba(0,0,0,0.4)] sm:p-5">
+              <div className="mt-6 w-full rounded-3xl border border-slate-200/90 bg-white/85 p-4 shadow-sm backdrop-blur-xl dark:border-brand/20 dark:bg-[#0F1D29]/75 dark:shadow-[0_12px_40px_rgba(0,0,0,0.4)] sm:p-5">
                 <div className="mb-3.5 flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-white">
                   <Sparkles className="h-4 w-4 text-brand dark:text-brand-soft" />
                   <span>
@@ -388,7 +388,7 @@ export default function ChatContent() {
                         key={item.id}
                         type="button"
                         onClick={() => sendMessage(item.label)}
-                        className={`group flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-left text-xs font-medium text-slate-700 transition-all duration-200 hover:border-brand/40 hover:bg-brand/5 hover:text-slate-900 active:scale-[0.98] dark:border-brand/20 dark:bg-[#1E1A36]/80 dark:text-slate-200 dark:hover:border-brand-soft/60 dark:hover:bg-[#282247] dark:hover:text-white sm:px-4 sm:py-2.5 sm:text-[13px] ${isCentered ? "col-span-2 mx-auto w-fit px-4" : "w-full"
+                        className={`group flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-left text-xs font-medium text-slate-700 transition-all duration-200 hover:border-brand/40 hover:bg-brand/5 hover:text-slate-900 active:scale-[0.98] dark:border-brand/20 dark:bg-[#162838]/80 dark:text-slate-200 dark:hover:border-brand-soft/60 dark:hover:bg-[#1F364B] dark:hover:text-white sm:px-4 sm:py-2.5 sm:text-[13px] ${isCentered ? "col-span-2 mx-auto w-fit px-4" : "w-full"
                           }`}
                       >
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand transition-colors group-hover:bg-brand/20 dark:bg-brand/15 dark:text-brand-soft">
@@ -411,15 +411,15 @@ export default function ChatContent() {
               className="flex flex-1 flex-col pt-2"
             >
               {/* Active Chat Header */}
-              <div className="mb-4 flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-2.5 backdrop-blur-xl dark:border-brand/20 dark:bg-[#141126]/75">
+              <div className="mb-4 flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-2.5 backdrop-blur-xl dark:border-brand/20 dark:bg-[#0F1D29]/75">
                 <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
-                  <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_8px_#7C5DFA] dark:bg-brand-soft dark:shadow-[0_0_8px_#8E75FF]" />
+                  <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_8px_#06B6D4] dark:bg-brand-soft dark:shadow-[0_0_8px_#22D3EE]" />
                   <span>AI Assistant</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:border-brand/25 dark:bg-[#1E1A36] dark:text-slate-300 dark:hover:bg-[#282247] dark:hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:border-brand/25 dark:bg-[#162838] dark:text-slate-300 dark:hover:bg-[#1F364B] dark:hover:text-white"
                 >
                   <RotateCcw className="h-3 w-3" />
                   <span>Reset</span>
@@ -447,7 +447,7 @@ export default function ChatContent() {
                     <div
                       className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${msg.role === "user"
                         ? "rounded-br-sm bg-brand text-white shadow-md shadow-brand/25"
-                        : "rounded-bl-sm border border-slate-200/80 bg-white/90 text-slate-700 backdrop-blur-md dark:border-brand/20 dark:bg-[#16132B]/85 dark:text-slate-200"
+                        : "rounded-bl-sm border border-slate-200/80 bg-white/90 text-slate-700 backdrop-blur-md dark:border-brand/20 dark:bg-[#162838]/85 dark:text-slate-200"
                         }`}
                     >
                       {msg.role === "assistant" ? (
@@ -561,7 +561,7 @@ export default function ChatContent() {
                     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-brand/30 bg-brand/15 text-brand dark:text-brand-soft">
                       <Sparkles className="h-4 w-4" />
                     </div>
-                    <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-md dark:border-brand/20 dark:bg-[#16132B]/85">
+                    <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-md dark:border-brand/20 dark:bg-[#162838]/85">
                       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-soft [animation-delay:-0.3s]" />
                       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-soft [animation-delay:-0.15s]" />
                       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-soft" />
@@ -585,7 +585,7 @@ export default function ChatContent() {
           <div className="mx-auto w-full max-w-xl">
             <form
               onSubmit={handleSubmit}
-              className="relative flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 pl-4 shadow-md transition-all focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 dark:border-brand/40 dark:bg-[#16132B]/90 dark:shadow-[0_0_28px_rgba(124,93,250,0.22)] dark:focus-within:border-brand-soft dark:focus-within:shadow-[0_0_32px_rgba(142,117,255,0.4)]"
+              className="relative flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 pl-4 shadow-md transition-all focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 dark:border-brand/40 dark:bg-[#162838]/90 dark:shadow-[0_0_28px_rgba(6,182,212,0.22)] dark:focus-within:border-brand-soft dark:focus-within:shadow-[0_0_32px_rgba(34,211,238,0.4)]"
             >
               <Sparkles className="h-4 w-4 shrink-0 text-brand dark:text-brand-soft" />
               <input
@@ -601,7 +601,7 @@ export default function ChatContent() {
                 type="submit"
                 disabled={!input.trim() || isTyping}
                 aria-label="Kirim pesan"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_0_16px_rgba(124,93,250,0.5)] transition-all hover:bg-brand-soft active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_0_16px_rgba(6,182,212,0.5)] transition-all hover:bg-brand-soft active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
               </button>
