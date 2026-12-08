@@ -386,7 +386,7 @@ export default function ProjectsContent({
 
                             {/* Bagian Kanan: Tombol Contact Me */}
                             <a
-                                href="/contact"
+                                href="/chat"
                                 className="group inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-ink-950 sm:gap-2 sm:px-5 sm:py-2.5"
                             >
                                 <span>{dict.projects.cta.button}</span>

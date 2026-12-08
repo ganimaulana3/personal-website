@@ -306,7 +306,7 @@ export default function AboutContent({
             <BlurFade delay={0.4}>
             <div className="relative z-10 mt-8 md:mt-12">
                 <a
-                    href="#contact"
+                    href="/chat"
                     className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-lg backdrop-blur-md transition-all duration-300 hover:border-brand/60 dark:border-line dark:bg-surface/90 dark:hover:border-brand-soft/60 sm:p-6"
                 >
                     {/* Efek gradasi pendaran ungu di sisi kiri banner (sesuai referensi) */}
