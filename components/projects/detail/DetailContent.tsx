@@ -163,6 +163,26 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
             pickByLocale(feature.translations, locale)?.text ?? feature.text,
     }));
     const keyFeatures = keyFeatureItems.map((feature) => feature.text);
+    const featureGroups = (() => {
+        const groups = new Map<
+            string,
+            {
+                category: (typeof keyFeatureItems)[number]["category"];
+                items: typeof keyFeatureItems;
+            }
+        >();
+        for (const feature of keyFeatureItems) {
+            const key = feature.category?.id ?? "__none";
+            const group = groups.get(key) ?? { category: feature.category, items: [] };
+            group.items.push(feature);
+            groups.set(key, group);
+        }
+        return [...groups.values()].sort(
+            (a, b) =>
+                (a.category?.sortOrder ?? Number.MAX_SAFE_INTEGER) -
+                (b.category?.sortOrder ?? Number.MAX_SAFE_INTEGER)
+        );
+    })();
     const baseGalleryImages =
         project.gallery.length > 0 ? project.gallery : project.mockups;
     const featureGalleryImages: ProjectImageItem[] = keyFeatureItems
@@ -546,23 +566,15 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                     </button>
                                 </div>
                                 <div className="space-y-6 overflow-y-auto px-5 py-5">
-                                    {(
-                                        [
-                                            ["frontend", "Frontend"],
-                                            ["admin", "Admin"],
-                                        ] as const
-                                    ).map(([category, label]) => {
-                                        const items = keyFeatureItems.filter(
-                                            (feature) => feature.category === category
-                                        );
-                                        if (items.length === 0) return null;
-                                        return (
-                                            <div key={category}>
+                                    {featureGroups.map((group) => (
+                                        <div key={group.category?.id ?? "__none"}>
+                                            {group.category && (
                                                 <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-mist">
-                                                    {label}
+                                                    {group.category.label}
                                                 </h4>
-                                                <ul className="space-y-3.5">
-                                                    {items.map((feature, index) => (
+                                            )}
+                                            <ul className="space-y-3.5">
+                                                {group.items.map((feature, index) => (
                                                         <li
                                                             key={`${feature.id}-${index}`}
                                                             className="flex items-start gap-3.5"
@@ -597,11 +609,10 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
                                                                 )}
                                                             </div>
                                                         </li>
-                                                    ))}
-                                                </ul>
-                                            </div>
-                                        );
-                                    })}
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
                         </div>

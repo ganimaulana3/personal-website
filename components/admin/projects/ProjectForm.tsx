@@ -22,6 +22,7 @@ import type {
   ProjectImageInput,
   ProjectTagInput,
   ProjectFeatureInput,
+  ProjectFeatureCategoryInput,
 } from "@/app/admin/(dashboard)/projects/types";
 import { ContentSection } from "./ContentSection";
 import { MediaSection } from "./MediaSection";
@@ -33,6 +34,7 @@ import { TranslationsSection } from "./TranslationsSection";
 interface ProjectFormProps {
   initialData: ProjectFormPayload;
   tagSuggestions?: string[];
+  featureCategories?: ProjectFeatureCategoryInput[];
 }
 
 function snapshot(form: ProjectFormPayload) {
@@ -51,7 +53,7 @@ function snapshot(form: ProjectFormPayload) {
   });
 }
 
-export function ProjectForm({ initialData, tagSuggestions = [] }: ProjectFormProps) {
+export function ProjectForm({ initialData, tagSuggestions = [], featureCategories = [] }: ProjectFormProps) {
   const router = useRouter();
   const [form, setForm] = React.useState<ProjectFormPayload>(initialData);
   const [baseline, setBaseline] = React.useState(() => snapshot(initialData));
@@ -255,7 +257,11 @@ export function ProjectForm({ initialData, tagSuggestions = [] }: ProjectFormPro
             </TabsContent>
 
             <TabsContent value="features" className="mt-4">
-              <FeaturesSection features={form.features} onChange={setFeatures} />
+              <FeaturesSection
+                features={form.features}
+                onChange={setFeatures}
+                categories={featureCategories}
+              />
             </TabsContent>
 
             <TabsContent value="translations" className="mt-4">

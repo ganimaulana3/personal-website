@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import type {
   Project,
   ProjectFeature,
+  ProjectFeatureCategory,
   ProjectFeatureImage,
   ProjectFeatureTranslation,
   ProjectImage,
@@ -13,7 +14,6 @@ import { prisma } from "@/lib/prisma";
 export type ProjectCategory = "web" | "mobile" | "others";
 export type ProjectImageKind = "mockup" | "gallery";
 export type ProjectFeatureKind = "feature" | "contribution";
-export type ProjectFeatureCategory = "frontend" | "admin";
 
 export interface ProjectTranslationItem {
   locale: string;
@@ -51,11 +51,19 @@ export interface ProjectFeatureImageItem {
   sortOrder: number;
 }
 
+export interface ProjectFeatureCategoryItem {
+  id: string;
+  slug: string;
+  label: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
 export interface ProjectFeatureItem {
   id: string;
   text: string;
   kind: ProjectFeatureKind;
-  category: ProjectFeatureCategory;
+  category: ProjectFeatureCategoryItem | null;
   sortOrder: number;
   translations: ProjectFeatureTranslationItem[];
   images: ProjectFeatureImageItem[];
@@ -103,12 +111,17 @@ type ProjectFeatureImageRecord = Pick<
   ProjectFeatureImage,
   "id" | "url" | "alt" | "showInGallery" | "sortOrder"
 >;
+type ProjectFeatureCategoryRecord = Pick<
+  ProjectFeatureCategory,
+  "id" | "slug" | "label" | "sortOrder" | "isActive"
+>;
 type ProjectFeatureRecord = Pick<
   ProjectFeature,
-  "id" | "text" | "kind" | "category" | "sortOrder"
+  "id" | "text" | "kind" | "categoryId" | "sortOrder"
 > & {
   translations: ProjectFeatureTranslationRecord[];
   images: ProjectFeatureImageRecord[];
+  category: ProjectFeatureCategoryRecord | null;
 };
 
 type ProjectWithTags = Project & {
@@ -145,8 +158,17 @@ function toFeatureKind(value: string): ProjectFeatureKind {
   return value === "contribution" ? "contribution" : "feature";
 }
 
-function toFeatureCategory(value: string): ProjectFeatureCategory {
-  return value === "admin" ? "admin" : "frontend";
+function mapFeatureCategory(
+  category: ProjectFeatureCategoryRecord | null
+): ProjectFeatureCategoryItem | null {
+  if (!category) return null;
+  return {
+    id: category.id,
+    slug: category.slug,
+    label: category.label,
+    sortOrder: category.sortOrder,
+    isActive: category.isActive,
+  };
 }
 
 function bySortOrderThenId<T extends { id: string; sortOrder: number }>(
@@ -212,7 +234,7 @@ function mapFeature(feature: ProjectFeatureRecord): ProjectFeatureItem {
     id: feature.id,
     text: feature.text,
     kind: toFeatureKind(feature.kind),
-    category: toFeatureCategory(feature.category),
+    category: mapFeatureCategory(feature.category),
     sortOrder: feature.sortOrder,
     translations: [...feature.translations]
       .sort((a, b) => a.locale.localeCompare(b.locale))
@@ -309,6 +331,22 @@ export async function getPublishedProjectSlugs(): Promise<string[]> {
   return projects.map((project) => project.slug);
 }
 
+export async function getProjectFeatureCategories(): Promise<
+  ProjectFeatureCategoryItem[]
+> {
+  "use cache";
+  cacheLife("days");
+  cacheTag("project-feature-categories");
+
+  const categories = await prisma.projectFeatureCategory.findMany({
+    orderBy: [{ sortOrder: "asc" }, { label: "asc" }],
+  });
+
+  return categories.map(mapFeatureCategory).filter(
+    (c): c is ProjectFeatureCategoryItem => c !== null
+  );
+}
+
 export async function getPublishedProjectCount(): Promise<number> {
   "use cache";
   cacheLife("days");
@@ -338,6 +376,7 @@ export async function getProjectBySlug(
         include: {
           translations: true,
           images: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
+          category: true,
         },
       },
     },

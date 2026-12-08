@@ -92,6 +92,11 @@ export type ProjectTag = Prisma.ProjectTagModel
  */
 export type ProjectFeature = Prisma.ProjectFeatureModel
 /**
+ * Model ProjectFeatureCategory
+ * 
+ */
+export type ProjectFeatureCategory = Prisma.ProjectFeatureCategoryModel
+/**
  * Model ProjectFeatureImage
  * 
  */

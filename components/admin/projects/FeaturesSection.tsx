@@ -16,6 +16,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useRouter } from "next/navigation";
 import {
   GripVertical,
   ImagePlus,
@@ -31,8 +32,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "cn";
 import { locales, type Locale } from "@/lib/i18n";
 import { uploadProjectImage } from "./useImageUpload";
+import {
+  createFeatureCategoryAction,
+  deleteFeatureCategoryAction,
+} from "@/app/admin/(dashboard)/projects/actions";
 import type {
-  ProjectFeatureCategory,
+  ProjectFeatureCategoryInput,
   ProjectFeatureImageInput,
   ProjectFeatureInput,
   ProjectFeatureKind,
@@ -41,6 +46,7 @@ import type {
 interface FeaturesSectionProps {
   features: ProjectFeatureInput[];
   onChange: (updater: (prev: ProjectFeatureInput[]) => ProjectFeatureInput[]) => void;
+  categories?: ProjectFeatureCategoryInput[];
 }
 
 let keyCounter = 0;
@@ -303,18 +309,51 @@ function SortableFeatureItem({
   );
 }
 
-const FEATURE_CATEGORIES: { value: ProjectFeatureCategory; label: string }[] = [
-  { value: "frontend", label: "Frontend" },
-  { value: "admin", label: "Admin" },
-];
+const UNCATEGORIZED_TAB = "__uncategorized";
 
-export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
+export function FeaturesSection({ features, onChange, categories = [] }: FeaturesSectionProps) {
+  const router = useRouter();
   const [activeKind, setActiveKind] = React.useState<ProjectFeatureKind>("feature");
-  const [activeCategory, setActiveCategory] = React.useState<ProjectFeatureCategory>("frontend");
+  const [activeCategoryTab, setActiveCategoryTab] = React.useState<string>(
+    () => categories[0]?.id ?? UNCATEGORIZED_TAB
+  );
   const [activeLocale, setActiveLocale] = React.useState<Locale>("id");
   const [translating, setTranslating] = React.useState(false);
   const [translateError, setTranslateError] = React.useState<string | null>(null);
+  const [categoryError, setCategoryError] = React.useState<string | null>(null);
+  const [newCategoryLabel, setNewCategoryLabel] = React.useState("");
+  const [addingCategory, setAddingCategory] = React.useState(false);
+  const [categoryBusy, setCategoryBusy] = React.useState(false);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+
+  // Tab "__uncategorized" menampung feature tanpa kategori / kategori tak dikenal
+  const hasUncategorized = React.useMemo(
+    () =>
+      features.some(
+        (f) =>
+          f.kind === "feature" &&
+          (!f.categoryId || !categories.some((c) => c.id === f.categoryId))
+      ),
+    [features, categories]
+  );
+
+  const categoryTabExists =
+    activeCategoryTab === UNCATEGORIZED_TAB
+      ? hasUncategorized || categories.length === 0
+      : categories.some((c) => c.id === activeCategoryTab);
+  const effectiveCategoryTab = categoryTabExists
+    ? activeCategoryTab
+    : UNCATEGORIZED_TAB;
+
+  const categoryKeyOf = React.useCallback(
+    (f: ProjectFeatureInput): string => {
+      if (f.categoryId && categories.some((c) => c.id === f.categoryId)) {
+        return f.categoryId;
+      }
+      return UNCATEGORIZED_TAB;
+    },
+    [categories]
+  );
 
   const kindFeatures = React.useMemo(
     () =>
@@ -322,25 +361,74 @@ export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
         .filter(
           (f) =>
             f.kind === activeKind &&
-            (activeKind !== "feature" || f.category === activeCategory)
+            (activeKind !== "feature" || categoryKeyOf(f) === effectiveCategoryTab)
         )
         .sort((a, b) => a.sortOrder - b.sortOrder),
-    [features, activeKind, activeCategory]
+    [features, activeKind, effectiveCategoryTab, categoryKeyOf]
   );
 
-  const counts = React.useMemo(
-    () => ({
+  const counts = React.useMemo(() => {
+    const featureCounts: Record<string, number> = {};
+    let uncategorized = 0;
+    for (const f of features) {
+      if (f.kind !== "feature") continue;
+      const key = categoryKeyOf(f);
+      featureCounts[key] = (featureCounts[key] ?? 0) + 1;
+    }
+    uncategorized = featureCounts[UNCATEGORIZED_TAB] ?? 0;
+    return {
       feature: features.filter((f) => f.kind === "feature").length,
       contribution: features.filter((f) => f.kind === "contribution").length,
-      frontend: features.filter(
-        (f) => f.kind === "feature" && f.category === "frontend"
-      ).length,
-      admin: features.filter(
-        (f) => f.kind === "feature" && f.category === "admin"
-      ).length,
-    }),
-    [features]
-  );
+      byCategory: featureCounts,
+      uncategorized,
+    };
+  }, [features, categoryKeyOf]);
+
+  async function handleCreateCategory() {
+    const label = newCategoryLabel.trim();
+    if (!label || categoryBusy) return;
+    setCategoryBusy(true);
+    setCategoryError(null);
+    try {
+      const result = await createFeatureCategoryAction(label);
+      if (result.ok && result.id) {
+        setNewCategoryLabel("");
+        setAddingCategory(false);
+        setActiveCategoryTab(result.id);
+        router.refresh();
+      } else {
+        setCategoryError(result.error ?? "Gagal membuat kategori.");
+      }
+    } finally {
+      setCategoryBusy(false);
+    }
+  }
+
+  async function handleDeleteCategory() {
+    if (activeCategoryTab === UNCATEGORIZED_TAB || categoryBusy) return;
+    const category = categories.find((c) => c.id === activeCategoryTab);
+    if (!category) return;
+    if (
+      !window.confirm(
+        `Hapus kategori "${category.label}"? Feature di dalamnya harus dipindah dulu.`
+      )
+    ) {
+      return;
+    }
+    setCategoryBusy(true);
+    setCategoryError(null);
+    try {
+      const result = await deleteFeatureCategoryAction(activeCategoryTab);
+      if (result.ok) {
+        setActiveCategoryTab(categories.find((c) => c.id !== activeCategoryTab)?.id ?? UNCATEGORIZED_TAB);
+        router.refresh();
+      } else {
+        setCategoryError(result.error ?? "Gagal menghapus kategori.");
+      }
+    } finally {
+      setCategoryBusy(false);
+    }
+  }
 
   function addFeature() {
     onChange((prev) => [
@@ -349,7 +437,10 @@ export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
         clientKey: nextKey(),
         text: "",
         kind: activeKind,
-        category: activeKind === "feature" ? activeCategory : "frontend",
+        categoryId:
+          activeKind === "feature" && effectiveCategoryTab !== UNCATEGORIZED_TAB
+            ? effectiveCategoryTab
+            : null,
         sortOrder: Number.MAX_SAFE_INTEGER,
         translations: {},
         images: [],
@@ -449,7 +540,7 @@ export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
       .filter(
         (f) =>
           f.kind === activeKind &&
-          (activeKind !== "feature" || f.category === activeCategory)
+          (activeKind !== "feature" || categoryKeyOf(f) === effectiveCategoryTab)
       )
       .sort((a, b) => a.sortOrder - b.sortOrder);
     const oldIndex = current.findIndex((f) => f.clientKey === active.id);
@@ -463,7 +554,7 @@ export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
       prev.map((f) => {
         if (
           f.kind !== activeKind ||
-          (activeKind === "feature" && f.category !== activeCategory)
+          (activeKind === "feature" && categoryKeyOf(f) !== effectiveCategoryTab)
         ) {
           return f;
         }
@@ -503,22 +594,89 @@ export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
           </button>
         </div>
         {activeKind === "feature" && (
-          <div className="flex gap-1 rounded-lg bg-muted p-1">
-            {FEATURE_CATEGORIES.map((cat) => (
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg bg-muted p-1">
+              {categories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setActiveCategoryTab(cat.id)}
+                  className={cn(
+                    "rounded-md px-3 py-1 text-sm font-medium transition-colors",
+                    activeCategoryTab === cat.id
+                      ? "bg-background text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {cat.label} ({counts.byCategory[cat.id] ?? 0})
+                </button>
+              ))}
+              {(hasUncategorized || categories.length === 0) && (
+                <button
+                  type="button"
+                  onClick={() => setActiveCategoryTab(UNCATEGORIZED_TAB)}
+                  className={cn(
+                    "rounded-md px-3 py-1 text-sm font-medium transition-colors",
+                    activeCategoryTab === UNCATEGORIZED_TAB
+                      ? "bg-background text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  Lainnya ({counts.uncategorized})
+                </button>
+              )}
               <button
-                key={cat.value}
                 type="button"
-                onClick={() => setActiveCategory(cat.value)}
-                className={cn(
-                  "rounded-md px-3 py-1 text-sm font-medium transition-colors",
-                  activeCategory === cat.value
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
+                onClick={() => setAddingCategory((v) => !v)}
+                className="rounded-md px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                title="Tambah kategori"
               >
-                {cat.label} ({counts[cat.value]})
+                +
               </button>
-            ))}
+              {activeCategoryTab !== UNCATEGORIZED_TAB && categoryTabExists && (
+                <button
+                  type="button"
+                  onClick={handleDeleteCategory}
+                  disabled={categoryBusy}
+                  className="rounded-md px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50"
+                  title="Hapus kategori"
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              )}
+            </div>
+            {addingCategory && (
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={newCategoryLabel}
+                  onChange={(e) => setNewCategoryLabel(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleCreateCategory();
+                    }
+                  }}
+                  placeholder="Nama kategori baru, mis. Backend"
+                  className="h-8 flex-1 rounded-md border border-input bg-background px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleCreateCategory}
+                  disabled={categoryBusy || !newCategoryLabel.trim()}
+                >
+                  {categoryBusy ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    "Simpan"
+                  )}
+                </Button>
+              </div>
+            )}
+            {categoryError && (
+              <p className="text-xs text-destructive">{categoryError}</p>
+            )}
           </div>
         )}
         <div className="flex items-center gap-2">
@@ -587,7 +745,9 @@ export function FeaturesSection({ features, onChange }: FeaturesSectionProps) {
           <Button type="button" variant="outline" size="sm" onClick={addFeature}>
             <Plus className="size-4" />
             Add {activeKind === "feature"
-              ? FEATURE_CATEGORIES.find((c) => c.value === activeCategory)?.label ?? "Feature"
+              ? effectiveCategoryTab === UNCATEGORIZED_TAB
+                ? "Feature"
+                : (categories.find((c) => c.id === effectiveCategoryTab)?.label ?? "Feature")
               : "Contribution"}
           </Button>
           <Button

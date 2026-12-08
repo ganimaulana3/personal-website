@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
+import { slugify } from "@/components/admin/projects/slugify";
 import {
   PROJECT_TRANSLATION_LOCALES,
   toFeatureTranslationsMap,
@@ -19,7 +20,6 @@ const CATEGORIES: ProjectCategory[] = ["web", "mobile", "others"];
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const IMAGE_KINDS = new Set(["mockup", "gallery"]);
 const FEATURE_KINDS = new Set(["feature", "contribution"]);
-const FEATURE_CATEGORIES = new Set(["frontend", "admin"]);
 
 function toNullable(value: string | null | undefined): string | null {
   const trimmed = (value ?? "").trim();
@@ -125,7 +125,7 @@ function cleanFeatures(features: ProjectFeatureInput[]) {
       id: f.id,
       text: f.text.trim(),
       kind: FEATURE_KINDS.has(f.kind) ? f.kind : "feature",
-      category: FEATURE_CATEGORIES.has(f.category) ? f.category : "frontend",
+      categoryId: f.categoryId ?? null,
       sortOrder: index,
       translations: f.translations,
       images: cleanFeatureImages(f.images),
@@ -160,6 +160,18 @@ export async function saveProjectAction(
     return tags.findIndex((x) => x.name.toLowerCase() === key) === i;
   });
   const features = cleanFeatures(v.features);
+
+  // Validasi categoryId terhadap kategori yang ada
+  const validCategoryIds = new Set(
+    (
+      await prisma.projectFeatureCategory.findMany({ select: { id: true } })
+    ).map((c) => c.id)
+  );
+  for (const f of features) {
+    if (f.categoryId && !validCategoryIds.has(f.categoryId)) {
+      f.categoryId = null;
+    }
+  }
 
   const projectData = {
     slug: v.slug,
@@ -247,7 +259,7 @@ export async function saveProjectAction(
         const data = {
           text: f.text,
           kind: f.kind,
-          category: f.category,
+          categoryId: f.categoryId,
           sortOrder: f.sortOrder,
         };
         let featureId: string;
@@ -342,7 +354,11 @@ export async function saveProjectAction(
           tags: true,
           translations: true,
           features: {
-            include: { translations: true, images: true },
+            include: {
+              translations: true,
+              images: true,
+              category: true,
+            },
           },
         },
       });
@@ -398,7 +414,7 @@ export async function saveProjectAction(
             clientKey: f.id,
             text: f.text,
             kind: (f.kind === "contribution" ? "contribution" : "feature") as ProjectFeatureInput["kind"],
-            category: (f.category === "admin" ? "admin" : "frontend") as ProjectFeatureInput["category"],
+            categoryId: f.categoryId,
             sortOrder: f.sortOrder,
             translations: toFeatureTranslationsMap(f.translations),
             images: [...f.images]
@@ -425,6 +441,79 @@ export async function saveProjectAction(
     }
     console.error("saveProjectAction error:", error);
     return { ok: false, error: "Terjadi kesalahan saat menyimpan project." };
+  }
+}
+
+export async function createFeatureCategoryAction(
+  label: string
+): Promise<{ ok: boolean; error?: string; id?: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Sesi Anda telah berakhir." };
+
+  const trimmed = label.trim();
+  if (!trimmed) return { ok: false, error: "Label kategori wajib diisi." };
+
+  let slug = slugify(trimmed);
+  if (!slug) slug = `kategori-${Date.now()}`;
+
+  try {
+    const existing = await prisma.projectFeatureCategory.findUnique({
+      where: { slug },
+      select: { id: true },
+    });
+    if (existing) {
+      return { ok: false, error: "Kategori dengan nama itu sudah ada." };
+    }
+
+    const maxOrder = await prisma.projectFeatureCategory.aggregate({
+      _max: { sortOrder: true },
+    });
+    const created = await prisma.projectFeatureCategory.create({
+      data: {
+        slug,
+        label: trimmed,
+        sortOrder: (maxOrder._max.sortOrder ?? -1) + 1,
+      },
+    });
+
+    updateTag("project-feature-categories");
+    updateTag("projects");
+    revalidatePath("/admin/projects");
+    revalidatePath("/projects");
+    return { ok: true, id: created.id };
+  } catch (error) {
+    console.error("createFeatureCategoryAction error:", error);
+    return { ok: false, error: "Gagal membuat kategori." };
+  }
+}
+
+export async function deleteFeatureCategoryAction(
+  id: string
+): Promise<{ ok: boolean; error?: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Sesi Anda telah berakhir." };
+
+  try {
+    const usage = await prisma.projectFeature.count({
+      where: { categoryId: id },
+    });
+    if (usage > 0) {
+      return {
+        ok: false,
+        error: `Kategori masih dipakai ${usage} feature. Pindahkan dulu ke kategori lain.`,
+      };
+    }
+
+    await prisma.projectFeatureCategory.delete({ where: { id } });
+
+    updateTag("project-feature-categories");
+    updateTag("projects");
+    revalidatePath("/admin/projects");
+    revalidatePath("/projects");
+    return { ok: true };
+  } catch (error) {
+    console.error("deleteFeatureCategoryAction error:", error);
+    return { ok: false, error: "Gagal menghapus kategori." };
   }
 }
 

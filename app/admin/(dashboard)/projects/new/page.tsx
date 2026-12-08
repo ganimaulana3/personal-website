@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ProjectForm } from "@/components/admin/projects/ProjectForm";
 import { emptyProjectTranslations, type ProjectFormPayload } from "../types";
+import { getProjectFeatureCategories } from "@/lib/projects";
 
 const EMPTY_FORM: ProjectFormPayload = {
   slug: "",
@@ -25,17 +26,21 @@ const EMPTY_FORM: ProjectFormPayload = {
 
 export default async function NewProjectPage() {
   await connection();
-  const existingTags = await prisma.projectTag.findMany({
-    select: { name: true },
-    distinct: ["name"],
-    orderBy: { name: "asc" },
-  });
+  const [existingTags, featureCategories] = await Promise.all([
+    prisma.projectTag.findMany({
+      select: { name: true },
+      distinct: ["name"],
+      orderBy: { name: "asc" },
+    }),
+    getProjectFeatureCategories(),
+  ]);
 
   return (
     <div className="mx-auto max-w-6xl">
       <ProjectForm
         initialData={EMPTY_FORM}
         tagSuggestions={existingTags.map((t) => t.name)}
+        featureCategories={featureCategories}
       />
     </div>
   );

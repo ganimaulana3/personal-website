@@ -407,6 +407,7 @@ export const ModelName = {
   ProjectImage: 'ProjectImage',
   ProjectTag: 'ProjectTag',
   ProjectFeature: 'ProjectFeature',
+  ProjectFeatureCategory: 'ProjectFeatureCategory',
   ProjectFeatureImage: 'ProjectFeatureImage',
   ProjectTranslation: 'ProjectTranslation',
   ProjectFeatureTranslation: 'ProjectFeatureTranslation',
@@ -436,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "linkItem" | "linkItemTranslation" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectFeatureImage" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation" | "asset" | "assetTranslation" | "chatDraft" | "chatSubmission" | "skillGroup" | "skillGroupTranslation" | "skillCategory" | "skillCategoryTranslation" | "skill"
+    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "linkItem" | "linkItemTranslation" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectFeatureCategory" | "projectFeatureImage" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation" | "asset" | "assetTranslation" | "chatDraft" | "chatSubmission" | "skillGroup" | "skillGroupTranslation" | "skillCategory" | "skillCategoryTranslation" | "skill"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1177,6 +1178,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProjectFeatureCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProjectFeatureCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProjectFeatureCategory: {
+      payload: Prisma.$ProjectFeatureCategoryPayload<ExtArgs>
+      fields: Prisma.ProjectFeatureCategoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProjectFeatureCategoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureCategoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProjectFeatureCategoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureCategoryPayload>
+        }
+        findFirst: {
+          args: Prisma.ProjectFeatureCategoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureCategoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProjectFeatureCategoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureCategoryPayload>
+        }
+        findMany: {
+          args: Prisma.ProjectFeatureCategoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureCategoryPayload>[]
+        }
+        create: {
+          args: Prisma.ProjectFeatureCategoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureCategoryPayload>
+        }
+        createMany: {
+          args: Prisma.ProjectFeatureCategoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProjectFeatureCategoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureCategoryPayload>[]
+        }
+        delete: {
+          args: Prisma.ProjectFeatureCategoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureCategoryPayload>
+        }
+        update: {
+          args: Prisma.ProjectFeatureCategoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureCategoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProjectFeatureCategoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProjectFeatureCategoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProjectFeatureCategoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureCategoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProjectFeatureCategoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFeatureCategoryPayload>
+        }
+        aggregate: {
+          args: Prisma.ProjectFeatureCategoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProjectFeatureCategory>
+        }
+        groupBy: {
+          args: Prisma.ProjectFeatureCategoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectFeatureCategoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProjectFeatureCategoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectFeatureCategoryCountAggregateOutputType> | number
         }
       }
     }
@@ -2391,11 +2466,22 @@ export const ProjectFeatureScalarFieldEnum = {
   projectId: 'projectId',
   text: 'text',
   kind: 'kind',
-  category: 'category',
+  categoryId: 'categoryId',
   sortOrder: 'sortOrder'
 } as const
 
 export type ProjectFeatureScalarFieldEnum = (typeof ProjectFeatureScalarFieldEnum)[keyof typeof ProjectFeatureScalarFieldEnum]
+
+
+export const ProjectFeatureCategoryScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  label: 'label',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive'
+} as const
+
+export type ProjectFeatureCategoryScalarFieldEnum = (typeof ProjectFeatureCategoryScalarFieldEnum)[keyof typeof ProjectFeatureCategoryScalarFieldEnum]
 
 
 export const ProjectFeatureImageScalarFieldEnum = {
@@ -2835,6 +2921,7 @@ export type GlobalOmitConfig = {
   projectImage?: Prisma.ProjectImageOmit
   projectTag?: Prisma.ProjectTagOmit
   projectFeature?: Prisma.ProjectFeatureOmit
+  projectFeatureCategory?: Prisma.ProjectFeatureCategoryOmit
   projectFeatureImage?: Prisma.ProjectFeatureImageOmit
   projectTranslation?: Prisma.ProjectTranslationOmit
   projectFeatureTranslation?: Prisma.ProjectFeatureTranslationOmit

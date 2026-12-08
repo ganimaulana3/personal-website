@@ -143,11 +143,25 @@ model ProjectFeature {
   projectId String
   text      String                          // KEY_FEATURES / MY_CONTRIBUTIONS
   kind      String  @default("feature")     // "feature" | "contribution"
-  category  String  @default("frontend")    // "frontend" | "admin" (hanya kind "feature")
+  categoryId String?                        // opsional — kategori dinamis (Frontend/Admin/dll)
   sortOrder Int     @default(0)
   translations ProjectFeatureTranslation[]
   images    ProjectFeatureImage[]
+  category  ProjectFeatureCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+}
+
+model ProjectFeatureCategory {
+  id        String           @id @default(cuid())
+  slug      String           @unique
+  label     String
+  sortOrder Int              @default(0)
+  isActive  Boolean          @default(true)
+  features  ProjectFeature[]
+
+  @@index([sortOrder])
 }
 
 model ProjectFeatureImage {

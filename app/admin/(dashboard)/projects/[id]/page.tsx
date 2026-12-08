@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProjectForm } from "@/components/admin/projects/ProjectForm";
 import { prisma } from "@/lib/prisma";
+import { getProjectFeatureCategories } from "@/lib/projects";
 import { connection } from "next/server";
 import {
   toFeatureTranslationsMap,
@@ -15,14 +16,14 @@ import {
 async function EditProjectLoader({ id }: { id: string }) {
   await connection();
 
-  const [project, existingTags] = await Promise.all([
+  const [project, existingTags, featureCategories] = await Promise.all([
     prisma.project.findUnique({
       where: { id },
       include: {
         images: true,
         tags: true,
         translations: true,
-        features: { include: { translations: true, images: true } },
+        features: { include: { translations: true, images: true, category: true } },
       },
     }),
     prisma.projectTag.findMany({
@@ -30,6 +31,7 @@ async function EditProjectLoader({ id }: { id: string }) {
       distinct: ["name"],
       orderBy: { name: "asc" },
     }),
+    getProjectFeatureCategories(),
   ]);
 
   if (!project) {
@@ -58,7 +60,7 @@ async function EditProjectLoader({ id }: { id: string }) {
       clientKey: f.id,
       text: f.text,
       kind: f.kind === "contribution" ? "contribution" : "feature",
-      category: f.category === "admin" ? "admin" : "frontend",
+      categoryId: f.categoryId,
       sortOrder: f.sortOrder,
       translations: toFeatureTranslationsMap(f.translations),
       images: [...f.images]
@@ -104,6 +106,7 @@ async function EditProjectLoader({ id }: { id: string }) {
       key={initialData.id ?? "new"}
       initialData={initialData}
       tagSuggestions={existingTags.map((t) => t.name)}
+      featureCategories={featureCategories}
     />
   );
 }
