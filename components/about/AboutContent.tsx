@@ -220,8 +220,8 @@ export default function AboutContent({
                                 key={index}
                                 className="flex flex-col items-center justify-center px-2 text-center sm:px-4"
                             >
-                                <Icon className="mb-2 h-6 w-6 text-brand dark:text-brand-soft sm:mb-3 sm:h-7 sm:w-7" />
-                                <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl md:text-3xl">
+                                <Icon className="mb-1.5 h-5 w-5 text-brand dark:text-brand-soft sm:mb-2 sm:h-6 sm:w-6" />
+                                <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-xl md:text-2xl">
                                     <span className="sm:hidden">
                                         {stat.shortValue ?? stat.value}
                                     </span>
@@ -230,7 +230,7 @@ export default function AboutContent({
                                     </span>
                                 </span>
                                 {stat.label && (
-                                    <span className="mt-1 text-[11px] font-medium text-slate-500 dark:text-mist sm:text-xs md:text-sm">
+                                    <span className="mt-0.5 text-[10px] font-medium text-slate-500 dark:text-mist sm:text-[11px] md:text-xs">
                                         <span className="sm:hidden">
                                             {stat.shortLabel ?? stat.label}
                                         </span>
