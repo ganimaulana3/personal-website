@@ -205,6 +205,7 @@ export const idDictionary = {
         items: {
             home: { label: "Beranda" },
             about: { label: "Tentang" },
+            journey: { label: "Perjalanan" },
             skills: { label: "Keahlian" },
             projects: { label: "Proyek" },
             links: { label: "Tautan" },

@@ -108,7 +108,7 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
     return (
         <>
             <div className="relative z-10 mx-auto max-w-6xl space-y-6 md:space-y-8">
-                <div className="flex max-w-[235px] flex-col space-y-1.5 sm:max-w-md md:max-w-xl md:space-y-2.5">
+                <div className="flex w-full max-w-full flex-col space-y-1.5 sm:max-w-md md:max-w-xl md:space-y-2.5">
                     {/* Header halaman */}
                     <BlurFade delay={0}>
                     <div className="flex items-center gap-2">

@@ -205,6 +205,7 @@ export const jpDictionary = {
         items: {
             home: { label: "ホーム" },
             about: { label: "プロフィール" },
+            journey: { label: "キャリアの歩み" },
             skills: { label: "スキル" },
             projects: { label: "制作実績" }, // Konsisten dengan bagian nav sebelumnya
             links: { label: "リンク" },

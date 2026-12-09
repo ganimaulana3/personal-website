@@ -10,6 +10,8 @@ import {
     ChartNoAxesCombined,
     Send,
     Scale,
+    Milestone,
+    Route,
 } from "lucide-react";
 import { NavAbout, NavHome, NavProjects, NavSkills } from "@/components/CustomIcons";
 import { BlurFade } from "@/components/magicui/blur-fade";
@@ -35,12 +37,13 @@ export default function Menu() {
             items: [
                 { href: "/", icon: NavHome, label: m.items.home.label },
                 { href: "/about", icon: NavAbout, label: m.items.about.label },
+                { href: "/about/journey", icon: Route, label: m.items.journey.label },
                 { href: "/skills", icon: NavSkills, label: m.items.skills.label },
                 { href: "/projects", icon: NavProjects, label: m.items.projects.label },
                 // { href: "/links", icon: Link2, label: m.items.links.label },
-                { href: "/privacy", icon: Scale, label: m.items.privacy.label },
                 { href: "/chat", icon: Send, label: m.items.contact.label },
                 { href: "/chat", icon: Sparkles, label: m.items.assistant.label },
+                { href: "/privacy", icon: Scale, label: m.items.privacy.label },
             ],
         },
         {

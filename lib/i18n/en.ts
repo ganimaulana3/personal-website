@@ -205,6 +205,7 @@ export const enDictionary = {
         items: {
             home: { label: "Home" },
             about: { label: "About" },
+            journey: { label: "Journey" },
             skills: { label: "Skills" },
             projects: { label: "Projects" },
             links: { label: "Links" },
