@@ -169,12 +169,22 @@ export class PreviewEngine {
 
   play() {
     if (!this.shifter || !this.chain) return;
+    // iOS/Safari mewajibkan AudioContext.resume() di dalam user gesture —
+    // play() dipanggil dari click handler jadi context di-resume di sini.
+    // Connect setelah resume settle agar tidak ada audio yang ter-drop.
     if (this.ended) {
       this.rebuildShifter();
     }
     if (!this.shifter || this.playing) return;
-    this.shifter.node.connect(this.chain.input);
-    this.playing = true;
+    void getAudioContext()
+      .resume()
+      .catch(() => undefined)
+      .then(() => {
+        if (this.shifter && this.chain && !this.playing) {
+          this.shifter.node.connect(this.chain.input);
+          this.playing = true;
+        }
+      });
   }
 
   pause() {
@@ -188,12 +198,14 @@ export class PreviewEngine {
   }
 
   toggle(): boolean {
+    if (!this.shifter || !this.chain) return this.playing;
     if (this.playing) {
       this.pause();
       return false;
     }
+    // play() connect async setelah resume — return optimistis
     this.play();
-    return this.playing;
+    return true;
   }
 
   dispose() {
