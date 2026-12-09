@@ -36,14 +36,34 @@ function isMobileViewport() {
   return window.innerWidth < MOBILE_BREAKPOINT;
 }
 
-function bottomMargin() {
-  return isMobileViewport() ? MOBILE_BOTTOM_CLEARANCE : EDGE_MARGIN;
+// Sama dengan kondisi hide di Navbar — FAB hanya butuh clearance ekstra
+// saat bottom navbar benar-benar tampil.
+function isBottomNavVisible(pathname: string) {
+  return !(
+    pathname === "/menu" ||
+    pathname === "/links" ||
+    pathname === "/assets" ||
+    pathname === "/privacy" ||
+    pathname.startsWith("/chat") ||
+    pathname.split("/").filter(Boolean).length > 1
+  );
 }
 
-function clampPosition(pos: Position, width: number, height: number): Position {
+function bottomMargin(pathname: string) {
+  return isMobileViewport() && isBottomNavVisible(pathname)
+    ? MOBILE_BOTTOM_CLEARANCE
+    : EDGE_MARGIN;
+}
+
+function clampPosition(
+  pos: Position,
+  width: number,
+  height: number,
+  pathname: string
+): Position {
   return {
     x: Math.min(Math.max(pos.x, EDGE_MARGIN), window.innerWidth - width - EDGE_MARGIN),
-    y: Math.min(Math.max(pos.y, EDGE_MARGIN), window.innerHeight - height - bottomMargin()),
+    y: Math.min(Math.max(pos.y, EDGE_MARGIN), window.innerHeight - height - bottomMargin(pathname)),
   };
 }
 
@@ -62,7 +82,8 @@ function snapToCorner(
   pos: Position,
   width: number,
   height: number,
-  velocity: Velocity
+  velocity: Velocity,
+  pathname: string
 ): { position: Position; anchor: Anchor } {
   const sx = pickSide(pos.x + width / 2, window.innerWidth / 2, velocity.x);
   const sy = pickSide(pos.y + height / 2, window.innerHeight / 2, velocity.y);
@@ -73,7 +94,7 @@ function snapToCorner(
       y:
         sy === "min"
           ? EDGE_MARGIN
-          : window.innerHeight - height - bottomMargin(),
+          : window.innerHeight - height - bottomMargin(pathname),
     },
     anchor: {
       x: sx === "min" ? "left" : "right",
@@ -109,6 +130,8 @@ export default function ChatFab() {
   const [anchor, setAnchor] = useState<Anchor>({ x: null, y: null });
   const [isDragging, setIsDragging] = useState(false);
   const fabRef = useRef<HTMLButtonElement>(null);
+  const anchorRef = useRef<Anchor>({ x: null, y: null });
+  anchorRef.current = anchor;
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -116,6 +139,7 @@ export default function ChatFab() {
     originX: number;
     originY: number;
     moved: boolean;
+    prevAnchor: Anchor;
     samples: { x: number; y: number; t: number }[];
   } | null>(null);
 
@@ -170,7 +194,7 @@ export default function ChatFab() {
         const minX = EDGE_MARGIN;
         const maxX = window.innerWidth - width - EDGE_MARGIN;
         const minY = EDGE_MARGIN;
-        const maxY = window.innerHeight - height - bottomMargin();
+        const maxY = window.innerHeight - height - bottomMargin(pathname);
 
         // Sumbu yang menempel ke tepi mengikuti tepi walau viewport berubah;
         // sumbu bebas hanya di-clamp.
@@ -208,7 +232,7 @@ export default function ChatFab() {
       window.removeEventListener("resize", revalidate);
       window.visualViewport?.removeEventListener("resize", revalidate);
     };
-  }, [anchor]);
+  }, [anchor, pathname]);
 
   const handlePointerDown = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
@@ -220,6 +244,7 @@ export default function ChatFab() {
       originX: rect.left,
       originY: rect.top,
       moved: false,
+      prevAnchor: anchorRef.current,
       samples: [{ x: e.clientX, y: e.clientY, t: performance.now() }],
     };
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -246,10 +271,11 @@ export default function ChatFab() {
       clampPosition(
         { x: drag.originX + dx, y: drag.originY + dy },
         width,
-        height
+        height,
+        pathname
       )
     );
-  }, []);
+  }, [pathname]);
 
   const handlePointerUp = useCallback(
     (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -261,6 +287,14 @@ export default function ChatFab() {
       e.currentTarget.releasePointerCapture(e.pointerId);
 
       if (!drag.moved) {
+        // Bukan drag — kembalikan anchor yang sempat dilepas saat pointerdown
+        // supaya posisi pojok tidak "lupa" clearance navbar-nya.
+        setAnchor(drag.prevAnchor);
+        try {
+          sessionStorage.setItem("chat-fab-origin", pathname);
+        } catch {
+          // storage tidak tersedia
+        }
         router.push("/chat");
       } else if (fabRef.current) {
         const rect = fabRef.current.getBoundingClientRect();
@@ -268,7 +302,8 @@ export default function ChatFab() {
           { x: rect.left, y: rect.top },
           rect.width,
           rect.height,
-          computeVelocity(drag.samples)
+          computeVelocity(drag.samples),
+          pathname
         );
         setPosition(snapped);
         setAnchor(snappedAnchor);
@@ -286,7 +321,7 @@ export default function ChatFab() {
         }
       }
     },
-    [router]
+    [router, pathname]
   );
 
   if (
@@ -318,7 +353,11 @@ export default function ChatFab() {
           ? "cursor-grabbing shadow-xl transition-none"
           : "cursor-grab transition-[left,top,transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
       } ${
-        positioned ? "fixed" : "fixed bottom-24 right-4 md:bottom-8 md:right-8"
+        positioned
+          ? "fixed"
+          : `fixed right-4 md:right-8 ${
+              isBottomNavVisible(pathname) ? "bottom-24 md:bottom-8" : "bottom-4 md:bottom-8"
+            }`
       } touch-none select-none`}
     >
       <ChatSparkleIcon className="h-5 w-5 pointer-events-none" />

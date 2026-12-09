@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -19,9 +20,46 @@ export default function Topbar() {
     const isMenuPage = pathname === "/menu";
     const isSubpage =
         isMenuPage ||
+        pathname === "/assets" ||
+        pathname === "/privacy" ||
         pathname.startsWith("/chat") ||
         pathname.split("/").filter(Boolean).length > 1;
     const parentPath = pathname.split("/").slice(0, -1).join("/") || "/";
+    // Halaman level-1 di luar section utama dibuka dari /menu, jadi back ke /menu.
+    const topSegment = pathname.split("/").filter(Boolean)[0];
+    const backHref =
+        isSubpage &&
+        pathname.split("/").filter(Boolean).length === 1 &&
+        topSegment !== "about" &&
+        topSegment !== "skills" &&
+        topSegment !== "projects" &&
+        topSegment !== "menu"
+            ? "/menu"
+            : parentPath;
+
+    // Origin FAB chat: back dari /chat kembali ke halaman tempat FAB diklik.
+    useEffect(() => {
+        if (!pathname.startsWith("/chat")) {
+            try {
+                sessionStorage.removeItem("chat-fab-origin");
+            } catch {
+                // storage tidak tersedia
+            }
+        }
+    }, [pathname]);
+
+    const chatOrigin =
+        isSubpage && pathname.startsWith("/chat")
+            ? (() => {
+                try {
+                    const origin = sessionStorage.getItem("chat-fab-origin");
+                    return origin?.startsWith("/") ? origin : null;
+                } catch {
+                    return null;
+                }
+            })()
+            : null;
+    const resolvedBackHref = chatOrigin ?? backHref;
 
     return (
         <header
@@ -35,7 +73,7 @@ export default function Topbar() {
                 {/* Brand */}
                 {isSubpage ? (
                     <Link
-                        href={parentPath}
+                        href={resolvedBackHref}
                         className="flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 shadow-sm transition-colors hover:bg-slate-50 dark:border-line dark:bg-surface-2 dark:text-mist dark:shadow-none dark:hover:bg-[#27253B]"
                     >
                         <ArrowLeft size={16} />
