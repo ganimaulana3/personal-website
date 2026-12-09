@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 // Smooth scroll global via Lenis — dipasang di root Providers supaya
 // berlaku untuk semua halaman (publik maupun admin). Dilewati saat user
 // mengaktifkan prefers-reduced-motion.
-export default function SmoothScroll() {
+function SmoothScrollInner() {
   const pathname = usePathname();
   const lenisRef = useRef<Lenis | null>(null);
 
@@ -38,4 +38,14 @@ export default function SmoothScroll() {
   }, [pathname]);
 
   return null;
+}
+
+export default function SmoothScroll() {
+  // usePathname() adalah runtime value — wajib di dalam Suspense
+  // (Cache Components) supaya prerender route dinamis tidak gagal.
+  return (
+    <Suspense fallback={null}>
+      <SmoothScrollInner />
+    </Suspense>
+  );
 }
