@@ -287,6 +287,7 @@ export const enDictionary = {
             preservePitch: "Preserve pitch",
             pitch: "Pitch Fine-tune",
             reverb: "Reverb Preset",
+            noReverb: "No Reverb",
             wet: "Wet / Reverb",
             eqTitle: "Equalizer",
             eqLow: "Low",

@@ -287,6 +287,7 @@ export const idDictionary = {
             preservePitch: "Pertahankan pitch",
             pitch: "Pitch Fine-tune",
             reverb: "Preset Reverb",
+            noReverb: "Tanpa Reverb",
             wet: "Wet / Reverb",
             eqTitle: "Equalizer",
             eqLow: "Low",

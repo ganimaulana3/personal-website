@@ -287,6 +287,7 @@ export const jpDictionary = {
             preservePitch: "ピッチを維持",
             pitch: "ピッチ微調整",
             reverb: "リバーブプリセット",
+            noReverb: "リバーブなし",
             wet: "ウェット / リバーブ",
             eqTitle: "イコライザー",
             eqLow: "Low",

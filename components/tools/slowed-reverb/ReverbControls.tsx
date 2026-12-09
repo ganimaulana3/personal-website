@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useI18n } from "@/components/global/I18nProvider";
-import { REVERB_PRESETS } from "@/lib/audio/presets";
+import { REVERB_PRESETS, getPreset } from "@/lib/audio/presets";
 
 interface Props {
   presetId: string;
@@ -26,6 +26,7 @@ export default function ReverbControls({
 }: Props) {
   const { dict } = useI18n();
   const t = dict.tools.controls;
+  const isNone = getPreset(presetId).none === true;
 
   return (
     <div className="flex flex-col gap-4">
@@ -40,7 +41,7 @@ export default function ReverbControls({
           <SelectContent>
             {REVERB_PRESETS.map((p) => (
               <SelectItem key={p.id} value={p.id}>
-                {p.label}
+                {p.none ? t.noReverb : p.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -61,6 +62,7 @@ export default function ReverbControls({
           min={0}
           max={1}
           step={0.01}
+          disabled={isNone}
           onValueChange={(v) => onWetChange(v[0])}
         />
       </div>

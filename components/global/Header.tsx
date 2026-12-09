@@ -25,9 +25,10 @@ export default function Header() {
   const parentPath = pathname.split("/").slice(0, -1).join("/") || "/";
   // Halaman level-1 di luar section utama dibuka dari /menu, jadi back ke /menu.
   const topSegment = pathname.split("/").filter(Boolean)[0];
+  const isToolsPage = pathname.startsWith("/tools");
   const backHref =
     isSubpage &&
-    pathname.split("/").filter(Boolean).length === 1 &&
+    (pathname.split("/").filter(Boolean).length === 1 || isToolsPage) &&
     topSegment !== "about" &&
     topSegment !== "skills" &&
     topSegment !== "projects" &&

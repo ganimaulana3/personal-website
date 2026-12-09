@@ -18,9 +18,10 @@ export interface EffectChain {
   input: AudioNode;
   filters: { low: BiquadFilterNode; mid: BiquadFilterNode; high: BiquadFilterNode };
   preDelay: DelayNode;
-  convolver: ConvolverNode;
+  convolver: ConvolverNode | null;
   wetGain: GainNode;
   dryGain: GainNode;
+  isNoneReverb: boolean;
 }
 
 // Bangun chain: source → EQ → [dry → destination] + [preDelay → convolver → wet → destination]
@@ -56,19 +57,22 @@ export async function buildEffectChain(
   eqHigh.connect(dryGain);
   dryGain.connect(ctx.destination);
 
+  const isNone = reverb.preset.none === true;
   const preDelay = ctx.createDelay(0.5);
   preDelay.delayTime.value = reverb.preset.preDelay;
 
-  const convolver = ctx.createConvolver();
-  convolver.buffer = await getImpulse(ctx, reverb.preset);
+  let convolver: ConvolverNode | null = null;
+  if (!isNone) {
+    convolver = ctx.createConvolver();
+    convolver.buffer = await getImpulse(ctx, reverb.preset);
+    eqHigh.connect(preDelay);
+    preDelay.connect(convolver);
+    convolver.connect(wetGain);
+    wetGain.connect(ctx.destination);
+  }
 
-  eqHigh.connect(preDelay);
-  preDelay.connect(convolver);
-  convolver.connect(wetGain);
-  wetGain.connect(ctx.destination);
-
-  dryGain.gain.value = 1 - reverb.wet * 0.5;
-  wetGain.gain.value = reverb.wet * 1.1;
+  dryGain.gain.value = isNone ? 1 : 1 - reverb.wet * 0.5;
+  wetGain.gain.value = isNone ? 0 : reverb.wet * 1.1;
 
   return {
     input: eqLow,
@@ -77,6 +81,7 @@ export async function buildEffectChain(
     convolver,
     wetGain,
     dryGain,
+    isNoneReverb: isNone,
   };
 }
 
@@ -91,7 +96,7 @@ export function disconnectChain(chain: EffectChain) {
     chain.convolver,
     chain.wetGain,
     chain.dryGain,
-  ];
+  ].filter((n): n is AudioNode => n !== null);
   for (const n of nodes) {
     try {
       n.disconnect();
@@ -115,4 +120,9 @@ export function updateEffectParams(
   chain.dryGain.gain.setTargetAtTime(1 - wet * 0.5, t, 0.02);
   chain.wetGain.gain.setTargetAtTime(wet * 1.1, t, 0.02);
   chain.preDelay.delayTime.setTargetAtTime(preDelaySec, t, 0.02);
+  if (chain.isNoneReverb) {
+    chain.dryGain.gain.setTargetAtTime(1, t, 0.02);
+    chain.wetGain.gain.setTargetAtTime(0, t, 0.02);
+    return;
+  }
 }

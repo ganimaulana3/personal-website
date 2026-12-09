@@ -7,6 +7,8 @@ export interface ReverbPreset {
   label: string;
   /** Path file IR opsional, mis. "/audio/ir/elve-den.wav" */
   irFile?: string;
+  /** true = bypass reverb total (dry only) */
+  none?: boolean;
   /** Detik — panjang tail reverb */
   decay: number;
   /** 0..1 — redaman high-frequency pada tail (0 = terang, 1 = gelap) */
@@ -16,6 +18,14 @@ export interface ReverbPreset {
 }
 
 export const REVERB_PRESETS: readonly ReverbPreset[] = [
+  {
+    id: "none",
+    label: "None",
+    none: true,
+    decay: 0,
+    damping: 0,
+    preDelay: 0,
+  },
   {
     id: "elve-den",
     label: "Elve Den",
@@ -61,5 +71,8 @@ export const REVERB_PRESETS: readonly ReverbPreset[] = [
 ] as const;
 
 export function getPreset(id: string): ReverbPreset {
-  return REVERB_PRESETS.find((p) => p.id === id) ?? REVERB_PRESETS[0];
+  return (
+    REVERB_PRESETS.find((p) => p.id === id) ??
+    REVERB_PRESETS.find((p) => p.id === "elve-den")!
+  );
 }
