@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPublishedProjectSlugs } from "@/lib/projects";
 
-const BASE_URL = "https://ganii.my.id";
+const BASE_URL = "https://www.ganii.my.id";
 
 // Halaman publik statis. /admin tidak di-index (robots + metadata),
 // /chat dan /menu bersifat interaktif/navigasi sehingga tidak disertakan.

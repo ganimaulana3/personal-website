@@ -12,7 +12,7 @@ export const SITE_TITLE = idDictionary.meta.title;
 export const SITE_DESCRIPTION = idDictionary.meta.description;
 
 export const siteMetadata: Metadata = {
-  metadataBase: new URL("https://ganii.my.id"),
+  metadataBase: new URL("https://www.ganii.my.id"),
   title: {
     default: SITE_TITLE,
     template: `%s | ${SITE_NAME}`,
@@ -38,7 +38,7 @@ export const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: SITE_NAME,
-  url: "https://ganii.my.id",
+  url: "https://www.ganii.my.id",
 };
 
 // Helper untuk halaman dinamis (mis. detail proyek) — menghasilkan
