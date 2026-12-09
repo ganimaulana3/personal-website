@@ -4,7 +4,7 @@ import { Geist } from "next/font/google";
 import "@/app/globals.css";
 import Providers from "@/components/global/providers";
 import Analytics from "@/components/global/Analytics";
-import { siteMetadata } from "@/lib/seo";
+import { siteMetadata, websiteJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
@@ -32,6 +32,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="antialiased bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-ink-950 dark:text-slate-50">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
         <Script id="theme-init" strategy="beforeInteractive">
           {`(function(){try{if(location.pathname.indexOf("/admin")===0)return;var t=localStorage.getItem("theme");if(t==="dark"){document.documentElement.classList.add("dark")}}catch(e){}})()`}
         </Script>

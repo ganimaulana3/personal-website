@@ -23,12 +23,22 @@ export const siteMetadata: Metadata = {
     description: SITE_DESCRIPTION,
     type: "website",
     locale: OG_LOCALE,
+    siteName: SITE_NAME,
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
+};
+
+// Schema.org WebSite — dipakai Google untuk menampilkan "site name"
+// (mis. "Gani Maulana") alih-alih domain di hasil pencarian.
+export const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  url: "https://ganii.my.id",
 };
 
 // Helper untuk halaman dinamis (mis. detail proyek) — menghasilkan
@@ -43,6 +53,7 @@ export function createPageMetadata(title: string, description: string): Metadata
       description,
       type: "website",
       locale: OG_LOCALE,
+      siteName: SITE_NAME,
     },
     twitter: {
       card: "summary_large_image",
