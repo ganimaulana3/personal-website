@@ -21,6 +21,9 @@ export interface EffectChain {
   convolver: ConvolverNode | null;
   wetGain: GainNode;
   dryGain: GainNode;
+  /** Master gain sebelum destination — preview monitor volume.
+      Export tidak mengeset ini (selalu 1.0). */
+  masterGain: GainNode;
   isNoneReverb: boolean;
 }
 
@@ -29,7 +32,8 @@ export interface EffectChain {
 export async function buildEffectChain(
   ctx: BaseAudioContext,
   eq: EqSettings,
-  reverb: ReverbSettings
+  reverb: ReverbSettings,
+  masterVolume = 1
 ): Promise<EffectChain> {
   const eqLow = ctx.createBiquadFilter();
   eqLow.type = "lowshelf";
@@ -52,10 +56,13 @@ export async function buildEffectChain(
 
   const dryGain = ctx.createGain();
   const wetGain = ctx.createGain();
+  const masterGain = ctx.createGain();
+  masterGain.gain.value = masterVolume;
 
-  // Parallel send/return — dry tetap utuh, wet menambah ruang
+  // Parallel send/return — dry tetap utuh, wet menambah ruang.
+  // Keduanya masuk masterGain → destination (monitor volume preview).
   eqHigh.connect(dryGain);
-  dryGain.connect(ctx.destination);
+  dryGain.connect(masterGain);
 
   const isNone = reverb.preset.none === true;
   const preDelay = ctx.createDelay(0.5);
@@ -68,8 +75,9 @@ export async function buildEffectChain(
     eqHigh.connect(preDelay);
     preDelay.connect(convolver);
     convolver.connect(wetGain);
-    wetGain.connect(ctx.destination);
+    wetGain.connect(masterGain);
   }
+  masterGain.connect(ctx.destination);
 
   dryGain.gain.value = isNone ? 1 : 1 - reverb.wet * 0.5;
   wetGain.gain.value = isNone ? 0 : reverb.wet * 1.1;
@@ -81,6 +89,7 @@ export async function buildEffectChain(
     convolver,
     wetGain,
     dryGain,
+    masterGain,
     isNoneReverb: isNone,
   };
 }
@@ -96,6 +105,7 @@ export function disconnectChain(chain: EffectChain) {
     chain.convolver,
     chain.wetGain,
     chain.dryGain,
+    chain.masterGain,
   ].filter((n): n is AudioNode => n !== null);
   for (const n of nodes) {
     try {

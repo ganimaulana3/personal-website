@@ -298,6 +298,7 @@ export const idDictionary = {
             play: "Putar",
             pause: "Jeda",
             download: "Unduh WAV",
+            volume: "Volume",
             rendering: "Memproses audio...",
             stagePitch: "Menyesuaikan nada & tempo",
             stageFx: "Menerapkan gema & EQ",

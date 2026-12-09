@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { Pause, Play, Download } from "lucide-react";
+import { Pause, Play, Download, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { useI18n } from "@/components/global/I18nProvider";
 
 interface Props {
@@ -18,6 +19,9 @@ interface Props {
   /** detik — durasi output (sudah termasuk speed) */
   durationSec: number;
   onSeek: (fraction: number) => void;
+  /** 0..1.5 — volume monitor preview (tidak mempengaruhi export) */
+  volume: number;
+  onVolumeChange: (volume: number) => void;
 }
 
 function formatTime(sec: number): string {
@@ -36,6 +40,8 @@ export default function TransportBar({
   playbackFraction,
   durationSec,
   onSeek,
+  volume,
+  onVolumeChange,
 }: Props) {
   const { dict } = useI18n();
   const t = dict.tools.transport;
@@ -124,6 +130,30 @@ export default function TransportBar({
           <Download className="h-4 w-4" />
           {rendering ? t.rendering : t.download}
         </Button>
+
+        {/* Volume monitor — preview saja, tidak masuk hasil export */}
+        <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            aria-label={t.volume}
+            onClick={() => onVolumeChange(volume === 0 ? 0.8 : 0)}
+            className="text-slate-500 transition-colors hover:text-slate-700 dark:text-mist/70 dark:hover:text-mist"
+          >
+            {volume === 0 ? (
+              <VolumeX className="h-4 w-4" />
+            ) : (
+              <Volume2 className="h-4 w-4" />
+            )}
+          </button>
+          <Slider
+            className="w-24"
+            value={[volume]}
+            min={0}
+            max={1.5}
+            step={0.01}
+            onValueChange={(v) => onVolumeChange(v[0])}
+          />
+        </div>
       </div>
 
       {rendering && renderProgress !== null && (

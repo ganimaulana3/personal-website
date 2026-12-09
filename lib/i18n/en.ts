@@ -298,6 +298,7 @@ export const enDictionary = {
             play: "Play",
             pause: "Pause",
             download: "Download WAV",
+            volume: "Volume",
             rendering: "Rendering audio...",
             stagePitch: "Adjusting pitch & tempo",
             stageFx: "Applying reverb & EQ",

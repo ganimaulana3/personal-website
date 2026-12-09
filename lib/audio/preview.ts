@@ -36,6 +36,7 @@ export class PreviewEngine {
   private onProgress: ((fraction: number) => void) | null = null;
   private eq: EqSettings = { low: 0, mid: 0, high: 0 };
   private wet = 0.6;
+  private volume = 0.8;
   private pitchTempo: PitchTempoSettings = {
     speed: 0.85,
     pitchSemitones: 0,
@@ -95,17 +96,24 @@ export class PreviewEngine {
     buffer: AudioBuffer,
     pitchTempo: PitchTempoSettings,
     eq: EqSettings,
-    reverb: ReverbSettings
+    reverb: ReverbSettings,
+    volume = 0.8
   ): Promise<void> {
     this.dispose();
     this.buffer = buffer;
     this.pitchTempo = pitchTempo;
     this.eq = eq;
     this.wet = reverb.wet;
+    this.volume = volume;
     this.ended = false;
 
     this.shifter = this.createShifter();
-    this.chain = await buildEffectChain(getAudioContext(), eq, reverb);
+    this.chain = await buildEffectChain(
+      getAudioContext(),
+      eq,
+      reverb,
+      volume
+    );
     this.chainPresetId = reverb.preset.id;
     // Belum connect — menunggu play()
   }
@@ -130,6 +138,15 @@ export class PreviewEngine {
     }
   }
 
+  /** Volume monitor preview saja — tidak mempengaruhi hasil export. */
+  setVolume(volume: number) {
+    this.volume = Math.min(1.5, Math.max(0, volume));
+    if (this.chain) {
+      const t = this.chain.masterGain.context.currentTime;
+      this.chain.masterGain.gain.setTargetAtTime(this.volume, t, 0.02);
+    }
+  }
+
   /** Ganti preset reverb — rebuild chain (IR baru), transfer koneksi. */
   async setReverbPreset(preset: ReverbPreset) {
     if (!this.shifter || !this.chain || preset.id === this.chainPresetId) return;
@@ -137,7 +154,8 @@ export class PreviewEngine {
     const newChain = await buildEffectChain(
       getAudioContext(),
       this.eq,
-      { preset, wet: this.wet }
+      { preset, wet: this.wet },
+      this.volume
     );
     if (wasPlaying) {
       try {

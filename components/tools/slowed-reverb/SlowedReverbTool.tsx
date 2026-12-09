@@ -48,6 +48,7 @@ export default function SlowedReverbTool() {
   const [eq, setEq] = useState<EqSettings>(DEFAULT_EQ);
   const [presetId, setPresetId] = useState(DEFAULT_PRESET);
   const [wet, setWet] = useState(DEFAULT_WET);
+  const [volume, setVolume] = useState(0.8);
   const [playing, setPlaying] = useState(false);
   const [playbackFraction, setPlaybackFraction] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -57,11 +58,11 @@ export default function SlowedReverbTool() {
 
   const engineRef = useRef<PreviewEngine | null>(null);
   const trackRef = useRef<LoadedTrack | null>(null);
-  const settingsRef = useRef({ pitchTempo, eq, presetId, wet });
+  const settingsRef = useRef({ pitchTempo, eq, presetId, wet, volume });
 
   useEffect(() => {
-    settingsRef.current = { pitchTempo, eq, presetId, wet };
-  }, [pitchTempo, eq, presetId, wet]);
+    settingsRef.current = { pitchTempo, eq, presetId, wet, volume };
+  }, [pitchTempo, eq, presetId, wet, volume]);
 
   useEffect(() => {
     engineRef.current = new PreviewEngine();
@@ -93,7 +94,8 @@ export default function SlowedReverbTool() {
         buffer,
         s.pitchTempo,
         s.eq,
-        { preset: getPreset(s.presetId), wet: s.wet }
+        { preset: getPreset(s.presetId), wet: s.wet },
+        s.volume
       );
     } catch {
       setError(t.decodeError);
@@ -133,6 +135,11 @@ export default function SlowedReverbTool() {
   const handleSeek = useCallback((fraction: number) => {
     engineRef.current?.seek(fraction);
     setPlaybackFraction(fraction);
+  }, []);
+
+  const handleVolume = useCallback((v: number) => {
+    setVolume(v);
+    engineRef.current?.setVolume(v);
   }, []);
 
   const handleDownload = useCallback(async () => {
@@ -249,6 +256,8 @@ export default function SlowedReverbTool() {
               playbackFraction={playbackFraction}
               durationSec={track.duration / pitchTempo.speed}
               onSeek={handleSeek}
+              volume={volume}
+              onVolumeChange={handleVolume}
             />
           </div>
         </BlurFade>

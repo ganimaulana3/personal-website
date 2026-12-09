@@ -298,6 +298,7 @@ export const jpDictionary = {
             play: "再生",
             pause: "一時停止",
             download: "WAVをダウンロード",
+            volume: "音量",
             rendering: "音声を書き出し中...",
             stagePitch: "ピッチとテンポを調整中",
             stageFx: "リバーブとEQを適用中",
