@@ -48,6 +48,20 @@ export default function TransportBar({
   const barRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
   const [dragFraction, setDragFraction] = useState<number | null>(null);
+  // Ingat volume terakhir non-zero agar unmute kembali ke posisi semula
+  const lastVolumeRef = useRef(volume > 0 ? volume : 0.8);
+
+  const handleVolumeChange = useCallback(
+    (v: number) => {
+      if (v > 0) lastVolumeRef.current = v;
+      onVolumeChange(v);
+    },
+    [onVolumeChange]
+  );
+
+  const toggleMute = useCallback(() => {
+    onVolumeChange(volume === 0 ? lastVolumeRef.current : 0);
+  }, [volume, onVolumeChange]);
 
   const seekFromClientX = useCallback(
     (clientX: number) => {
@@ -136,7 +150,7 @@ export default function TransportBar({
           <button
             type="button"
             aria-label={t.volume}
-            onClick={() => onVolumeChange(volume === 0 ? 0.8 : 0)}
+            onClick={toggleMute}
             className="text-slate-500 transition-colors hover:text-slate-700 dark:text-mist/70 dark:hover:text-mist"
           >
             {volume === 0 ? (
@@ -151,7 +165,7 @@ export default function TransportBar({
             min={0}
             max={1.5}
             step={0.01}
-            onValueChange={(v) => onVolumeChange(v[0])}
+            onValueChange={(v) => handleVolumeChange(v[0])}
           />
         </div>
       </div>
