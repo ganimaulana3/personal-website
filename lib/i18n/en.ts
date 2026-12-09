@@ -283,6 +283,8 @@ export const enDictionary = {
         fileInfo: "{name} — {duration}",
         controls: {
             speed: "Speed",
+            speedDown: "Slow down tempo",
+            speedUp: "Speed up tempo",
             speedHint: "0.5–1.5× — shifts tempo and pitch together (classic slowed effect)",
             preservePitch: "Preserve original pitch",
             pitch: "Pitch Fine-Tune",

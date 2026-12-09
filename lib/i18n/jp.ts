@@ -283,6 +283,8 @@ export const jpDictionary = {
         fileInfo: "{name} — {duration}",
         controls: {
             speed: "再生速度（スピード）",
+            speedDown: "テンポを下げる",
+            speedUp: "テンポを上げる",
             speedHint: "0.5〜1.5× — テンポと音程が同時に変化します（Slowed効果）",
             preservePitch: "元の音程（ピッチ）を維持",
             pitch: "ピッチ微調整",

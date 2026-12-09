@@ -283,6 +283,8 @@ export const idDictionary = {
         fileInfo: "{name} — {duration}",
         controls: {
             speed: "Kecepatan (Speed)",
+            speedDown: "Perlambat tempo",
+            speedUp: "Percepat tempo",
             speedHint: "0.5–1.5× — mengubah tempo dan nada secara bersamaan (efek slowed)",
             preservePitch: "Pertahankan nada asli",
             pitch: "Penyesuaian Nada (Pitch)",
