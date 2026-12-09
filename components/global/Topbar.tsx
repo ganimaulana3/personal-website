@@ -37,29 +37,37 @@ export default function Topbar() {
             ? "/menu"
             : parentPath;
 
-    // Origin FAB chat: back dari /chat kembali ke halaman tempat FAB diklik.
+    // Origin FAB chat & journey: back kembali ke halaman tempat link diklik.
     useEffect(() => {
-        if (!pathname.startsWith("/chat")) {
-            try {
+        try {
+            if (!pathname.startsWith("/chat")) {
                 sessionStorage.removeItem("chat-fab-origin");
-            } catch {
-                // storage tidak tersedia
             }
+            if (pathname !== "/about/journey") {
+                sessionStorage.removeItem("journey-return-to");
+            }
+        } catch {
+            // storage tidak tersedia
         }
     }, [pathname]);
 
+    const readOrigin = (key: string) => {
+        try {
+            const origin = sessionStorage.getItem(key);
+            return origin?.startsWith("/") ? origin : null;
+        } catch {
+            return null;
+        }
+    };
     const chatOrigin =
         isSubpage && pathname.startsWith("/chat")
-            ? (() => {
-                try {
-                    const origin = sessionStorage.getItem("chat-fab-origin");
-                    return origin?.startsWith("/") ? origin : null;
-                } catch {
-                    return null;
-                }
-            })()
+            ? readOrigin("chat-fab-origin")
             : null;
-    const resolvedBackHref = chatOrigin ?? backHref;
+    const journeyOrigin =
+        isSubpage && pathname === "/about/journey"
+            ? readOrigin("journey-return-to")
+            : null;
+    const resolvedBackHref = chatOrigin ?? journeyOrigin ?? backHref;
 
     return (
         <header

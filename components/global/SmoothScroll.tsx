@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 // Smooth scroll global via Lenis — dipasang di root Providers supaya
 // berlaku untuk semua halaman (publik maupun admin). Dilewati saat user
 // mengaktifkan prefers-reduced-motion.
 export default function SmoothScroll() {
+  const pathname = usePathname();
+  const lenisRef = useRef<Lenis | null>(null);
+
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
@@ -19,9 +23,19 @@ export default function SmoothScroll() {
       anchors: true,
       autoRaf: true,
     });
+    lenisRef.current = lenis;
 
-    return () => lenis.destroy();
+    return () => {
+      lenis.destroy();
+      lenisRef.current = null;
+    };
   }, []);
+
+  // Lenis mengontrol scroll window sehingga reset scroll-to-top bawaan
+  // Next.js saat navigasi bisa tidak sampai — paksa ke atas tiap ganti route.
+  useEffect(() => {
+    lenisRef.current?.scrollTo(0, { immediate: true });
+  }, [pathname]);
 
   return null;
 }

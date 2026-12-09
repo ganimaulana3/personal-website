@@ -22,6 +22,7 @@ type MenuEntry = {
     icon: ComponentType<SVGProps<SVGSVGElement>>;
     label: string;
     soon?: boolean;
+    onClick?: () => void;
 };
 
 const cardBase =
@@ -37,7 +38,18 @@ export default function Menu() {
             items: [
                 { href: "/", icon: NavHome, label: m.items.home.label },
                 { href: "/about", icon: NavAbout, label: m.items.about.label },
-                { href: "/about/journey", icon: Route, label: m.items.journey.label },
+                {
+                    href: "/about/journey",
+                    icon: Route,
+                    label: m.items.journey.label,
+                    onClick: () => {
+                        try {
+                            sessionStorage.setItem("journey-return-to", "/menu");
+                        } catch {
+                            // storage tidak tersedia
+                        }
+                    },
+                },
                 { href: "/skills", icon: NavSkills, label: m.items.skills.label },
                 { href: "/projects", icon: NavProjects, label: m.items.projects.label },
                 // { href: "/links", icon: Link2, label: m.items.links.label },
@@ -105,6 +117,7 @@ export default function Menu() {
                                     >
                                         <Link
                                             href={item.href}
+                                            onClick={item.onClick}
                                             className={`${cardBase} hover:bg-slate-50 active:scale-[0.98] dark:hover:bg-[#27253B]`}
                                         >
                                             {content}

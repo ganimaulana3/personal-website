@@ -328,7 +328,8 @@ export default function ChatFab() {
     pathname === "/menu" ||
     pathname === "/links" ||
     pathname.startsWith("/chat") ||
-    pathname.split("/").filter(Boolean).length > 1
+    (pathname !== "/about/journey" &&
+      pathname.split("/").filter(Boolean).length > 1)
   )
     return null;
 

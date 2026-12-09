@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { useI18n } from "./global/I18nProvider";
 import { formatTimelineYear } from "@/lib/timeline";
@@ -19,6 +20,7 @@ interface TimelineCardProps {
 
 export default function TimelineCard({ title, icon, items }: TimelineCardProps) {
     const { dict, locale } = useI18n();
+    const pathname = usePathname();
 
     return (
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm backdrop-blur-md transition-colors dark:border-line dark:bg-surface/80">
@@ -30,6 +32,13 @@ export default function TimelineCard({ title, icon, items }: TimelineCardProps) 
                 </div>
                 <Link
                     href="/about/journey"
+                    onClick={() => {
+                        try {
+                            sessionStorage.setItem("journey-return-to", pathname);
+                        } catch {
+                            // storage tidak tersedia
+                        }
+                    }}
                     className="flex items-center gap-1 text-xs text-slate-500 transition-colors hover:text-brand dark:text-mist dark:hover:text-brand-soft"
                 >
                     {dict.common.viewAll} <ChevronRight className="h-3.5 w-3.5" />
