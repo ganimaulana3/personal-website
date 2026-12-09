@@ -85,7 +85,7 @@ export default function Header() {
         </Link>
       ) : (
         <Image
-          src="/testing/profile.jpg"
+          src="/icon.png"
           alt="Logo Gani Maulana"
           width={40}
           height={40}

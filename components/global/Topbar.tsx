@@ -90,7 +90,7 @@ export default function Topbar() {
                 ) : (
                     <Link href="/" className="flex items-center gap-3">
                         <Image
-                            src="/testing/profile.jpg"
+                            src="/icon.png"
                             alt="Logo Gani Maulana"
                             width={36}
                             height={36}
