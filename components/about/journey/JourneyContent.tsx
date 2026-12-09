@@ -144,7 +144,7 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
                     <div
                         role="tablist"
                         aria-label="Filter kategori perjalanan karir"
-                        className="mt-6 flex flex-wrap items-center gap-3"
+                        className="mt-6 flex flex-nowrap items-center gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible"
                     >
                         {tabs.map((tab) => {
                             const isActive = effectiveSlug === tab.id;
@@ -155,7 +155,7 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
                                     role="tab"
                                     aria-selected={isActive}
                                     onClick={() => handleSelect(tab.id)}
-                                    className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-200 ${isActive
+                                    className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-200 ${isActive
                                         ? 'bg-brand text-white shadow-lg shadow-brand/25'
                                         : 'border border-slate-200 bg-white text-slate-600 hover:border-brand/40 hover:text-brand dark:border-line dark:bg-surface-2 dark:text-mist dark:hover:text-white'
                                         }`}
