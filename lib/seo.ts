@@ -99,6 +99,10 @@ export const pageMetadata = {
     "Insights",
     "Statistik kreator, performa konten, dan metrik audiens @avlxedits."
   ),
+  tools: createPageMetadata(
+    "Alat Slowed + Reverb",
+    "Generator slowed + reverb gratis — upload lagu, atur speed, pitch, reverb, dan EQ langsung di browser. Tanpa upload ke server."
+  ),
   admin: {
     title: "Admin",
     description: "Panel admin portofolio Gani Maulana.",

@@ -216,6 +216,7 @@ export const enDictionary = {
             services: { label: "Services" },
             shop: { label: "Presets & Assets" },
             insights: { label: "Insights" },
+            slowedReverb: { label: "Slowed + Reverb" },
         },
     },
     assets: {
@@ -268,5 +269,75 @@ export const enDictionary = {
                 description: "Active and growing community on TikTok.",
             },
         ],
+    },
+    tools: {
+        eyebrow: "Music Tool",
+        title: "Slowed + Reverb",
+        subtitle: "Upload a song, tweak speed, pitch, reverb, and EQ — everything is processed right in your browser. Your file is never uploaded to a server.",
+        uploadTitle: "Drag & drop an audio file here",
+        uploadHint: "MP3, WAV, AAC, OGG, or FLAC — up to 100 MB",
+        uploadButton: "Choose File",
+        invalidType: "Unsupported format. Use MP3, WAV, AAC, OGG, or FLAC.",
+        tooLarge: "File size must be under 100 MB.",
+        decodeError: "This audio file could not be read. Try another file.",
+        fileInfo: "{name} — {duration}",
+        controls: {
+            speed: "Speed",
+            speedHint: "0.5–1.5× — tempo & pitch shift together (slowed effect)",
+            preservePitch: "Preserve pitch",
+            pitch: "Pitch Fine-tune",
+            reverb: "Reverb Preset",
+            wet: "Wet / Reverb",
+            eqTitle: "Equalizer",
+            eqLow: "Low",
+            eqMid: "Mid",
+            eqHigh: "High",
+        },
+        transport: {
+            play: "Play",
+            pause: "Pause",
+            download: "Download WAV",
+            rendering: "Rendering audio...",
+            stagePitch: "Pitch & tempo",
+            stageFx: "Reverb & EQ",
+            stageEncode: "Encode WAV",
+        },
+        seo: {
+            howTitle: "How to Use",
+            steps: [
+                {
+                    title: "Upload audio",
+                    description: "Pick an MP3, WAV, AAC, OGG, or FLAC file from your device.",
+                },
+                {
+                    title: "Shape the sound",
+                    description: "Slide speed for the slowed effect, pick a reverb preset, and tweak the EQ to taste.",
+                },
+                {
+                    title: "Preview & download",
+                    description: "Listen in real time, then download the rendered WAV file.",
+                },
+            ],
+            faqTitle: "FAQ",
+            faq: [
+                {
+                    q: "What is slowed + reverb?",
+                    a: "A remix effect that slows a song down and adds reverb so it sounds more spacious, hazy, and emotional — popular on YouTube and TikTok.",
+                },
+                {
+                    q: "Can I make nightcore or daycore?",
+                    a: "Yes. Raise speed to ~1.3× for a nightcore vibe, or lower it to ~0.75× for a heavier, darker daycore feel.",
+                },
+                {
+                    q: "Is my file uploaded to a server?",
+                    a: "No. All audio processing runs locally in your browser — files are never sent or stored on any server.",
+                },
+                {
+                    q: "Which formats are supported, and what are the limits?",
+                    a: "MP3, WAV, AAC, OGG, and FLAC are supported, up to 100 MB per file. Downloads are rendered as WAV.",
+                },
+            ],
+            privacyNote: "Privacy first: 100% in-browser processing, no uploads.",
+        },
     },
 } as const;

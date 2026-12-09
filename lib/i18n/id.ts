@@ -216,6 +216,7 @@ export const idDictionary = {
             services: { label: "Layanan" },
             shop: { label: "Preset & Aset" },
             insights: { label: "Insights" },
+            slowedReverb: { label: "Slowed + Reverb" },
         },
     },
     assets: {
@@ -268,5 +269,75 @@ export const idDictionary = {
                 description: "Komunitas aktif yang terus bertumbuh di platform TikTok.",
             },
         ],
+    },
+    tools: {
+        eyebrow: "Alat Musik",
+        title: "Slowed + Reverb",
+        subtitle: "Upload lagu, atur speed, pitch, reverb, dan EQ — semua diproses langsung di browser. File tidak pernah diupload ke server.",
+        uploadTitle: "Seret & letakkan file audio di sini",
+        uploadHint: "MP3, WAV, AAC, OGG, atau FLAC — maksimal 100 MB",
+        uploadButton: "Pilih File",
+        invalidType: "Format tidak didukung. Gunakan MP3, WAV, AAC, OGG, atau FLAC.",
+        tooLarge: "Ukuran file maksimal 100 MB.",
+        decodeError: "File audio tidak bisa dibaca. Coba file lain.",
+        fileInfo: "{name} — {duration}",
+        controls: {
+            speed: "Speed",
+            speedHint: "0.5–1.5× — tempo & pitch berubah bersama (efek slowed)",
+            preservePitch: "Pertahankan pitch",
+            pitch: "Pitch Fine-tune",
+            reverb: "Preset Reverb",
+            wet: "Wet / Reverb",
+            eqTitle: "Equalizer",
+            eqLow: "Low",
+            eqMid: "Mid",
+            eqHigh: "High",
+        },
+        transport: {
+            play: "Putar",
+            pause: "Jeda",
+            download: "Unduh WAV",
+            rendering: "Merender audio...",
+            stagePitch: "Pitch & tempo",
+            stageFx: "Reverb & EQ",
+            stageEncode: "Encode WAV",
+        },
+        seo: {
+            howTitle: "Cara Pakai",
+            steps: [
+                {
+                    title: "Upload audio",
+                    description: "Pilih file MP3, WAV, AAC, OGG, atau FLAC dari perangkatmu.",
+                },
+                {
+                    title: "Atur efek",
+                    description: "Geser speed untuk efek slowed, pilih preset reverb, dan tweak EQ sesuai selera.",
+                },
+                {
+                    title: "Preview & unduh",
+                    description: "Dengarkan hasilnya secara real-time, lalu unduh file WAV hasil render.",
+                },
+            ],
+            faqTitle: "FAQ",
+            faq: [
+                {
+                    q: "Apa itu slowed + reverb?",
+                    a: "Efek remix yang memperlambat lagu dan menambahkan reverb sehingga terdengar lebih lapang, haze, dan emosional — populer di YouTube dan TikTok.",
+                },
+                {
+                    q: "Bisakah untuk nightcore atau daycore?",
+                    a: "Bisa. Naikkan speed ke ~1.3× untuk nuansa nightcore, atau turunkan ke ~0.75× untuk daycore yang lebih berat dan gelap.",
+                },
+                {
+                    q: "Apakah file saya diupload ke server?",
+                    a: "Tidak. Semua pemrosesan audio berjalan lokal di browser kamu — file tidak pernah dikirim atau disimpan di server.",
+                },
+                {
+                    q: "Format apa yang didukung dan apa batasnya?",
+                    a: "MP3, WAV, AAC, OGG, dan FLAC didukung, dengan batas 100 MB per file. Hasil unduhan berformat WAV.",
+                },
+            ],
+            privacyNote: "Privasi terjaga: pemrosesan 100% di browser, tanpa upload.",
+        },
     },
 } as const;

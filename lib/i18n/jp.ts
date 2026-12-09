@@ -216,6 +216,7 @@ export const jpDictionary = {
             services: { label: "サービス" },
             shop: { label: "プリセット・素材" },
             insights: { label: "インサイト" },
+            slowedReverb: { label: "スロウド＋リバーブ" },
         },
     },
     assets: {
@@ -268,5 +269,75 @@ export const jpDictionary = {
                 description: "TikTok上で成長を続けるアクティブなコミュニティを形成しています。",
             },
         ],
+    },
+    tools: {
+        eyebrow: "音楽ツール",
+        title: "スロウド＋リバーブ",
+        subtitle: "曲をアップロードして、スピード・ピッチ・リバーブ・EQを調整。すべてブラウザ内で処理され、ファイルがサーバーにアップロードされることはありません。",
+        uploadTitle: "ここにオーディオファイルをドラッグ＆ドロップ",
+        uploadHint: "MP3、WAV、AAC、OGG、FLAC — 最大100MB",
+        uploadButton: "ファイルを選択",
+        invalidType: "対応していない形式です。MP3、WAV、AAC、OGG、FLACをご利用ください。",
+        tooLarge: "ファイルサイズは100MBまでです。",
+        decodeError: "このオーディオファイルは読み込めませんでした。別のファイルをお試しください。",
+        fileInfo: "{name} — {duration}",
+        controls: {
+            speed: "スピード",
+            speedHint: "0.5–1.5× — テンポとピッチが連動して変化（スロウド効果）",
+            preservePitch: "ピッチを維持",
+            pitch: "ピッチ微調整",
+            reverb: "リバーブプリセット",
+            wet: "ウェット / リバーブ",
+            eqTitle: "イコライザー",
+            eqLow: "Low",
+            eqMid: "Mid",
+            eqHigh: "High",
+        },
+        transport: {
+            play: "再生",
+            pause: "一時停止",
+            download: "WAVをダウンロード",
+            rendering: "オーディオをレンダリング中...",
+            stagePitch: "ピッチ＆テンポ",
+            stageFx: "リバーブ＆EQ",
+            stageEncode: "WAVエンコード",
+        },
+        seo: {
+            howTitle: "使い方",
+            steps: [
+                {
+                    title: "オーディオをアップロード",
+                    description: "デバイスからMP3、WAV、AAC、OGG、FLACファイルを選択します。",
+                },
+                {
+                    title: "エフェクトを調整",
+                    description: "スピードでスロウド効果をかけ、リバーブプリセットを選び、EQを好みに合わせます。",
+                },
+                {
+                    title: "プレビュー＆ダウンロード",
+                    description: "リアルタイムで試聴し、完成したWAVファイルをダウンロードします。",
+                },
+            ],
+            faqTitle: "よくある質問",
+            faq: [
+                {
+                    q: "スロウド＋リバーブとは？",
+                    a: "曲をゆっくりにしてリバーブを加え、より広がりのある幻想的な雰囲気にするリミックス効果です。YouTubeやTikTokで人気です。",
+                },
+                {
+                    q: "ナイトコアやデイコアも作れますか？",
+                    a: "はい。スピードを約1.3×にするとナイトコア風に、約0.75×にすると重くダークなデイコア風になります。",
+                },
+                {
+                    q: "ファイルはサーバーにアップロードされますか？",
+                    a: "いいえ。すべての処理はブラウザ内で行われ、ファイルがサーバーに送信・保存されることはありません。",
+                },
+                {
+                    q: "対応形式と上限は？",
+                    a: "MP3、WAV、AAC、OGG、FLACに対応し、1ファイル最大100MBです。ダウンロードはWAV形式です。",
+                },
+            ],
+            privacyNote: "プライバシー重視：処理は100%ブラウザ内、アップロードなし。",
+        },
     },
 } as const;

@@ -10,8 +10,8 @@ import {
     ChartNoAxesCombined,
     Send,
     Scale,
-    Milestone,
     Route,
+    AudioWaveform,
 } from "lucide-react";
 import { NavAbout, NavHome, NavProjects, NavSkills } from "@/components/CustomIcons";
 import { BlurFade } from "@/components/magicui/blur-fade";
@@ -65,6 +65,7 @@ export default function Menu() {
                 { href: "#", icon: Clapperboard, label: m.items.showreel.label, soon: true },
                 { href: "#", icon: Megaphone, label: m.items.services.label, soon: true },
                 { href: "/assets", icon: ShoppingBag, label: m.items.shop.label },
+                { href: "/tools/slowed-reverb", icon: AudioWaveform, label: m.items.slowedReverb.label },
             ],
         },
     ];

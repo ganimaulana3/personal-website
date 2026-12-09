@@ -16,6 +16,7 @@ const STATIC_ROUTES: Array<{
   { path: "/skills", priority: 0.7 },
   { path: "/assets", priority: 0.7 },
   { path: "/insights", priority: 0.6 },
+  { path: "/tools/slowed-reverb", priority: 0.7 },
   { path: "/links", priority: 0.6 },
   { path: "/contact", priority: 0.6 },
   { path: "/privacy", priority: 0.3 },
