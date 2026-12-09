@@ -112,6 +112,16 @@ export type ProjectTranslation = Prisma.ProjectTranslationModel
  */
 export type ProjectFeatureTranslation = Prisma.ProjectFeatureTranslationModel
 /**
+ * Model TimelineCategory
+ * 
+ */
+export type TimelineCategory = Prisma.TimelineCategoryModel
+/**
+ * Model TimelineCategoryTranslation
+ * 
+ */
+export type TimelineCategoryTranslation = Prisma.TimelineCategoryTranslationModel
+/**
  * Model TimelineItem
  * 
  */

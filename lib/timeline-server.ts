@@ -1,7 +1,9 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import {
+  toTimelineCategoryData,
   toTimelineItemData,
+  type TimelineCategoryData,
   type TimelineItemData,
   type TimelineType,
 } from "@/lib/timeline";
@@ -24,6 +26,19 @@ export async function getTimelineItems(): Promise<TimelineItemData[]> {
         ? a.sortOrder - b.sortOrder || a.id.localeCompare(b.id)
         : a.type.localeCompare(b.type)
     );
+}
+
+export async function getTimelineCategories(): Promise<TimelineCategoryData[]> {
+  "use cache";
+  cacheLife("days");
+  cacheTag("timeline");
+
+  const categories = await prisma.timelineCategory.findMany({
+    include: { translations: true },
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+  });
+
+  return categories.map(toTimelineCategoryData);
 }
 
 export function timelineItemsByType(

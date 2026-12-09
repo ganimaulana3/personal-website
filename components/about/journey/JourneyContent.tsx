@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useI18n } from "@/components/global/I18nProvider";
 import { BlurFade } from "@/components/magicui/blur-fade";
-import { ArrowRight, Award, Briefcase, ExternalLink, GraduationCap } from 'lucide-react';
+import { ArrowRight, Award, ExternalLink } from 'lucide-react';
 import {
     Dialog,
     DialogContent,
@@ -15,16 +15,20 @@ import {
 } from "@/components/ui/dialog";
 import {
     formatTimelineYear,
+    resolveCategoryLabel,
     resolveTimelineText,
+    type TimelineCategoryData,
     type TimelineItemData,
 } from "@/lib/timeline";
+import { getTimelineIcon } from "@/lib/timeline-icons";
 
-export type JourneyCategory = 'experience' | 'education';
+export type JourneyCategory = string;
 
 interface JourneyFilterTabsProps {
     activeTab?: JourneyCategory;
     onTabChange?: (tab: JourneyCategory) => void;
     items?: TimelineItemData[];
+    categories?: TimelineCategoryData[];
 }
 
 interface DisplayItem {
@@ -47,13 +51,24 @@ function isPdfUrl(url: string): boolean {
     return clean.endsWith(".pdf");
 }
 
-export default function JourneyContent({ activeTab, onTabChange, items: timelineItems }: JourneyFilterTabsProps) {
+export default function JourneyContent({ activeTab, onTabChange, items: timelineItems, categories }: JourneyFilterTabsProps) {
     const { dict, locale } = useI18n();
 
+    const categoryList = categories ?? [];
+    const defaultSlug = categoryList[0]?.slug ?? 'career';
+
     // State internal jika komponen digunakan tanpa state dari parent (uncontrolled)
-    const [internalTab, setInternalTab] = useState<JourneyCategory>('experience');
+    const [internalTab, setInternalTab] = useState<JourneyCategory>(defaultSlug);
     const [selectedCertificate, setSelectedCertificate] = useState<CertificatePreview | null>(null);
-    const currentTab = activeTab ?? internalTab;
+    const rawTab = activeTab ?? internalTab;
+    // Kompatibilitas jika caller masih mengirim 'experience'
+    const currentSlug =
+        rawTab === 'experience' && !categoryList.some((c) => c.slug === 'experience')
+            ? 'career'
+            : rawTab;
+    const activeCategory =
+        categoryList.find((c) => c.slug === currentSlug) ?? categoryList[0];
+    const effectiveSlug = activeCategory?.slug ?? currentSlug;
 
     const handleSelect = (tab: JourneyCategory) => {
         setInternalTab(tab);
@@ -70,23 +85,17 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
             ? dict.journey.mainTitle.slice(titleAccentIndex + 1)
             : dict.journey.mainTitle;
 
-    const tabs: { id: JourneyCategory; label: string; icon: React.ReactNode }[] = [
-        {
-            id: 'experience',
-            label: dict.journey.filters.career,
-            icon: <Briefcase className="h-4 w-4" />,
-        },
-        {
-            id: 'education',
-            label: dict.journey.filters.education,
-            icon: <GraduationCap className="h-4 w-4" />,
-        },
-    ];
+    const tabs: { id: JourneyCategory; label: string; icon: React.ReactNode }[] = categoryList.map((cat) => {
+        const Icon = getTimelineIcon(cat.icon);
+        return {
+            id: cat.slug,
+            label: resolveCategoryLabel(cat, locale),
+            icon: <Icon className="h-4 w-4" />,
+        };
+    });
 
-    // "experience" di UI == type "career" di database
-    const dbType = currentTab === 'experience' ? 'career' : 'education';
     const items: DisplayItem[] = (timelineItems ?? [])
-        .filter((i) => i.type === dbType)
+        .filter((i) => i.type === effectiveSlug)
         .map((item) => ({
             key: item.id,
             href: "#",
@@ -135,10 +144,10 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
                     <div
                         role="tablist"
                         aria-label="Filter kategori perjalanan karir"
-                        className="mt-6 flex items-center gap-3"
+                        className="mt-6 flex flex-wrap items-center gap-3"
                     >
                         {tabs.map((tab) => {
-                            const isActive = currentTab === tab.id;
+                            const isActive = effectiveSlug === tab.id;
 
                             return (
                                 <button
@@ -186,7 +195,7 @@ export default function JourneyContent({ activeTab, onTabChange, items: timeline
                                             <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100 group-hover:text-brand dark:text-slate-600" />
                                         </div>
                                     </Link>
-                                    {currentTab === 'experience' && (
+                                    {activeCategory?.showCertificate && (
                                         <div className="mt-2.5">
                                             <button
                                                 type="button"

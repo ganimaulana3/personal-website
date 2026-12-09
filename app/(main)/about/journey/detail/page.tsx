@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import DetailContent from "@/components/about/journey/detail-journey/DetailContent";
-import { getTimelineItems } from "@/lib/timeline-server";
+import { getTimelineCategories, getTimelineItems } from "@/lib/timeline-server";
 import { pageMetadata } from "@/lib/seo";
 import type { TimelineItemData } from "@/lib/timeline";
 
@@ -44,7 +44,10 @@ async function DetailJourneyContent({
   searchParams: SearchParams;
 }) {
   const params = await searchParams;
-  const items = await getTimelineItems();
+  const [items, categories] = await Promise.all([
+    getTimelineItems(),
+    getTimelineCategories(),
+  ]);
 
   // Format baru: ?id=<cuid>
   const id = firstParam(params.id);
@@ -64,5 +67,9 @@ async function DetailJourneyContent({
     }
   }
 
-  return <DetailContent item={item} />;
+  const category = item
+    ? (categories.find((c) => c.slug === item.type) ?? null)
+    : null;
+
+  return <DetailContent item={item} category={category} />;
 }

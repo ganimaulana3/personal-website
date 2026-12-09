@@ -125,8 +125,8 @@ export const enDictionary = {
         }
     },
     journey: {
-        subtitle: "My Career Journey",
-        mainTitle: "Career Journey",
+        subtitle: "My Journey",
+        mainTitle: "Journey",
         description: "My journey and achievements in building digital solutions and continuously growing in the world of software development.",
         filters: {
             career: "Career",

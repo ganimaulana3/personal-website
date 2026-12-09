@@ -200,15 +200,37 @@ model ProjectFeatureTranslation {
 }
 
 //Schema Timeline
+model TimelineCategory {
+  id              String                        @id @default(cuid())
+  slug            String                        @unique // mis. "career", "education", "portfolio"
+  icon            String                        // key di lib/timeline-icons.ts
+  sortOrder       Int                           @default(0)
+  showCertificate Boolean                       @default(false)
+  items           TimelineItem[]
+  translations    TimelineCategoryTranslation[]
+}
+
+model TimelineCategoryTranslation {
+  id         String           @id @default(cuid())
+  categoryId String
+  locale     String           // "id" | "en" | "jp"
+  label      String
+  category   TimelineCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, locale])
+}
+
 model TimelineItem {
-  id             String  @id @default(cuid())
-  type           String  // "career" | "education" — dipakai JourneyContent tabs
-  year           String  // "2025", "2023 - 2026"
+  id             String                    @id @default(cuid())
+  type           String                    // slug kategori — dipakai JourneyContent tabs
+  categoryId     String?
+  category       TimelineCategory?         @relation(fields: [categoryId], references: [id])
+  year           String                    // "2025", "2023 - 2026"
   title          String
   subtitle       String?
-  description    String?                  // untuk detail-journey page
-  certificateUrl String?                  // URL gambar/PDF sertifikat (opsional)
-  sortOrder      Int     @default(0)
+  description    String?                   // untuk detail-journey page
+  certificateUrl String?                   // URL gambar/PDF sertifikat (opsional)
+  sortOrder      Int                       @default(0)
   translations   TimelineItemTranslation[]
 }
 

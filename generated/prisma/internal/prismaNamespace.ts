@@ -411,6 +411,8 @@ export const ModelName = {
   ProjectFeatureImage: 'ProjectFeatureImage',
   ProjectTranslation: 'ProjectTranslation',
   ProjectFeatureTranslation: 'ProjectFeatureTranslation',
+  TimelineCategory: 'TimelineCategory',
+  TimelineCategoryTranslation: 'TimelineCategoryTranslation',
   TimelineItem: 'TimelineItem',
   TimelineItemTranslation: 'TimelineItemTranslation',
   Asset: 'Asset',
@@ -437,7 +439,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "linkItem" | "linkItemTranslation" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectFeatureCategory" | "projectFeatureImage" | "projectTranslation" | "projectFeatureTranslation" | "timelineItem" | "timelineItemTranslation" | "asset" | "assetTranslation" | "chatDraft" | "chatSubmission" | "skillGroup" | "skillGroupTranslation" | "skillCategory" | "skillCategoryTranslation" | "skill"
+    modelProps: "user" | "profile" | "profileTranslation" | "socialLink" | "linkItem" | "linkItemTranslation" | "project" | "projectImage" | "projectTag" | "projectFeature" | "projectFeatureCategory" | "projectFeatureImage" | "projectTranslation" | "projectFeatureTranslation" | "timelineCategory" | "timelineCategoryTranslation" | "timelineItem" | "timelineItemTranslation" | "asset" | "assetTranslation" | "chatDraft" | "chatSubmission" | "skillGroup" | "skillGroupTranslation" | "skillCategory" | "skillCategoryTranslation" | "skill"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1474,6 +1476,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProjectFeatureTranslationCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProjectFeatureTranslationCountAggregateOutputType> | number
+        }
+      }
+    }
+    TimelineCategory: {
+      payload: Prisma.$TimelineCategoryPayload<ExtArgs>
+      fields: Prisma.TimelineCategoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TimelineCategoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TimelineCategoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryPayload>
+        }
+        findFirst: {
+          args: Prisma.TimelineCategoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TimelineCategoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryPayload>
+        }
+        findMany: {
+          args: Prisma.TimelineCategoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryPayload>[]
+        }
+        create: {
+          args: Prisma.TimelineCategoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryPayload>
+        }
+        createMany: {
+          args: Prisma.TimelineCategoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TimelineCategoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryPayload>[]
+        }
+        delete: {
+          args: Prisma.TimelineCategoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryPayload>
+        }
+        update: {
+          args: Prisma.TimelineCategoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.TimelineCategoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TimelineCategoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TimelineCategoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.TimelineCategoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryPayload>
+        }
+        aggregate: {
+          args: Prisma.TimelineCategoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTimelineCategory>
+        }
+        groupBy: {
+          args: Prisma.TimelineCategoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TimelineCategoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TimelineCategoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TimelineCategoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    TimelineCategoryTranslation: {
+      payload: Prisma.$TimelineCategoryTranslationPayload<ExtArgs>
+      fields: Prisma.TimelineCategoryTranslationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TimelineCategoryTranslationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryTranslationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TimelineCategoryTranslationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryTranslationPayload>
+        }
+        findFirst: {
+          args: Prisma.TimelineCategoryTranslationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryTranslationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TimelineCategoryTranslationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryTranslationPayload>
+        }
+        findMany: {
+          args: Prisma.TimelineCategoryTranslationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryTranslationPayload>[]
+        }
+        create: {
+          args: Prisma.TimelineCategoryTranslationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryTranslationPayload>
+        }
+        createMany: {
+          args: Prisma.TimelineCategoryTranslationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TimelineCategoryTranslationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryTranslationPayload>[]
+        }
+        delete: {
+          args: Prisma.TimelineCategoryTranslationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryTranslationPayload>
+        }
+        update: {
+          args: Prisma.TimelineCategoryTranslationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryTranslationPayload>
+        }
+        deleteMany: {
+          args: Prisma.TimelineCategoryTranslationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TimelineCategoryTranslationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TimelineCategoryTranslationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryTranslationPayload>[]
+        }
+        upsert: {
+          args: Prisma.TimelineCategoryTranslationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineCategoryTranslationPayload>
+        }
+        aggregate: {
+          args: Prisma.TimelineCategoryTranslationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTimelineCategoryTranslation>
+        }
+        groupBy: {
+          args: Prisma.TimelineCategoryTranslationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TimelineCategoryTranslationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TimelineCategoryTranslationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TimelineCategoryTranslationCountAggregateOutputType> | number
         }
       }
     }
@@ -2519,9 +2669,31 @@ export const ProjectFeatureTranslationScalarFieldEnum = {
 export type ProjectFeatureTranslationScalarFieldEnum = (typeof ProjectFeatureTranslationScalarFieldEnum)[keyof typeof ProjectFeatureTranslationScalarFieldEnum]
 
 
+export const TimelineCategoryScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  icon: 'icon',
+  sortOrder: 'sortOrder',
+  showCertificate: 'showCertificate'
+} as const
+
+export type TimelineCategoryScalarFieldEnum = (typeof TimelineCategoryScalarFieldEnum)[keyof typeof TimelineCategoryScalarFieldEnum]
+
+
+export const TimelineCategoryTranslationScalarFieldEnum = {
+  id: 'id',
+  categoryId: 'categoryId',
+  locale: 'locale',
+  label: 'label'
+} as const
+
+export type TimelineCategoryTranslationScalarFieldEnum = (typeof TimelineCategoryTranslationScalarFieldEnum)[keyof typeof TimelineCategoryTranslationScalarFieldEnum]
+
+
 export const TimelineItemScalarFieldEnum = {
   id: 'id',
   type: 'type',
+  categoryId: 'categoryId',
   year: 'year',
   title: 'title',
   subtitle: 'subtitle',
@@ -2926,6 +3098,8 @@ export type GlobalOmitConfig = {
   projectFeatureImage?: Prisma.ProjectFeatureImageOmit
   projectTranslation?: Prisma.ProjectTranslationOmit
   projectFeatureTranslation?: Prisma.ProjectFeatureTranslationOmit
+  timelineCategory?: Prisma.TimelineCategoryOmit
+  timelineCategoryTranslation?: Prisma.TimelineCategoryTranslationOmit
   timelineItem?: Prisma.TimelineItemOmit
   timelineItemTranslation?: Prisma.TimelineItemTranslationOmit
   asset?: Prisma.AssetOmit

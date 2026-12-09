@@ -125,8 +125,8 @@ export const idDictionary = {
         }
     },
     journey: {
-        subtitle: "Perjalanan Karir Saya",
-        mainTitle: "Perjalanan Karir",
+        subtitle: "Perjalanan Saya",
+        mainTitle: "Perjalanan",
         description: "Perjalanan dan pencapaian saya dalam membangun solusi digital serta terus berkembang di dunia pengembangan perangkat lunak.",
         filters: {
             career: "Karir",

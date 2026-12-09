@@ -1,18 +1,29 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { toTimelineItemData } from "@/lib/timeline";
+import { toTimelineCategoryData, toTimelineItemData } from "@/lib/timeline";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TimelineManager } from "@/components/admin/timeline/TimelineManager";
 
 async function TimelineLoader() {
   await connection();
 
-  const items = await prisma.timelineItem.findMany({
-    include: { translations: true },
-  });
+  const [items, categories] = await Promise.all([
+    prisma.timelineItem.findMany({
+      include: { translations: true },
+    }),
+    prisma.timelineCategory.findMany({
+      include: { translations: true },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    }),
+  ]);
 
-  return <TimelineManager initialItems={items.map(toTimelineItemData)} />;
+  return (
+    <TimelineManager
+      initialItems={items.map(toTimelineItemData)}
+      initialCategories={categories.map(toTimelineCategoryData)}
+    />
+  );
 }
 
 function TimelineSkeleton() {

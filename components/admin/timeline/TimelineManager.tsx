@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Briefcase, GraduationCap, Plus } from "lucide-react";
+import { Plus, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,10 +13,13 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  TIMELINE_TYPES,
+  DEFAULT_TIMELINE_LOCALE,
+  resolveCategoryLabel,
+  type TimelineCategoryData,
   type TimelineItemData,
   type TimelineType,
 } from "@/lib/timeline";
+import { getTimelineIcon } from "@/lib/timeline-icons";
 import {
   createTimelineItemAction,
   deleteTimelineItemAction,
@@ -24,14 +27,7 @@ import {
 } from "@/app/admin/(dashboard)/timeline/actions";
 import { TimelineList } from "./TimelineList";
 import { TimelineEditor } from "./TimelineEditor";
-
-const TYPE_META: Record<
-  TimelineType,
-  { label: string; icon: React.ReactNode }
-> = {
-  career: { label: "Career", icon: <Briefcase className="size-4" /> },
-  education: { label: "Education", icon: <GraduationCap className="size-4" /> },
-};
+import { CategoryManagerDialog } from "./CategoryManagerDialog";
 
 function sortItems(items: TimelineItemData[]): TimelineItemData[] {
   return [...items].sort(
@@ -39,30 +35,57 @@ function sortItems(items: TimelineItemData[]): TimelineItemData[] {
   );
 }
 
-export function TimelineManager({ initialItems }: { initialItems: TimelineItemData[] }) {
+function sortCategories(
+  categories: TimelineCategoryData[]
+): TimelineCategoryData[] {
+  return [...categories].sort(
+    (a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id)
+  );
+}
+
+export function TimelineManager({
+  initialItems,
+  initialCategories,
+}: {
+  initialItems: TimelineItemData[];
+  initialCategories: TimelineCategoryData[];
+}) {
+  const [categories, setCategories] = useState<TimelineCategoryData[]>(() =>
+    sortCategories(initialCategories)
+  );
   const [items, setItems] = useState<TimelineItemData[]>(() =>
     sortItems(initialItems)
   );
-  const [activeType, setActiveType] = useState<TimelineType>("career");
+  const [activeType, setActiveType] = useState<TimelineType>(
+    () => initialCategories[0]?.slug ?? "career"
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
 
-  const visibleItems = sortItems(items.filter((i) => i.type === activeType));
+  const activeCategory =
+    categories.find((c) => c.slug === activeType) ?? categories[0];
+  const resolvedActiveType = activeCategory?.slug ?? activeType;
+
+  const visibleItems = sortItems(
+    items.filter((i) => i.type === resolvedActiveType)
+  );
   const selectedItem = items.find((i) => i.id === selectedId) ?? null;
 
-  const counts = TIMELINE_TYPES.reduce(
-    (acc, type) => {
-      acc[type] = items.filter((i) => i.type === type).length;
+  const counts = categories.reduce(
+    (acc, cat) => {
+      acc[cat.slug] = items.filter((i) => i.type === cat.slug).length;
       return acc;
     },
-    {} as Record<TimelineType, number>
+    {} as Record<string, number>
   );
 
   async function handleAdd() {
+    if (!resolvedActiveType) return;
     setIsCreating(true);
     setActionError(null);
-    const res = await createTimelineItemAction(activeType);
+    const res = await createTimelineItemAction(resolvedActiveType);
     setIsCreating(false);
     if (!res.ok) {
       setActionError(res.error);
@@ -77,7 +100,7 @@ export function TimelineManager({ initialItems }: { initialItems: TimelineItemDa
       sortItems(prev.map((i) => (i.id === saved.id ? saved : i)))
     );
     // Item pindah kategori → ikut pindahkan tab aktif agar tetap terlihat
-    if (saved.type !== activeType) setActiveType(saved.type);
+    if (saved.type !== resolvedActiveType) setActiveType(saved.type);
   }
 
   async function handleDeleted(id: string) {
@@ -89,7 +112,9 @@ export function TimelineManager({ initialItems }: { initialItems: TimelineItemDa
     setItems((prev) => prev.filter((i) => i.id !== id));
     setSelectedId((prev) => {
       if (prev !== id) return prev;
-      const rest = items.filter((i) => i.id !== id && i.type === activeType);
+      const rest = items.filter(
+        (i) => i.id !== id && i.type === resolvedActiveType
+      );
       return rest[0]?.id ?? null;
     });
   }
@@ -115,27 +140,66 @@ export function TimelineManager({ initialItems }: { initialItems: TimelineItemDa
     });
   }
 
+  function handleCategoriesChange(next: TimelineCategoryData[]) {
+    const sorted = sortCategories(next);
+    setCategories(sorted);
+    if (sorted.length > 0 && !sorted.some((c) => c.slug === activeType)) {
+      setActiveType(sorted[0].slug);
+    }
+  }
+
+  function handleCategoryRenamed(oldSlug: string, newSlug: string) {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.type === oldSlug ? { ...item, type: newSlug } : item
+      )
+    );
+    if (activeType === oldSlug) {
+      setActiveType(newSlug);
+    }
+  }
+
+  const activeCategoryLabel = activeCategory
+    ? resolveCategoryLabel(activeCategory, DEFAULT_TIMELINE_LOCALE)
+    : resolvedActiveType;
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Tabs
-          value={activeType}
-          onValueChange={(v) => setActiveType(v as TimelineType)}
-        >
-          <TabsList>
-            {TIMELINE_TYPES.map((type) => (
-              <TabsTrigger key={type} value={type} className="gap-2">
-                {TYPE_META[type].icon}
-                {TYPE_META[type].label}
-                <span className="rounded-full bg-muted px-1.5 text-[10px] font-semibold text-muted-foreground">
-                  {counts[type]}
-                </span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <div className="flex flex-wrap items-center gap-2">
+          <Tabs value={resolvedActiveType} onValueChange={setActiveType}>
+            <TabsList className="flex-wrap">
+              {categories.map((cat) => {
+                const Icon = getTimelineIcon(cat.icon);
+                const label = resolveCategoryLabel(cat, DEFAULT_TIMELINE_LOCALE);
+                return (
+                  <TabsTrigger key={cat.id} value={cat.slug} className="gap-2">
+                    <Icon className="size-4" />
+                    {label}
+                    <span className="rounded-full bg-muted px-1.5 text-[10px] font-semibold text-muted-foreground">
+                      {counts[cat.slug] ?? 0}
+                    </span>
+                  </TabsTrigger>
+                );
+              })}
+            </TabsList>
+          </Tabs>
 
-        <Button onClick={handleAdd} disabled={isCreating}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setCategoryDialogOpen(true)}
+          >
+            <Settings2 className="size-4" />
+            Kategori
+          </Button>
+        </div>
+
+        <Button
+          onClick={handleAdd}
+          disabled={isCreating || categories.length === 0}
+        >
           <Plus />
           {isCreating ? "Menambahkan…" : "Add Item"}
         </Button>
@@ -149,7 +213,7 @@ export function TimelineManager({ initialItems }: { initialItems: TimelineItemDa
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[400px_minmax(0,1fr)]">
         <TimelineList
-          type={activeType}
+          type={resolvedActiveType}
           items={visibleItems}
           selectedId={selectedId}
           onSelect={setSelectedId}
@@ -160,6 +224,7 @@ export function TimelineManager({ initialItems }: { initialItems: TimelineItemDa
           <TimelineEditor
             key={selectedItem.id}
             item={selectedItem}
+            categories={categories}
             onSaved={handleSaved}
             onDeleted={handleDeleted}
           />
@@ -169,8 +234,7 @@ export function TimelineManager({ initialItems }: { initialItems: TimelineItemDa
               <CardTitle>Pilih item untuk diedit</CardTitle>
               <CardDescription>
                 Pilih salah satu item di daftar, atau tekan &quot;Add Item&quot;
-                untuk membuat entri {TYPE_META[activeType].label.toLowerCase()}{" "}
-                baru.
+                untuk membuat entri {activeCategoryLabel.toLowerCase()} baru.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -183,6 +247,15 @@ export function TimelineManager({ initialItems }: { initialItems: TimelineItemDa
           </Card>
         )}
       </div>
+
+      <CategoryManagerDialog
+        open={categoryDialogOpen}
+        onOpenChange={setCategoryDialogOpen}
+        categories={categories}
+        itemCounts={counts}
+        onCategoriesChange={handleCategoriesChange}
+        onCategoryRenamed={handleCategoryRenamed}
+      />
     </div>
   );
 }

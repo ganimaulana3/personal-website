@@ -1,8 +1,6 @@
 import { locales, type Locale } from "@/lib/i18n";
 
-export type TimelineType = "career" | "education";
-
-export const TIMELINE_TYPES: TimelineType[] = ["career", "education"];
+export type TimelineType = string;
 
 // Konten base (TimelineItem.title/subtitle/description) diperlakukan sebagai
 // konten locale default — sama seperti ProfileTranslation pola fallback.
@@ -23,9 +21,36 @@ export interface TimelineTranslationData {
   description: string | null;
 }
 
+export interface TimelineCategoryTranslationData {
+  locale: Locale;
+  label: string;
+}
+
+export interface TimelineCategoryData {
+  id: string;
+  slug: string;
+  icon: string;
+  sortOrder: number;
+  showCertificate: boolean;
+  translations: TimelineCategoryTranslationData[];
+}
+
+export interface TimelineCategoryRecord {
+  id: string;
+  slug: string;
+  icon: string;
+  sortOrder: number;
+  showCertificate: boolean;
+  translations: {
+    locale: string;
+    label: string;
+  }[];
+}
+
 export interface TimelineItemData {
   id: string;
   type: TimelineType;
+  categoryId?: string | null;
   year: string;
   title: string;
   subtitle: string | null;
@@ -40,6 +65,7 @@ export interface TimelineItemData {
 export interface TimelineItemRecord {
   id: string;
   type: string;
+  categoryId?: string | null;
   year: string;
   title: string;
   subtitle: string | null;
@@ -55,13 +81,56 @@ export interface TimelineItemRecord {
 }
 
 export function toTimelineType(value: string): TimelineType {
-  return value === "education" ? "education" : "career";
+  const trimmed = value.trim();
+  return trimmed || "career";
+}
+
+export function toTimelineCategoryData(
+  category: TimelineCategoryRecord
+): TimelineCategoryData {
+  return {
+    id: category.id,
+    slug: category.slug,
+    icon: category.icon,
+    sortOrder: category.sortOrder,
+    showCertificate: category.showCertificate,
+    translations: category.translations
+      .filter((t) => (locales as readonly string[]).includes(t.locale))
+      .map((t) => ({
+        locale: t.locale as Locale,
+        label: t.label,
+      }))
+      .sort((a, b) => a.locale.localeCompare(b.locale)),
+  };
+}
+
+export function resolveCategoryLabel(
+  category: TimelineCategoryData | undefined,
+  locale: Locale,
+  fallbackSlug?: string
+): string {
+  if (!category) return fallbackSlug ?? "";
+  const exact = category.translations.find((t) => t.locale === locale)?.label?.trim();
+  if (exact) return exact;
+  const def = category.translations
+    .find((t) => t.locale === DEFAULT_TIMELINE_LOCALE)
+    ?.label?.trim();
+  if (def) return def;
+  const any = category.translations.find((t) => t.label.trim())?.label?.trim();
+  return any || fallbackSlug || category.slug;
+}
+
+export function categoriesBySlug(
+  categories: TimelineCategoryData[]
+): Map<string, TimelineCategoryData> {
+  return new Map(categories.map((c) => [c.slug, c]));
 }
 
 export function toTimelineItemData(item: TimelineItemRecord): TimelineItemData {
   return {
     id: item.id,
     type: toTimelineType(item.type),
+    categoryId: item.categoryId ?? null,
     year: item.year,
     title: item.title,
     subtitle: item.subtitle,

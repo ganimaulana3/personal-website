@@ -44,6 +44,8 @@ import { locales, type Locale } from "@/lib/i18n";
 import {
   DEFAULT_TIMELINE_LOCALE,
   LOCALE_META,
+  resolveCategoryLabel,
+  type TimelineCategoryData,
   type TimelineItemData,
   type TimelineLocaleStatus,
   type TimelineType,
@@ -53,11 +55,6 @@ import {
   saveTimelineItemAction,
 } from "@/app/admin/(dashboard)/timeline/actions";
 import type { TimelineItemPayload } from "@/app/admin/(dashboard)/timeline/types";
-
-const TYPE_LABEL: Record<TimelineType, string> = {
-  career: "Career",
-  education: "Education",
-};
 
 const STATUS_DOT: Record<TimelineLocaleStatus, string> = {
   complete: "bg-emerald-500",
@@ -141,13 +138,20 @@ const SAVE_LABEL: Record<SaveState, string> = {
 
 export function TimelineEditor({
   item,
+  categories,
   onSaved,
   onDeleted,
 }: {
   item: TimelineItemData;
+  categories: TimelineCategoryData[];
   onSaved: (item: TimelineItemData) => void;
   onDeleted: (id: string) => void;
 }) {
+  const categoryLabel = resolveCategoryLabel(
+    categories.find((c) => c.slug === item.type),
+    DEFAULT_TIMELINE_LOCALE,
+    item.type
+  );
   const [draft, setDraft] = useState<TimelineDraft>(() => toDraft(item));
   const [activeLocale, setActiveLocale] = useState<Locale>(DEFAULT_TIMELINE_LOCALE);
   const [saveState, setSaveState] = useState<SaveState>("idle");
@@ -332,7 +336,13 @@ export function TimelineEditor({
             <CardTitle className="truncate">
               {draft.title.trim() || "Untitled"}
             </CardTitle>
-            <Badge variant="secondary">{TYPE_LABEL[draft.type]}</Badge>
+            <Badge variant="secondary">
+              {resolveCategoryLabel(
+                categories.find((c) => c.slug === draft.type),
+                DEFAULT_TIMELINE_LOCALE,
+                categoryLabel
+              )}
+            </Badge>
           </div>
           <span
             className={`text-xs font-medium ${
@@ -389,8 +399,11 @@ export function TimelineEditor({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="career">Career</SelectItem>
-                  <SelectItem value="education">Education</SelectItem>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat.id} value={cat.slug}>
+                      {resolveCategoryLabel(cat, DEFAULT_TIMELINE_LOCALE)}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <FieldError>{fieldErrors.type}</FieldError>

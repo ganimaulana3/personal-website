@@ -37,6 +37,7 @@ export type TimelineItemSumAggregateOutputType = {
 export type TimelineItemMinAggregateOutputType = {
   id: string | null
   type: string | null
+  categoryId: string | null
   year: string | null
   title: string | null
   subtitle: string | null
@@ -48,6 +49,7 @@ export type TimelineItemMinAggregateOutputType = {
 export type TimelineItemMaxAggregateOutputType = {
   id: string | null
   type: string | null
+  categoryId: string | null
   year: string | null
   title: string | null
   subtitle: string | null
@@ -59,6 +61,7 @@ export type TimelineItemMaxAggregateOutputType = {
 export type TimelineItemCountAggregateOutputType = {
   id: number
   type: number
+  categoryId: number
   year: number
   title: number
   subtitle: number
@@ -80,6 +83,7 @@ export type TimelineItemSumAggregateInputType = {
 export type TimelineItemMinAggregateInputType = {
   id?: true
   type?: true
+  categoryId?: true
   year?: true
   title?: true
   subtitle?: true
@@ -91,6 +95,7 @@ export type TimelineItemMinAggregateInputType = {
 export type TimelineItemMaxAggregateInputType = {
   id?: true
   type?: true
+  categoryId?: true
   year?: true
   title?: true
   subtitle?: true
@@ -102,6 +107,7 @@ export type TimelineItemMaxAggregateInputType = {
 export type TimelineItemCountAggregateInputType = {
   id?: true
   type?: true
+  categoryId?: true
   year?: true
   title?: true
   subtitle?: true
@@ -200,6 +206,7 @@ export type TimelineItemGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 export type TimelineItemGroupByOutputType = {
   id: string
   type: string
+  categoryId: string | null
   year: string
   title: string
   subtitle: string | null
@@ -234,24 +241,28 @@ export type TimelineItemWhereInput = {
   NOT?: Prisma.TimelineItemWhereInput | Prisma.TimelineItemWhereInput[]
   id?: Prisma.StringFilter<"TimelineItem"> | string
   type?: Prisma.StringFilter<"TimelineItem"> | string
+  categoryId?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
   year?: Prisma.StringFilter<"TimelineItem"> | string
   title?: Prisma.StringFilter<"TimelineItem"> | string
   subtitle?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
   description?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
   certificateUrl?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
   sortOrder?: Prisma.IntFilter<"TimelineItem"> | number
+  category?: Prisma.XOR<Prisma.TimelineCategoryNullableScalarRelationFilter, Prisma.TimelineCategoryWhereInput> | null
   translations?: Prisma.TimelineItemTranslationListRelationFilter
 }
 
 export type TimelineItemOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   year?: Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   certificateUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  category?: Prisma.TimelineCategoryOrderByWithRelationInput
   translations?: Prisma.TimelineItemTranslationOrderByRelationAggregateInput
 }
 
@@ -261,18 +272,21 @@ export type TimelineItemWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.TimelineItemWhereInput[]
   NOT?: Prisma.TimelineItemWhereInput | Prisma.TimelineItemWhereInput[]
   type?: Prisma.StringFilter<"TimelineItem"> | string
+  categoryId?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
   year?: Prisma.StringFilter<"TimelineItem"> | string
   title?: Prisma.StringFilter<"TimelineItem"> | string
   subtitle?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
   description?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
   certificateUrl?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
   sortOrder?: Prisma.IntFilter<"TimelineItem"> | number
+  category?: Prisma.XOR<Prisma.TimelineCategoryNullableScalarRelationFilter, Prisma.TimelineCategoryWhereInput> | null
   translations?: Prisma.TimelineItemTranslationListRelationFilter
 }, "id">
 
 export type TimelineItemOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   year?: Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -292,6 +306,7 @@ export type TimelineItemScalarWhereWithAggregatesInput = {
   NOT?: Prisma.TimelineItemScalarWhereWithAggregatesInput | Prisma.TimelineItemScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"TimelineItem"> | string
   type?: Prisma.StringWithAggregatesFilter<"TimelineItem"> | string
+  categoryId?: Prisma.StringNullableWithAggregatesFilter<"TimelineItem"> | string | null
   year?: Prisma.StringWithAggregatesFilter<"TimelineItem"> | string
   title?: Prisma.StringWithAggregatesFilter<"TimelineItem"> | string
   subtitle?: Prisma.StringNullableWithAggregatesFilter<"TimelineItem"> | string | null
@@ -309,12 +324,14 @@ export type TimelineItemCreateInput = {
   description?: string | null
   certificateUrl?: string | null
   sortOrder?: number
+  category?: Prisma.TimelineCategoryCreateNestedOneWithoutItemsInput
   translations?: Prisma.TimelineItemTranslationCreateNestedManyWithoutTimelineItemInput
 }
 
 export type TimelineItemUncheckedCreateInput = {
   id?: string
   type: string
+  categoryId?: string | null
   year: string
   title: string
   subtitle?: string | null
@@ -333,12 +350,14 @@ export type TimelineItemUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.TimelineCategoryUpdateOneWithoutItemsNestedInput
   translations?: Prisma.TimelineItemTranslationUpdateManyWithoutTimelineItemNestedInput
 }
 
 export type TimelineItemUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   year?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -351,6 +370,7 @@ export type TimelineItemUncheckedUpdateInput = {
 export type TimelineItemCreateManyInput = {
   id?: string
   type: string
+  categoryId?: string | null
   year: string
   title: string
   subtitle?: string | null
@@ -373,6 +393,7 @@ export type TimelineItemUpdateManyMutationInput = {
 export type TimelineItemUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   year?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -381,9 +402,20 @@ export type TimelineItemUncheckedUpdateManyInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
+export type TimelineItemListRelationFilter = {
+  every?: Prisma.TimelineItemWhereInput
+  some?: Prisma.TimelineItemWhereInput
+  none?: Prisma.TimelineItemWhereInput
+}
+
+export type TimelineItemOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
 export type TimelineItemCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   year?: Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrder
@@ -399,6 +431,7 @@ export type TimelineItemAvgOrderByAggregateInput = {
 export type TimelineItemMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   year?: Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrder
@@ -410,6 +443,7 @@ export type TimelineItemMaxOrderByAggregateInput = {
 export type TimelineItemMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   year?: Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrder
@@ -427,6 +461,48 @@ export type TimelineItemScalarRelationFilter = {
   isNot?: Prisma.TimelineItemWhereInput
 }
 
+export type TimelineItemCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.TimelineItemCreateWithoutCategoryInput, Prisma.TimelineItemUncheckedCreateWithoutCategoryInput> | Prisma.TimelineItemCreateWithoutCategoryInput[] | Prisma.TimelineItemUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.TimelineItemCreateOrConnectWithoutCategoryInput | Prisma.TimelineItemCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.TimelineItemCreateManyCategoryInputEnvelope
+  connect?: Prisma.TimelineItemWhereUniqueInput | Prisma.TimelineItemWhereUniqueInput[]
+}
+
+export type TimelineItemUncheckedCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.TimelineItemCreateWithoutCategoryInput, Prisma.TimelineItemUncheckedCreateWithoutCategoryInput> | Prisma.TimelineItemCreateWithoutCategoryInput[] | Prisma.TimelineItemUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.TimelineItemCreateOrConnectWithoutCategoryInput | Prisma.TimelineItemCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.TimelineItemCreateManyCategoryInputEnvelope
+  connect?: Prisma.TimelineItemWhereUniqueInput | Prisma.TimelineItemWhereUniqueInput[]
+}
+
+export type TimelineItemUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.TimelineItemCreateWithoutCategoryInput, Prisma.TimelineItemUncheckedCreateWithoutCategoryInput> | Prisma.TimelineItemCreateWithoutCategoryInput[] | Prisma.TimelineItemUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.TimelineItemCreateOrConnectWithoutCategoryInput | Prisma.TimelineItemCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.TimelineItemUpsertWithWhereUniqueWithoutCategoryInput | Prisma.TimelineItemUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.TimelineItemCreateManyCategoryInputEnvelope
+  set?: Prisma.TimelineItemWhereUniqueInput | Prisma.TimelineItemWhereUniqueInput[]
+  disconnect?: Prisma.TimelineItemWhereUniqueInput | Prisma.TimelineItemWhereUniqueInput[]
+  delete?: Prisma.TimelineItemWhereUniqueInput | Prisma.TimelineItemWhereUniqueInput[]
+  connect?: Prisma.TimelineItemWhereUniqueInput | Prisma.TimelineItemWhereUniqueInput[]
+  update?: Prisma.TimelineItemUpdateWithWhereUniqueWithoutCategoryInput | Prisma.TimelineItemUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.TimelineItemUpdateManyWithWhereWithoutCategoryInput | Prisma.TimelineItemUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.TimelineItemScalarWhereInput | Prisma.TimelineItemScalarWhereInput[]
+}
+
+export type TimelineItemUncheckedUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.TimelineItemCreateWithoutCategoryInput, Prisma.TimelineItemUncheckedCreateWithoutCategoryInput> | Prisma.TimelineItemCreateWithoutCategoryInput[] | Prisma.TimelineItemUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.TimelineItemCreateOrConnectWithoutCategoryInput | Prisma.TimelineItemCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.TimelineItemUpsertWithWhereUniqueWithoutCategoryInput | Prisma.TimelineItemUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.TimelineItemCreateManyCategoryInputEnvelope
+  set?: Prisma.TimelineItemWhereUniqueInput | Prisma.TimelineItemWhereUniqueInput[]
+  disconnect?: Prisma.TimelineItemWhereUniqueInput | Prisma.TimelineItemWhereUniqueInput[]
+  delete?: Prisma.TimelineItemWhereUniqueInput | Prisma.TimelineItemWhereUniqueInput[]
+  connect?: Prisma.TimelineItemWhereUniqueInput | Prisma.TimelineItemWhereUniqueInput[]
+  update?: Prisma.TimelineItemUpdateWithWhereUniqueWithoutCategoryInput | Prisma.TimelineItemUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.TimelineItemUpdateManyWithWhereWithoutCategoryInput | Prisma.TimelineItemUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.TimelineItemScalarWhereInput | Prisma.TimelineItemScalarWhereInput[]
+}
+
 export type TimelineItemCreateNestedOneWithoutTranslationsInput = {
   create?: Prisma.XOR<Prisma.TimelineItemCreateWithoutTranslationsInput, Prisma.TimelineItemUncheckedCreateWithoutTranslationsInput>
   connectOrCreate?: Prisma.TimelineItemCreateOrConnectWithoutTranslationsInput
@@ -441,6 +517,71 @@ export type TimelineItemUpdateOneRequiredWithoutTranslationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TimelineItemUpdateToOneWithWhereWithoutTranslationsInput, Prisma.TimelineItemUpdateWithoutTranslationsInput>, Prisma.TimelineItemUncheckedUpdateWithoutTranslationsInput>
 }
 
+export type TimelineItemCreateWithoutCategoryInput = {
+  id?: string
+  type: string
+  year: string
+  title: string
+  subtitle?: string | null
+  description?: string | null
+  certificateUrl?: string | null
+  sortOrder?: number
+  translations?: Prisma.TimelineItemTranslationCreateNestedManyWithoutTimelineItemInput
+}
+
+export type TimelineItemUncheckedCreateWithoutCategoryInput = {
+  id?: string
+  type: string
+  year: string
+  title: string
+  subtitle?: string | null
+  description?: string | null
+  certificateUrl?: string | null
+  sortOrder?: number
+  translations?: Prisma.TimelineItemTranslationUncheckedCreateNestedManyWithoutTimelineItemInput
+}
+
+export type TimelineItemCreateOrConnectWithoutCategoryInput = {
+  where: Prisma.TimelineItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.TimelineItemCreateWithoutCategoryInput, Prisma.TimelineItemUncheckedCreateWithoutCategoryInput>
+}
+
+export type TimelineItemCreateManyCategoryInputEnvelope = {
+  data: Prisma.TimelineItemCreateManyCategoryInput | Prisma.TimelineItemCreateManyCategoryInput[]
+  skipDuplicates?: boolean
+}
+
+export type TimelineItemUpsertWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.TimelineItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.TimelineItemUpdateWithoutCategoryInput, Prisma.TimelineItemUncheckedUpdateWithoutCategoryInput>
+  create: Prisma.XOR<Prisma.TimelineItemCreateWithoutCategoryInput, Prisma.TimelineItemUncheckedCreateWithoutCategoryInput>
+}
+
+export type TimelineItemUpdateWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.TimelineItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.TimelineItemUpdateWithoutCategoryInput, Prisma.TimelineItemUncheckedUpdateWithoutCategoryInput>
+}
+
+export type TimelineItemUpdateManyWithWhereWithoutCategoryInput = {
+  where: Prisma.TimelineItemScalarWhereInput
+  data: Prisma.XOR<Prisma.TimelineItemUpdateManyMutationInput, Prisma.TimelineItemUncheckedUpdateManyWithoutCategoryInput>
+}
+
+export type TimelineItemScalarWhereInput = {
+  AND?: Prisma.TimelineItemScalarWhereInput | Prisma.TimelineItemScalarWhereInput[]
+  OR?: Prisma.TimelineItemScalarWhereInput[]
+  NOT?: Prisma.TimelineItemScalarWhereInput | Prisma.TimelineItemScalarWhereInput[]
+  id?: Prisma.StringFilter<"TimelineItem"> | string
+  type?: Prisma.StringFilter<"TimelineItem"> | string
+  categoryId?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
+  year?: Prisma.StringFilter<"TimelineItem"> | string
+  title?: Prisma.StringFilter<"TimelineItem"> | string
+  subtitle?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
+  description?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
+  certificateUrl?: Prisma.StringNullableFilter<"TimelineItem"> | string | null
+  sortOrder?: Prisma.IntFilter<"TimelineItem"> | number
+}
+
 export type TimelineItemCreateWithoutTranslationsInput = {
   id?: string
   type: string
@@ -450,11 +591,13 @@ export type TimelineItemCreateWithoutTranslationsInput = {
   description?: string | null
   certificateUrl?: string | null
   sortOrder?: number
+  category?: Prisma.TimelineCategoryCreateNestedOneWithoutItemsInput
 }
 
 export type TimelineItemUncheckedCreateWithoutTranslationsInput = {
   id?: string
   type: string
+  categoryId?: string | null
   year: string
   title: string
   subtitle?: string | null
@@ -488,9 +631,57 @@ export type TimelineItemUpdateWithoutTranslationsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.TimelineCategoryUpdateOneWithoutItemsNestedInput
 }
 
 export type TimelineItemUncheckedUpdateWithoutTranslationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type TimelineItemCreateManyCategoryInput = {
+  id?: string
+  type: string
+  year: string
+  title: string
+  subtitle?: string | null
+  description?: string | null
+  certificateUrl?: string | null
+  sortOrder?: number
+}
+
+export type TimelineItemUpdateWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  year?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  translations?: Prisma.TimelineItemTranslationUpdateManyWithoutTimelineItemNestedInput
+}
+
+export type TimelineItemUncheckedUpdateWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  year?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  translations?: Prisma.TimelineItemTranslationUncheckedUpdateManyWithoutTimelineItemNestedInput
+}
+
+export type TimelineItemUncheckedUpdateManyWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   year?: Prisma.StringFieldUpdateOperationsInput | string
@@ -535,12 +726,14 @@ export type TimelineItemCountOutputTypeCountTranslationsArgs<ExtArgs extends run
 export type TimelineItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   type?: boolean
+  categoryId?: boolean
   year?: boolean
   title?: boolean
   subtitle?: boolean
   description?: boolean
   certificateUrl?: boolean
   sortOrder?: boolean
+  category?: boolean | Prisma.TimelineItem$categoryArgs<ExtArgs>
   translations?: boolean | Prisma.TimelineItem$translationsArgs<ExtArgs>
   _count?: boolean | Prisma.TimelineItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["timelineItem"]>
@@ -548,28 +741,33 @@ export type TimelineItemSelect<ExtArgs extends runtime.Types.Extensions.Internal
 export type TimelineItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   type?: boolean
+  categoryId?: boolean
   year?: boolean
   title?: boolean
   subtitle?: boolean
   description?: boolean
   certificateUrl?: boolean
   sortOrder?: boolean
+  category?: boolean | Prisma.TimelineItem$categoryArgs<ExtArgs>
 }, ExtArgs["result"]["timelineItem"]>
 
 export type TimelineItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   type?: boolean
+  categoryId?: boolean
   year?: boolean
   title?: boolean
   subtitle?: boolean
   description?: boolean
   certificateUrl?: boolean
   sortOrder?: boolean
+  category?: boolean | Prisma.TimelineItem$categoryArgs<ExtArgs>
 }, ExtArgs["result"]["timelineItem"]>
 
 export type TimelineItemSelectScalar = {
   id?: boolean
   type?: boolean
+  categoryId?: boolean
   year?: boolean
   title?: boolean
   subtitle?: boolean
@@ -578,22 +776,29 @@ export type TimelineItemSelectScalar = {
   sortOrder?: boolean
 }
 
-export type TimelineItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "year" | "title" | "subtitle" | "description" | "certificateUrl" | "sortOrder", ExtArgs["result"]["timelineItem"]>
+export type TimelineItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "categoryId" | "year" | "title" | "subtitle" | "description" | "certificateUrl" | "sortOrder", ExtArgs["result"]["timelineItem"]>
 export type TimelineItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.TimelineItem$categoryArgs<ExtArgs>
   translations?: boolean | Prisma.TimelineItem$translationsArgs<ExtArgs>
   _count?: boolean | Prisma.TimelineItemCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type TimelineItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type TimelineItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type TimelineItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.TimelineItem$categoryArgs<ExtArgs>
+}
+export type TimelineItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.TimelineItem$categoryArgs<ExtArgs>
+}
 
 export type $TimelineItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "TimelineItem"
   objects: {
+    category: Prisma.$TimelineCategoryPayload<ExtArgs> | null
     translations: Prisma.$TimelineItemTranslationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     type: string
+    categoryId: string | null
     year: string
     title: string
     subtitle: string | null
@@ -994,6 +1199,7 @@ readonly fields: TimelineItemFieldRefs;
  */
 export interface Prisma__TimelineItemClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  category<T extends Prisma.TimelineItem$categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TimelineItem$categoryArgs<ExtArgs>>): Prisma.Prisma__TimelineCategoryClient<runtime.Types.Result.GetResult<Prisma.$TimelineCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   translations<T extends Prisma.TimelineItem$translationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TimelineItem$translationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TimelineItemTranslationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1026,6 +1232,7 @@ export interface Prisma__TimelineItemClient<T, Null = never, ExtArgs extends run
 export interface TimelineItemFieldRefs {
   readonly id: Prisma.FieldRef<"TimelineItem", 'String'>
   readonly type: Prisma.FieldRef<"TimelineItem", 'String'>
+  readonly categoryId: Prisma.FieldRef<"TimelineItem", 'String'>
   readonly year: Prisma.FieldRef<"TimelineItem", 'String'>
   readonly title: Prisma.FieldRef<"TimelineItem", 'String'>
   readonly subtitle: Prisma.FieldRef<"TimelineItem", 'String'>
@@ -1286,6 +1493,10 @@ export type TimelineItemCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    */
   data: Prisma.TimelineItemCreateManyInput | Prisma.TimelineItemCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TimelineItemIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1356,6 +1567,10 @@ export type TimelineItemUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many TimelineItems to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TimelineItemIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1422,6 +1637,25 @@ export type TimelineItemDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many TimelineItems to delete.
    */
   limit?: number
+}
+
+/**
+ * TimelineItem.category
+ */
+export type TimelineItem$categoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TimelineCategory
+   */
+  select?: Prisma.TimelineCategorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TimelineCategory
+   */
+  omit?: Prisma.TimelineCategoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TimelineCategoryInclude<ExtArgs> | null
+  where?: Prisma.TimelineCategoryWhereInput
 }
 
 /**

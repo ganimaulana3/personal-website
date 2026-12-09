@@ -65,6 +65,8 @@ export const ModelName = {
   ProjectFeatureImage: 'ProjectFeatureImage',
   ProjectTranslation: 'ProjectTranslation',
   ProjectFeatureTranslation: 'ProjectFeatureTranslation',
+  TimelineCategory: 'TimelineCategory',
+  TimelineCategoryTranslation: 'TimelineCategoryTranslation',
   TimelineItem: 'TimelineItem',
   TimelineItemTranslation: 'TimelineItemTranslation',
   Asset: 'Asset',
@@ -283,9 +285,31 @@ export const ProjectFeatureTranslationScalarFieldEnum = {
 export type ProjectFeatureTranslationScalarFieldEnum = (typeof ProjectFeatureTranslationScalarFieldEnum)[keyof typeof ProjectFeatureTranslationScalarFieldEnum]
 
 
+export const TimelineCategoryScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  icon: 'icon',
+  sortOrder: 'sortOrder',
+  showCertificate: 'showCertificate'
+} as const
+
+export type TimelineCategoryScalarFieldEnum = (typeof TimelineCategoryScalarFieldEnum)[keyof typeof TimelineCategoryScalarFieldEnum]
+
+
+export const TimelineCategoryTranslationScalarFieldEnum = {
+  id: 'id',
+  categoryId: 'categoryId',
+  locale: 'locale',
+  label: 'label'
+} as const
+
+export type TimelineCategoryTranslationScalarFieldEnum = (typeof TimelineCategoryTranslationScalarFieldEnum)[keyof typeof TimelineCategoryTranslationScalarFieldEnum]
+
+
 export const TimelineItemScalarFieldEnum = {
   id: 'id',
   type: 'type',
+  categoryId: 'categoryId',
   year: 'year',
   title: 'title',
   subtitle: 'subtitle',

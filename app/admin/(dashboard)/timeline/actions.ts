@@ -1,15 +1,14 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
 import { locales, type Locale } from "@/lib/i18n";
 import {
   DEFAULT_TIMELINE_LOCALE,
-  TIMELINE_TYPES,
   toTimelineItemData,
   type TimelineType,
 } from "@/lib/timeline";
+import { revalidateTimelinePaths } from "@/lib/timeline-revalidate";
 import type {
   CreateTimelineResult,
   DeleteTimelineResult,
@@ -27,13 +26,6 @@ function toNullable(value: string | null | undefined): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function revalidateTimelinePaths() {
-  updateTag("timeline");
-  revalidatePath("/admin/timeline");
-  revalidatePath("/about/journey");
-  revalidatePath("/about/journey/detail-journey");
-}
-
 export async function createTimelineItemAction(
   type: TimelineType
 ): Promise<CreateTimelineResult> {
@@ -42,18 +34,31 @@ export async function createTimelineItemAction(
     return { ok: false, error: "Sesi Anda telah berakhir. Silakan login kembali." };
   }
 
-  const safeType = TIMELINE_TYPES.includes(type) ? type : "career";
-
   try {
+    const category =
+      (await prisma.timelineCategory.findUnique({
+        where: { slug: type },
+        select: { id: true, slug: true },
+      })) ??
+      (await prisma.timelineCategory.findFirst({
+        orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+        select: { id: true, slug: true },
+      }));
+
+    if (!category) {
+      return { ok: false, error: "Belum ada kategori timeline. Buat kategori terlebih dahulu." };
+    }
+
     const last = await prisma.timelineItem.findFirst({
-      where: { type: safeType },
+      where: { type: category.slug },
       orderBy: { sortOrder: "desc" },
       select: { sortOrder: true },
     });
 
     const created = await prisma.timelineItem.create({
       data: {
-        type: safeType,
+        type: category.slug,
+        categoryId: category.id,
         year: "",
         title: "Untitled",
         subtitle: null,
@@ -84,8 +89,12 @@ export async function saveTimelineItemAction(
     Extract<SaveTimelineResult, { ok: false }>["fieldErrors"]
   > = {};
 
-  if (!TIMELINE_TYPES.includes(payload.type)) {
-    fieldErrors.type = "Tipe item tidak valid.";
+  const category = await prisma.timelineCategory.findUnique({
+    where: { slug: payload.type },
+    select: { id: true, slug: true },
+  });
+  if (!category) {
+    fieldErrors.type = "Kategori item tidak valid.";
   }
 
   const year = payload.year.trim();
@@ -94,7 +103,7 @@ export async function saveTimelineItemAction(
   const title = payload.title.trim();
   if (!title) fieldErrors.title = "Judul (locale default) wajib diisi.";
 
-  if (Object.keys(fieldErrors).length > 0) {
+  if (Object.keys(fieldErrors).length > 0 || !category) {
     return {
       ok: false,
       error: "Mohon perbaiki field yang ditandai.",
@@ -103,87 +112,92 @@ export async function saveTimelineItemAction(
   }
 
   try {
-    const saved = await prisma.$transaction(async (tx) => {
-      const existing = await tx.timelineItem.findUnique({
-        where: { id: payload.id },
-        select: { type: true, sortOrder: true },
-      });
-      if (!existing) throw new Error("ITEM_NOT_FOUND");
-
-      const typeChanged = existing.type !== payload.type;
-      const data: {
-        type: string;
-        year: string;
-        title: string;
-        subtitle: string | null;
-        description: string | null;
-        certificateUrl: string | null;
-        sortOrder?: number;
-      } = {
-        type: payload.type,
-        year,
-        title,
-        subtitle: toNullable(payload.subtitle),
-        description: toNullable(payload.description),
-        certificateUrl: toNullable(payload.certificateUrl),
-      };
-
-      // Pindah kategori → taruh di akhir urutan tipe baru
-      if (typeChanged) {
-        const last = await tx.timelineItem.findFirst({
-          where: { type: payload.type, id: { not: payload.id } },
-          orderBy: { sortOrder: "desc" },
-          select: { sortOrder: true },
+    const saved = await prisma.$transaction(
+      async (tx) => {
+        const existing = await tx.timelineItem.findUnique({
+          where: { id: payload.id },
+          select: { type: true, sortOrder: true },
         });
-        data.sortOrder = (last?.sortOrder ?? -1) + 1;
-      }
+        if (!existing) throw new Error("ITEM_NOT_FOUND");
 
-      const item = await tx.timelineItem.update({
-        where: { id: payload.id },
-        data,
-      });
-
-      for (const locale of NON_DEFAULT_LOCALES) {
-        const t = payload.translations[locale];
-        const translationData = {
-          title: toNullable(t?.title),
-          subtitle: toNullable(t?.subtitle),
-          description: toNullable(t?.description),
+        const typeChanged = existing.type !== category.slug;
+        const data: {
+          type: string;
+          categoryId: string;
+          year: string;
+          title: string;
+          subtitle: string | null;
+          description: string | null;
+          certificateUrl: string | null;
+          sortOrder?: number;
+        } = {
+          type: category.slug,
+          categoryId: category.id,
+          year,
+          title,
+          subtitle: toNullable(payload.subtitle),
+          description: toNullable(payload.description),
+          certificateUrl: toNullable(payload.certificateUrl),
         };
-        const hasContent = Boolean(
-          translationData.title ||
-            translationData.subtitle ||
-            translationData.description
-        );
 
-        if (!hasContent) {
-          await tx.timelineItemTranslation.deleteMany({
-            where: { timelineItemId: item.id, locale: locale as Locale },
+        // Pindah kategori → taruh di akhir urutan tipe baru
+        if (typeChanged) {
+          const last = await tx.timelineItem.findFirst({
+            where: { type: category.slug, id: { not: payload.id } },
+            orderBy: { sortOrder: "desc" },
+            select: { sortOrder: true },
           });
-          continue;
+          data.sortOrder = (last?.sortOrder ?? -1) + 1;
         }
 
-        await tx.timelineItemTranslation.upsert({
-          where: {
-            timelineItemId_locale: {
+        const item = await tx.timelineItem.update({
+          where: { id: payload.id },
+          data,
+        });
+
+        for (const locale of NON_DEFAULT_LOCALES) {
+          const t = payload.translations[locale];
+          const translationData = {
+            title: toNullable(t?.title),
+            subtitle: toNullable(t?.subtitle),
+            description: toNullable(t?.description),
+          };
+          const hasContent = Boolean(
+            translationData.title ||
+              translationData.subtitle ||
+              translationData.description
+          );
+
+          if (!hasContent) {
+            await tx.timelineItemTranslation.deleteMany({
+              where: { timelineItemId: item.id, locale: locale as Locale },
+            });
+            continue;
+          }
+
+          await tx.timelineItemTranslation.upsert({
+            where: {
+              timelineItemId_locale: {
+                timelineItemId: item.id,
+                locale: locale as Locale,
+              },
+            },
+            create: {
               timelineItemId: item.id,
               locale: locale as Locale,
+              ...translationData,
             },
-          },
-          create: {
-            timelineItemId: item.id,
-            locale: locale as Locale,
-            ...translationData,
-          },
-          update: translationData,
-        });
-      }
+            update: translationData,
+          });
+        }
 
-      return tx.timelineItem.findUniqueOrThrow({
-        where: { id: item.id },
-        include: { translations: true },
-      });
-    }, { timeout: 15000, maxWait: 10000 });
+        return tx.timelineItem.findUniqueOrThrow({
+          where: { id: item.id },
+          include: { translations: true },
+        });
+      },
+      { timeout: 15000, maxWait: 10000 }
+    );
 
     revalidateTimelinePaths();
 
@@ -228,15 +242,19 @@ export async function reorderTimelineItemsAction(
     return { ok: false, error: "Sesi Anda telah berakhir. Silakan login kembali." };
   }
 
-  const safeType: TimelineType = TIMELINE_TYPES.includes(type)
-    ? type
-    : "career";
-
   try {
+    const category = await prisma.timelineCategory.findUnique({
+      where: { slug: type },
+      select: { slug: true },
+    });
+    if (!category) {
+      return { ok: false, error: "Kategori tidak ditemukan." };
+    }
+
     await prisma.$transaction(
       orderedIds.map((id, index) =>
         prisma.timelineItem.updateMany({
-          where: { id, type: safeType },
+          where: { id, type: category.slug },
           data: { sortOrder: index },
         })
       )

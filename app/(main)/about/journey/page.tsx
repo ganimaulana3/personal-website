@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import JourneyContent from "@/components/about/journey/JourneyContent";
-import { getTimelineItems } from "@/lib/timeline-server";
+import { getTimelineCategories, getTimelineItems } from "@/lib/timeline-server";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata.journey;
@@ -33,8 +33,11 @@ function JourneyFallback() {
 }
 
 async function JourneyLoader() {
-  const items = await getTimelineItems();
-  return <JourneyContent items={items} />;
+  const [items, categories] = await Promise.all([
+    getTimelineItems(),
+    getTimelineCategories(),
+  ]);
+  return <JourneyContent items={items} categories={categories} />;
 }
 
 export default function Journey() {

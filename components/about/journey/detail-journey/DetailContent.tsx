@@ -1,12 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Briefcase, CalendarDays, GraduationCap } from 'lucide-react';
+import { ArrowLeft, CalendarDays } from 'lucide-react';
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
-import { formatTimelineYear, resolveTimelineText, type TimelineItemData } from "@/lib/timeline";
+import {
+  formatTimelineYear,
+  resolveCategoryLabel,
+  resolveTimelineText,
+  type TimelineCategoryData,
+  type TimelineItemData,
+} from "@/lib/timeline";
+import { getTimelineIcon } from "@/lib/timeline-icons";
 
-export default function DetailContent({ item }: { item: TimelineItemData | null }) {
+export default function DetailContent({
+  item,
+  category,
+}: {
+  item: TimelineItemData | null;
+  category?: TimelineCategoryData | null;
+}) {
   const { dict, locale } = useI18n();
 
   if (!item) {
@@ -31,9 +44,16 @@ export default function DetailContent({ item }: { item: TimelineItemData | null 
     );
   }
 
-  const isCareer = item.type === "career";
-  const TypeIcon = isCareer ? Briefcase : GraduationCap;
-  const typeLabel = isCareer ? dict.home.careerTitle : dict.home.educationTitle;
+  const TypeIcon = getTimelineIcon(
+    category?.icon ?? (item.type === "education" ? "graduation-cap" : "briefcase")
+  );
+  const typeLabel = category
+    ? resolveCategoryLabel(category, locale)
+    : item.type === "career"
+      ? dict.home.careerTitle
+      : item.type === "education"
+        ? dict.home.educationTitle
+        : item.type;
 
   const title = resolveTimelineText(item, locale, "title") ?? "";
   const subtitle = resolveTimelineText(item, locale, "subtitle");
