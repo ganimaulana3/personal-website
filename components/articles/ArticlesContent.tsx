@@ -45,7 +45,7 @@ export default function ArticlesContent({
       </BlurFade>
 
       <BlurFade delay={0.1}>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {categories.map((cat) => {
             const active = activeCategory === cat;
             const label = a.filters[cat];
@@ -54,7 +54,7 @@ export default function ArticlesContent({
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                   active
                     ? "bg-brand text-white shadow-sm"
                     : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-line dark:bg-surface dark:text-mist dark:hover:bg-surface-2"
