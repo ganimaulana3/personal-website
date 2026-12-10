@@ -22,6 +22,7 @@ const STATIC_ROUTES: Array<{
   { path: "/links", priority: 0.6 },
   { path: "/contact", priority: 0.6 },
   { path: "/privacy", priority: 0.3 },
+  { path: "/terms", priority: 0.3 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

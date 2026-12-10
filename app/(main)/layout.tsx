@@ -4,6 +4,7 @@ import ChatFab from "@/components/global/ChatFab";
 import Header from "@/components/global/Header";
 import Topbar from "@/components/global/Topbar";
 import { I18nProvider } from "@/components/global/I18nProvider";
+import CookieConsent from "@/components/global/CookieConsent";
 import { getRequestLocale } from "@/lib/i18n/server";
 
 // Locale dibaca dari cookie request di server supaya seluruh HTML (termasuk
@@ -25,6 +26,21 @@ export default function MainLayout({
 }) {
   return (
     <>
+      {/* Google Consent Mode v2 — default 'denied' harus dieksekusi SEBELUM
+          script adsbygoogle supaya consent state terbaca saat tag init.
+          CookieConsent.tsx meng-update ke 'granted' saat user setuju. */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html:
+            "window.dataLayer=window.dataLayer||[];" +
+            "function gtag(){dataLayer.push(arguments);}" +
+            "gtag('consent','default',{" +
+            "ad_storage:'denied',ad_user_data:'denied'," +
+            "ad_personalization:'denied',analytics_storage:'denied'," +
+            "functionality_storage:'granted',security_storage:'granted'," +
+            "wait_for_update:500});",
+        }}
+      />
       {/* Google AdSense — hanya di halaman publik, tidak di /admin.
           Raw <script> dirender langsung ke HTML supaya terdeteksi crawler. */}
       <script
@@ -51,6 +67,9 @@ export default function MainLayout({
 
               {/* Floating action button AI Assistant */}
               <ChatFab />
+
+              {/* Banner persetujuan cookie + Consent Mode untuk AdSense */}
+              <CookieConsent />
             </Suspense>
           </div>
         </LocalizedLayout>

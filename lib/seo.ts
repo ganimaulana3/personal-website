@@ -91,6 +91,10 @@ export const pageMetadata = {
     "Kebijakan Privasi",
     "Kebijakan privasi ganii.my.id — data yang dikumpulkan, cookie, iklan, dan hak Anda."
   ),
+  terms: createPageMetadata(
+    "Syarat & Ketentuan",
+    "Syarat dan ketentuan penggunaan ganii.my.id — penggunaan situs, kekayaan intelektual, dan batasan tanggung jawab."
+  ),
   chat: createPageMetadata(
     "Asisten AI",
     "Tanya asisten AI untuk mengenal profil, keahlian, dan proyek Gani Maulana."

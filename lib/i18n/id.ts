@@ -211,6 +211,7 @@ export const idDictionary = {
             articles: { label: "Artikel" },
             links: { label: "Tautan" },
             privacy: { label: "Kebijakan Privasi" },
+            terms: { label: "Syarat & Ketentuan" },
             contact: { label: "Hubungi Saya" },
             assistant: { label: "AI Assistant" },
             showreel: { label: "Showreel" },
@@ -372,5 +373,12 @@ export const idDictionary = {
         relatedProjectCta: "Lihat Proyek",
         notFoundTitle: "Artikel Tidak Ditemukan",
         notFoundText: "Artikel yang kamu cari tidak tersedia atau belum dipublikasikan.",
+    },
+    cookieConsent: {
+        title: "Kami menggunakan cookie",
+        description: "Kami menggunakan cookie untuk preferensi Anda (bahasa & tema) dan, dengan persetujuan Anda, untuk iklan yang dipersonalisasi.",
+        learnMore: "Kebijakan Privasi",
+        accept: "Setuju semua",
+        decline: "Hanya yang perlu",
     },
 } as const;

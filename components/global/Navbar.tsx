@@ -57,6 +57,7 @@ export default function BottomNav() {
     pathname === "/links" ||
     pathname === "/assets" ||
     pathname === "/privacy" ||
+    pathname === "/terms" ||
     pathname.startsWith("/chat") ||
     pathname.split("/").filter(Boolean).length > 1
   )

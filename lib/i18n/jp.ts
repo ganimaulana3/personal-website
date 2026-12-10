@@ -211,6 +211,7 @@ export const jpDictionary = {
             articles: { label: "記事" },
             links: { label: "リンク" },
             privacy: { label: "プライバシーポリシー" },
+            terms: { label: "利用規約" },
             contact: { label: "お問い合わせ" },
             assistant: { label: "AIアシスタント" },
             showreel: { label: "ショーリール" },
@@ -372,5 +373,12 @@ export const jpDictionary = {
         relatedProjectCta: "プロジェクトを見る",
         notFoundTitle: "記事が見つかりません",
         notFoundText: "お探しの記事は存在しないか、まだ公開されていません。",
+    },
+    cookieConsent: {
+        title: "Cookieを使用しています",
+        description: "言語・テーマ設定などのCookieに加え、同意いただいた場合はパーソナライズ広告にもCookieを使用します。",
+        learnMore: "プライバシーポリシー",
+        accept: "すべて許可",
+        decline: "必須のみ",
     },
 } as const;

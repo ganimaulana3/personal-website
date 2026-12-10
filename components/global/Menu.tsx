@@ -13,6 +13,7 @@ import {
     Route,
     AudioWaveform,
     Newspaper,
+    FileText,
 } from "lucide-react";
 import { NavAbout, NavHome, NavProjects, NavSkills } from "@/components/CustomIcons";
 import { BlurFade } from "@/components/magicui/blur-fade";
@@ -58,6 +59,7 @@ export default function Menu() {
                 { href: "/chat", icon: Send, label: m.items.contact.label },
                 { href: "/chat", icon: Sparkles, label: m.items.assistant.label },
                 { href: "/privacy", icon: Scale, label: m.items.privacy.label },
+                { href: "/terms", icon: FileText, label: m.items.terms.label },
             ],
         },
         {

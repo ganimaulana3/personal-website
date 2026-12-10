@@ -23,6 +23,7 @@ export default function Topbar() {
         pathname === "/assets" ||
         pathname === "/articles" ||
         pathname === "/privacy" ||
+        pathname === "/terms" ||
         pathname.startsWith("/chat") ||
         pathname.split("/").filter(Boolean).length > 1;
     const parentPath = pathname.split("/").slice(0, -1).join("/") || "/";

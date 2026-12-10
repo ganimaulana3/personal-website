@@ -44,6 +44,7 @@ function isBottomNavVisible(pathname: string) {
     pathname === "/links" ||
     pathname === "/assets" ||
     pathname === "/privacy" ||
+    pathname === "/terms" ||
     pathname.startsWith("/chat") ||
     pathname.split("/").filter(Boolean).length > 1
   );

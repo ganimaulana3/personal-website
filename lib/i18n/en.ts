@@ -211,6 +211,7 @@ export const enDictionary = {
             articles: { label: "Articles" },
             links: { label: "Links" },
             privacy: { label: "Privacy Policy" },
+            terms: { label: "Terms of Service" },
             contact: { label: "Contact Me" },
             assistant: { label: "AI Assistant" },
             showreel: { label: "Showreel" },
@@ -372,5 +373,12 @@ export const enDictionary = {
         relatedProjectCta: "View Project",
         notFoundTitle: "Article Not Found",
         notFoundText: "The article you are looking for is unavailable or not published yet.",
+    },
+    cookieConsent: {
+        title: "We use cookies",
+        description: "We use cookies for your preferences (language & theme) and, with your consent, for personalized ads.",
+        learnMore: "Privacy Policy",
+        accept: "Accept all",
+        decline: "Essential only",
     },
 } as const;
