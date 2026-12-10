@@ -1,0 +1,68 @@
+<p>Making <a href="/tools/slowed-reverb">Slowed + Reverb</a> look simple from the user&#39;s side: upload a song, move a few sliders, download the result. But behind that UI is a fairly complex audio pipeline — and it all runs in the visitor&#39;s browser, without a single byte being uploaded to a server.</p>
+<p>This article is a technical note on how the tool was built, the architecture decisions I made, and the trade-offs required to protect user privacy.</p>
+<h2>Why 100% Client-Side?</h2>
+<p>Two main reasons. First, <strong>privacy</strong>: music files are personal content. With local processing, files never leave the device — no storage, no logs, nothing that can leak. Second, <strong>cost</strong>: decoding + rendering audio is CPU-intensive. Done on a server, every request consumes resources and can get expensive. Modern browsers already ship a powerful enough Web Audio API for this job.</p>
+<p>The consequence: everything has to fit in the user&#39;s memory, and large files have to be handled carefully.</p>
+<h2>Decode &amp; Playback</h2>
+<p>The entry point is simple: <code>decodeAudioData</code> turns MP3/WAV/AAC/OGG files into an <code>AudioBuffer</code> — a raw PCM representation in memory.</p>
+<pre><code>const audioBuffer = await decodeAudioData(ctx, arrayBuffer);
+</code></pre>
+<p>One gotcha I ran into: older Safari only supports <code>decodeAudioData</code> with callbacks, not Promises. The fix wraps it to support both.</p>
+<p>For real-time preview, I use a singleton <code>AudioContext</code> and a regular <code>BufferSource</code>. Parameters like speed connect directly to <code>playbackRate</code>.</p>
+<h2>The Essence of &quot;Slowed&quot;: Pitch &amp; Tempo</h2>
+<p>This is the most interesting part. The &quot;slowed&quot; effect users want is <em>not</em> just slowing audio down — the pitch drops too, creating that signature dreamy character. Technically that&#39;s actually easier: <code>playbackRate</code> changes tempo <em>and</em> pitch at once, linked like a slowed-down cassette tape.</p>
+<p>But there are other needs: shifting pitch ±12 semitones and a &quot;preserve pitch&quot; mode (tempo changes, pitch stays). For that I use <strong>SoundTouch</strong> via the <code>soundtouchjs</code> library — a phase vocoder that can separate pitch from tempo.</p>
+<p>SoundTouch&#39;s semantics are a bit tricky, so I abstracted them into a single ratio function:</p>
+<pre><code>function semitoneRatio(semitones) {
+  return Math.pow(2, semitones / 12);
+}
+
+// preservePitch=false → pitchRatio = speed × semitone
+// so pitch drops along with speed — that&#39;s &quot;slowed&quot;
+function pitchRatioFor(settings) {
+  const semi = semitoneRatio(settings.pitchSemitones);
+  return settings.preservePitch ? semi : settings.speed * semi;
+}
+</code></pre>
+<p>Because SoundTouch processes frame-by-frame, a 4-minute file needs thousands of iterations. Run synchronously, the UI freezes. The fix: process <strong>in 8192-frame chunks</strong>, and every 8 chunks <code>await setTimeout(0)</code> to yield to the event loop — the progress bar stays smooth and sliders stay responsive.</p>
+<h2>Effect Chain: EQ + Reverb</h2>
+<p>The second part is a standard Web Audio node graph. The design is deliberately <strong>reusable</strong>: the same <code>buildEffectChain</code> function is used for preview (<code>AudioContext</code>) and export (<code>OfflineAudioContext</code>).</p>
+<p>The chain structure:</p>
+<pre><code>source → EQ (3 chained filters) → [dry gain] ──→ master → destination
+                                    → [preDelay → convolver → wet gain] ──↗
+</code></pre>
+<p>Three technical details here:</p>
+<ul>
+<li><strong>3-band EQ</strong>: <code>lowshelf</code> at 200Hz, <code>peaking</code> at 1kHz (Q=0.9), and <code>highshelf</code> at 4kHz — each ±12dB.</li>
+<li><strong>Parallel dry/wet</strong>: dry and wet run in parallel, not serial. Reverb doesn&#39;t &quot;swallow&quot; the original signal — wet only adds space.</li>
+<li><strong>In-place updates</strong>: moving a slider calls <code>setTargetAtTime</code> (20ms transition) instead of rebuilding the graph — avoiding audio clicks/pops.</li>
+</ul>
+<h2>Generated Impulse Response</h2>
+<p>Reverb in Web Audio is implemented with a <code>ConvolverNode</code> that needs an <em>impulse response</em> (IR) — a sample of &quot;room ringing&quot;. Instead of asking users to upload IR files, I generate them procedurally:</p>
+<ol>
+<li>Stereo white noise (decorrelated left/right)</li>
+<li>Multiplied by exponential decay — the further back the tail, the quieter</li>
+<li>Passed through a one-pole lowpass whose cutoff <em>drops</em> along the tail — simulating room material absorption (damping)</li>
+<li>Normalized to a 0.9 peak so levels stay consistent across presets</li>
+</ol>
+<p>The result is reverb presets that sound natural with zero external files. If a preset ever points to a real IR file in <code>/public</code>, the system automatically falls back to the generated IR when the file is missing — and generation results are cached per preset.</p>
+<h2>From Preview to File: OfflineAudioContext</h2>
+<p>When the user clicks download, the preview can&#39;t be used — we need a full render. This is where <code>OfflineAudioContext</code> works: it renders audio as if it were playing, but without speaker output and without real-time constraints.</p>
+<p>The export pipeline has three stages:</p>
+<ol>
+<li><strong>Pitch/tempo</strong> via SoundTouch (chunked, with progress)</li>
+<li><strong>EQ + reverb</strong> in <code>OfflineAudioContext</code> — the same chain as preview</li>
+<li><strong>Manual WAV PCM 16-bit encoding</strong> — the WAV header is written by hand into a <code>Float32Array</code>, then wrapped in a <code>Blob</code> for download</li>
+</ol>
+<p>I chose WAV over MP3 because MP3 encoding needs an extra encoder; WAV PCM is good enough and lossless.</p>
+<h2>Challenges &amp; Trade-offs</h2>
+<p>A few things not visible in the UI:</p>
+<ul>
+<li><strong>Memory</strong>: a 100MB file decoded to raw PCM can take hundreds of MB of RAM. That&#39;s why there&#39;s an upload size limit and warnings for long files.</li>
+<li><strong>Render duration</strong>: a 5-minute song needs proportional render time — hence the per-stage progress indicator (pitch → fx → encode).</li>
+<li><strong>Compatibility</strong>: modern <code>OfflineAudioContext</code>, <code>ConvolverNode</code>, and <code>decodeAudioData</code> are supported by all major browsers, but Safari still needs special handling.</li>
+<li><strong>Quality vs speed</strong>: SoundTouch is the middle ground — better than plain <code>playbackRate</code> for preserve pitch, but not studio-grade. For a free in-browser tool, this trade-off is reasonable.</li>
+</ul>
+<h2>Closing</h2>
+<p>This entire tool — uploader, preview, effect chain, generated reverb, even the WAV encoder — runs on a single page with no backend. No uploads, no queues, no per-render server cost.</p>
+<p>If you&#39;re curious, try it yourself at <a href="/tools/slowed-reverb">Slowed + Reverb</a> — upload your favorite song and feel the difference of a slowed effect processed entirely on your device.</p>

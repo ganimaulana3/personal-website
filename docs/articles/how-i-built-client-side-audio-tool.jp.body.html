@@ -1,0 +1,68 @@
+<p><a href="/tools/slowed-reverb">Slowed + Reverb</a>をユーザーから見るとシンプルです。曲をアップロードして、スライダーをいくつか動かして、ダウンロードするだけ。でもそのUIの裏には、かなり複雑なオーディオパイプラインがあります——そしてそれはすべて訪問者のブラウザ内で動作し、1バイトもサーバーにアップロードされません。</p>
+<p>この記事は、そのツールがどう作られたか、どんなアーキテクチャ上の判断をしたか、そしてユーザーのプライバシーを守るためにどんなトレードオフをしたかの技術メモです。</p>
+<h2>なぜ100%クライアントサイドなのか？</h2>
+<p>主な理由は2つ。1つ目は<strong>プライバシー</strong>：音楽ファイルは個人的なコンテンツです。ローカル処理なら、ファイルがデバイスから出ることはありません——ストレージなし、ログなし、漏れるものが何もない。2つ目は<strong>コスト</strong>：オーディオのデコード＋レンダリングはCPU負荷が高い処理です。サーバーで行えば、リクエストごとにリソースを消費し、高くつく可能性があります。モダンブラウザには、この仕事に十分なWeb Audio APIがすでに搭載されています。</p>
+<p>その結果、すべてがユーザーのメモリに収まる必要があり、大きなファイルは慎重に扱わなければなりません。</p>
+<h2>デコードと再生</h2>
+<p>入り口はシンプルです：<code>decodeAudioData</code>がMP3/WAV/AAC/OGGファイルを<code>AudioBuffer</code>——メモリ上の生PCM表現——に変換します。</p>
+<pre><code>const audioBuffer = await decodeAudioData(ctx, arrayBuffer);
+</code></pre>
+<p>私が遭遇した落とし穴の1つ：古いSafariはPromiseではなくコールバック形式の<code>decodeAudioData</code>しかサポートしていません。両方に対応するようラップして解決しました。</p>
+<p>リアルタイムプレビューにはシングルトンの<code>AudioContext</code>と通常の<code>BufferSource</code>を使います。speedのようなパラメータは<code>playbackRate</code>に直接接続します。</p>
+<h2>「Slowed」の本質：ピッチとテンポ</h2>
+<p>ここが一番面白い部分です。ユーザーが求める「slowed」エフェクトは、単に音声を遅くするだけでは<em>ありません</em>——ピッチも下がり、あの特徴的な夢のようなキャラクターが生まれます。技術的には実は簡単です：<code>playbackRate</code>はテンポとピッチを同時に、スロー再生のカセットテープのように連動して変えます。</p>
+<p>でも他のニーズもあります：±12半音のピッチシフトと「ピッチ保持」モード（テンポは変わるがピッチはそのまま）。そのために<code>soundtouchjs</code>ライブラリ経由で<strong>SoundTouch</strong>を使っています——ピッチとテンポを分離できるフェーズボコーダーです。</p>
+<p>SoundTouchのセマンティクスは少しややこしいので、単一の比率関数に抽象化しました：</p>
+<pre><code>function semitoneRatio(semitones) {
+  return Math.pow(2, semitones / 12);
+}
+
+// preservePitch=false → pitchRatio = speed × semitone
+// ピッチがスピードと一緒に下がる——それが「slowed」
+function pitchRatioFor(settings) {
+  const semi = semitoneRatio(settings.pitchSemitones);
+  return settings.preservePitch ? semi : settings.speed * semi;
+}
+</code></pre>
+<p>SoundTouchはフレームごとに処理するため、4分の曲には数千回のイテレーションが必要です。同期的に実行するとUIがフリーズします。解決策：<strong>8192フレームごとのチャンク</strong>で処理し、8チャンクごとに<code>await setTimeout(0)</code>でイベントループに譲る——プログレスバーは滑らかに進み、スライダーも反応し続けます。</p>
+<h2>エフェクトチェーン：EQ + リバーブ</h2>
+<p>2番目の部分は標準的なWeb Audioノードグラフです。設計は意図的に<strong>再利用可能</strong>にしました：同じ<code>buildEffectChain</code>関数をプレビュー（<code>AudioContext</code>）とエクスポート（<code>OfflineAudioContext</code>）の両方で使います。</p>
+<p>チェーンの構造：</p>
+<pre><code>source → EQ (3つのフィルター直列) → [dry gain] ──→ master → destination
+                                    → [preDelay → convolver → wet gain] ──↗
+</code></pre>
+<p>ここでの技術的なポイントは3つ：</p>
+<ul>
+<li><strong>3バンドEQ</strong>：200Hzに<code>lowshelf</code>、1kHzに<code>peaking</code>（Q=0.9）、4kHzに<code>highshelf</code>——それぞれ±12dB。</li>
+<li><strong>並列ドライ/ウェット</strong>：ドライとウェットは直列ではなく並列。リバーブが元の信号を「飲み込む」ことはなく、ウェットは空間を足すだけです。</li>
+<li><strong>インプレース更新</strong>：スライダーを動かすとグラフを再構築する代わりに<code>setTargetAtTime</code>（20ms遷移）を呼ぶ——オーディオのクリック/ポップ音を防ぎます。</li>
+</ul>
+<h2>生成インパルスレスポンス</h2>
+<p>Web Audioのリバーブは<code>ConvolverNode</code>で実装され、<em>インパルスレスポンス</em>（IR）——部屋の「残響」のサンプル——が必要です。ユーザーにIRファイルのアップロードを求める代わりに、プロシージャルに生成しています：</p>
+<ol>
+<li>ステレオホワイトノイズ（左右をデコリレート）</li>
+<li>指数減衰を乗算——テールの後半ほど音が小さくなる</li>
+<li>カットオフがテールに沿って<em>下がる</em>ワンポールローパスを通す——部屋の素材による吸音（ダンピング）をシミュレート</li>
+<li>ピーク0.9に正規化し、プリセット間でレベルを一定に</li>
+</ol>
+<p>結果は、外部ファイルなしで自然に聞こえるリバーブプリセットです。将来プリセットが<code>/public</code>内の実際のIRファイルを指すようになっても、ファイルがなければ自動的に生成IRにフォールバックします——そして生成結果はプリセットごとにキャッシュされます。</p>
+<h2>プレビューからファイルへ：OfflineAudioContext</h2>
+<p>ユーザーがダウンロードをクリックしたとき、プレビューは使えません——フルレンダリングが必要です。ここで<code>OfflineAudioContext</code>が活躍します：まるで再生しているかのようにオーディオをレンダリングしますが、スピーカー出力もリアルタイムの制約もありません。</p>
+<p>エクスポートパイプラインは3段階：</p>
+<ol>
+<li><strong>ピッチ/テンポ</strong>：SoundTouchで処理（チャンク分割＋プログレス表示）</li>
+<li><strong>EQ + リバーブ</strong>：<code>OfflineAudioContext</code>内で——プレビューと同じチェーン</li>
+<li><strong>WAV PCM 16-bitの手動エンコード</strong>：WAVヘッダーを<code>Float32Array</code>に手書きし、<code>Blob</code>でラップしてダウンロード</li>
+</ol>
+<p>MP3ではなくWAVを選んだのは、MP3エンコードには追加のエンコーダーが必要だからです。WAV PCMで十分で、ロスレスです。</p>
+<h2>課題とトレードオフ</h2>
+<p>UIには見えないいくつかの点：</p>
+<ul>
+<li><strong>メモリ</strong>：100MBのファイルを生PCMにデコードすると数百MBのRAMを消費します。だからこそアップロードサイズ制限と長いファイルへの警告があります。</li>
+<li><strong>レンダリング時間</strong>：5分の曲はそれに比例したレンダリング時間がかかります——だから各段階（ピッチ → fx → エンコード）のプログレスインジケーターがあります。</li>
+<li><strong>互換性</strong>：モダンな<code>OfflineAudioContext</code>、<code>ConvolverNode</code>、<code>decodeAudioData</code>は主要ブラウザすべてでサポートされていますが、Safariは特別な処理が必要です。</li>
+<li><strong>品質 vs 速度</strong>：SoundTouchは中間地点です——ピッチ保持には素の<code>playbackRate</code>より優れていますが、スタジオ品質ではありません。ブラウザ上の無料ツールとしては妥当なトレードオフです。</li>
+</ul>
+<h2>おわりに</h2>
+<p>このツール全体——アップローダー、プレビュー、エフェクトチェーン、生成リバーブ、WAVエンコーダーまで——がバックエンドなしの1ページで動いています。アップロードなし、キューなし、レンダリングごとのサーバーコストなし。</p>
+<p>気になったら、<a href="/tools/slowed-reverb">Slowed + Reverb</a>で実際に試してみてください——お気に入りの曲をアップロードして、デバイス上だけで処理されるslowedエフェクトの違いを感じてみてください。</p>

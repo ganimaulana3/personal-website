@@ -1,0 +1,101 @@
+<p>Membuat <a href="/tools/slowed-reverb">Slowed + Reverb</a> terasa sederhana di mata pengguna: upload lagu, atur beberapa slider, download hasilnya. Tapi di balik UI itu ada pipeline audio yang cukup kompleks — dan semuanya berjalan di browser pengunjung, tanpa satu byte pun diunggah ke server.</p>
+
+<p>Artikel ini catatan teknis tentang bagaimana tool tersebut dibangun, keputusan arsitektur yang saya ambil, dan trade-off yang harus dikorbankan demi privasi pengguna.</p>
+
+<h2>Kenapa 100% Client-Side?</h2>
+
+<p>Dua alasan utama. Pertama, <strong>privasi</strong>: file musik adalah konten pribadi. Dengan pemrosesan lokal, file tidak pernah meninggalkan perangkat — tidak ada storage, tidak ada log, tidak ada yang bisa bocor. Kedua, <strong>biaya</strong>: decode + render audio itu CPU-intensive. Kalau dilakukan di server, setiap request memakan resource dan berpotensi mahal. Browser modern sudah punya Web Audio API yang cukup powerful untuk pekerjaan ini.</p>
+
+<p>Konsekuensinya: semua harus muat di memori pengguna, dan saya harus menangani file besar dengan hati-hati.</p>
+
+<h2>Decode &amp; Playback</h2>
+
+<p>Titik masuknya sederhana: <code>decodeAudioData</code> mengubah file MP3/WAV/AAC/OGG menjadi <code>AudioBuffer</code> — representasi PCM mentah di memori.</p>
+
+<pre><code>const audioBuffer = await decodeAudioData(ctx, arrayBuffer);</code></pre>
+
+<p>Satu gotcha yang saya temui: Safari versi lama hanya mendukung <code>decodeAudioData</code> dengan callback, bukan Promise. Solusinya dibungkus agar support dua-duanya.</p>
+
+<p>Untuk preview real-time, saya pakai <code>AudioContext</code> singleton dan <code>BufferSource</code> biasa. Parameter seperti speed dihubungkan langsung ke <code>playbackRate</code>.</p>
+
+<h2>Esensi "Slowed": Pitch &amp; Tempo</h2>
+
+<p>Ini bagian yang paling menarik. Efek "slowed" yang dicari pengguna <em>bukan</em> sekadar memperlambat audio — pitch ikut turun, menciptakan karakter dreamy yang khas. Secara teknis itu justru lebih mudah: <code>playbackRate</code> mengubah tempo <em>dan</em> pitch sekaligus, linked seperti kaset diperlambat.</p>
+
+<p>Tapi ada kebutuhan lain: geser pitch ±12 semitone dan mode "preserve pitch" (tempo berubah, pitch tetap). Untuk itu saya pakai <strong>SoundTouch</strong> via library <code>soundtouchjs</code> — phase vocoder yang bisa memisahkan pitch dan tempo.</p>
+
+<p>Semantik SoundTouch-nya agak tricky, jadi saya abstraksikan lewat satu fungsi rasio:</p>
+
+<pre><code>function semitoneRatio(semitones) {
+  return Math.pow(2, semitones / 12);
+}
+
+// preservePitch=false → pitchRatio = speed × semitone
+// jadi pitch turun mengikuti speed — itulah "slowed"
+function pitchRatioFor(settings) {
+  const semi = semitoneRatio(settings.pitchSemitones);
+  return settings.preservePitch ? semi : settings.speed * semi;
+}</code></pre>
+
+<p>Karena SoundTouch memproses frame-per-frame, file 4 menit butuh ribuan iterasi. Kalau dijalankan sinkron, UI freeze. Solusinya: proses <strong>per-chunk 8192 frame</strong>, dan setiap 8 chunk saya <code>await setTimeout(0)</code> untuk yield ke event loop — progress bar tetap mulus dan slider tetap responsif.</p>
+
+<h2>Effect Chain: EQ + Reverb</h2>
+
+<p>Bagian kedua adalah graph node standar Web Audio. Desainnya sengaja dibuat <strong>reusable</strong>: fungsi <code>buildEffectChain</code> yang sama dipakai untuk preview (<code>AudioContext</code>) maupun export (<code>OfflineAudioContext</code>).</p>
+
+<p>Struktur chain-nya:</p>
+
+<pre><code>source → EQ (3 filter berantai) → [dry gain] ──→ master → destination
+                                  → [preDelay → convolver → wet gain] ──↗</code></pre>
+
+<p>Tiga hal teknis di sini:</p>
+
+<ul>
+  <li><strong>EQ 3-band</strong>: <code>lowshelf</code> di 200Hz, <code>peaking</code> di 1kHz (Q=0.9), dan <code>highshelf</code> di 4kHz — masing-masing ±12dB.</li>
+  <li><strong>Parallel dry/wet</strong>: dry dan wet berjalan paralel, bukan serial. Reverb tidak "menelan" sinyal asli — wet hanya menambah ruang.</li>
+  <li><strong>Update in-place</strong>: menggerakkan slider memanggil <code>setTargetAtTime</code> (waktu transisi 20ms) alih-alih rebuild graph — menghindari click/pop audio.</li>
+</ul>
+
+<h2>Generated Impulse Response</h2>
+
+<p>Reverb di Web Audio diimplementasikan dengan <code>ConvolverNode</code> yang butuh <em>impulse response</em> (IR) — sampel "dengung" ruangan. Daripada meminta pengguna upload file IR, saya generate procedural:</p>
+
+<ol>
+  <li>White noise stereo (decorrelated kiri/kanan)</li>
+  <li>Dikalikan exponential decay — makin ke belakang tail makin pelan</li>
+  <li>Dilewatkan one-pole lowpass yang cutoff-nya <em>menurun</em> sepanjang tail — mensimulasikan absorpsi material ruangan (damping)</li>
+  <li>Dinormalisasi ke peak 0.9 agar level konsisten antar preset</li>
+</ol>
+
+<p>Hasilnya preset reverb yang terdengar natural tanpa file eksternal sama sekali. Kalau suatu hari preset menunjuk file IR asli di <code>/public</code>, sistem otomatis fallback ke generated IR bila file tidak ada — dan hasil generate di-cache per preset.</p>
+
+<h2>Dari Preview ke File: OfflineAudioContext</h2>
+
+<p>Saat pengguna klik download, preview tidak bisa dipakai — kita butuh render penuh. Di sinilah <code>OfflineAudioContext</code> bekerja: ia merender audio seolah-olah diputar, tapi tanpa output ke speaker dan tanpa batas waktu real-time.</p>
+
+<p>Pipeline export-nya tiga tahap:</p>
+
+<ol>
+  <li><strong>Pitch/tempo</strong> via SoundTouch (chunked, dengan progress)</li>
+  <li><strong>EQ + reverb</strong> di <code>OfflineAudioContext</code> — chain yang sama dengan preview</li>
+  <li><strong>Encode WAV PCM 16-bit</strong> manual — header WAV ditulis sendiri ke <code>Float32Array</code>, lalu dibungkus <code>Blob</code> untuk download</li>
+</ol>
+
+<p>Saya memilih WAV daripada MP3 karena encode MP3 butuh encoder tambahan; WAV PCM sudah cukup dan kualitasnya lossless.</p>
+
+<h2>Tantangan &amp; Trade-off</h2>
+
+<p>Beberapa hal yang tidak terlihat di UI:</p>
+
+<ul>
+  <li><strong>Memory</strong>: file 100MB ter-decode menjadi PCM mentah bisa memakan ratusan MB RAM. Makanya ada batas ukuran upload dan peringatan untuk file panjang.</li>
+  <li><strong>Durasi render</strong>: lagu 5 menit butuh waktu render proporsional — makanya ada progress indicator per tahap (pitch → fx → encode).</li>
+  <li><strong>Kompatibilitas</strong>: <code>OfflineAudioContext</code>, <code>ConvolverNode</code>, dan <code>decodeAudioData</code> modern didukung semua browser utama, tapi Safari tetap perlu penanganan khusus.</li>
+  <li><strong>Kualitas vs kecepatan</strong>: SoundTouch adalah jalan tengah — lebih baik dari <code>playbackRate</code> polos untuk preserve pitch, tapi bukan standar studio. Untuk tool gratis di browser, trade-off ini masuk akal.</li>
+</ul>
+
+<h2>Penutup</h2>
+
+<p>Seluruh tool ini — uploader, preview, effect chain, generated reverb, sampai encoder WAV — berjalan di satu halaman tanpa backend. Tidak ada upload, tidak ada antrean, tidak ada biaya server per render.</p>
+
+<p>Kalau Anda penasaran rasakan sendiri, coba langsung di <a href="/tools/slowed-reverb">Slowed + Reverb</a> — upload lagu favoritmu dan rasakan bedanya efek slowed yang diproses sepenuhnya di perangkatmu.</p>
