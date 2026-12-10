@@ -1,0 +1,115 @@
+<p>In <a href="/tools/slowed-reverb">Slowed + Reverb</a> and <a href="/tools/8d-audio">8D Audio Converter</a>, what you hear in the preview is <strong>exactly</strong> what you download. There's no "preview version" vs "export version" — one audio graph, two contexts.</p>
+
+<p>This isn't an accident. It's a deliberate architectural decision, and this article explains why — plus the implementation details.</p>
+
+<h2>The Problem: Two Contexts, One Sound</h2>
+
+<p>The Web Audio API has two main contexts:</p>
+
+<ul>
+<li><strong><code>AudioContext</code></strong> — real-time, outputs to speakers. Used for preview.</li>
+<li><strong><code>OfflineAudioContext</code></strong> — renders audio as if played, but without speakers and without real-time constraints. Used for export.</li>
+</ul>
+
+<p>Both have the same node API (<code>createGain</code>, <code>createConvolver</code>, <code>createBiquadFilter</code>, etc.), but <strong>nodes created in one context can't connect to the other</strong> — an <code>AudioContext</code> node can't be plugged into an <code>OfflineAudioContext</code> destination and vice versa.</p>
+
+<p>So the question is: how do you build an identical effect chain in two different contexts without writing the graph twice?</p>
+
+<h2>The Answer: Write Once, Against <code>BaseAudioContext</code></h2>
+
+<p>Both contexts are subclasses of <strong><code>BaseAudioContext</code></strong> — the parent class providing all factory methods (<code>createGain</code>, <code>createBiquadFilter</code>, <code>createConvolver</code>, <code>createPanner</code>, <code>destination</code>).</p>
+
+<p>The solution is simple: the chain builder is typed against <code>BaseAudioContext</code>:</p>
+
+<pre><code>async function buildEffectChain(
+  ctx: BaseAudioContext,   // not AudioContext!
+  eq: EqSettings,
+  reverb: ReverbSettings,
+  masterVolume = 1
+): Promise&lt;EffectChain&gt;</code></pre>
+
+<p>Because the parameter is <code>BaseAudioContext</code>, the same function works with <code>AudioContext</code> (preview) or <code>OfflineAudioContext</code> (export). Only the context instance changes — node topology, connection order, and parameter values are identical.</p>
+
+<pre><code>Preview: buildEffectChain(audioCtx, ...)      → connect to destination, monitored live
+Export : buildEffectChain(offlineCtx, ...)    → startRendering() → encode WAV</code></pre>
+
+<h2>Why It Matters: Trust</h2>
+
+<p>Imagine the alternative — preview uses one implementation, export uses another. Every small difference (node order, default parameters, timing) produces a file that sounds <em>almost</em> the same. Almost — but not the same. A discerning user will hear the difference, and trust in the tool collapses.</p>
+
+<p>With a single builder:</p>
+
+<ul>
+<li><strong>One source of truth.</strong> Change the reverb chain and both preview and export change together.</li>
+<li><strong>Bugs are easier to find.</strong> Weird behavior in export can be reproduced in preview.</li>
+<li><strong>Testing is easier.</strong> What's tested in the browser is what gets rendered.</li>
+</ul>
+
+<h2>Details That Make It Truly Identical</h2>
+
+<p>Typing against <code>BaseAudioContext</code> is necessary but not sufficient. A few other details keep the output deterministic:</p>
+
+<h3>1. Parameters normalized outside the graph</h3>
+
+<p>All values (EQ dB, wet 0–1, preDelay seconds, orbit position) are stored as plain settings — not node state. On rebuild, the same settings are injected again. There's no "hidden state" inside nodes that could drift between preview and export.</p>
+
+<h3>2. Impulse responses cached, not regenerated</h3>
+
+<p>Generated IRs use <code>Math.random()</code> — if regenerated at export time, the reverb tail would <strong>differ</strong> from the preview. The fix: <code>getImpulse</code> caches a <code>Promise&lt;AudioBuffer&gt;</code> per preset in a <code>Map</code>. Preview and export get the exact same IR buffer.</p>
+
+<h3>3. Orbit curves pre-generated, not live-computed</h3>
+
+<p>For the 8D tool, the orbit path is computed once as a <code>Float32Array</code> (60 points/second) from a seeded RNG. Preview and export use the same array — not a fresh computation with new randomness.</p>
+
+<h3>4. In-place updates, not careless rebuilds</h3>
+
+<p>When the user moves a slider, the chain isn't rebuilt — parameters update via <code>setTargetAtTime</code> (20ms transition). This prevents audio clicks/pops, but also keeps the graph stable: same nodes, same connections, only <code>AudioParam</code> values change.</p>
+
+<pre><code>chain.filters.low.gain.setTargetAtTime(eq.low, t, 0.02);
+chain.wetGain.gain.setTargetAtTime(wet * 1.1, t, 0.02);</code></pre>
+
+<h3>5. Rebuild only when structure changes</h3>
+
+<p>The chain is rebuilt only when topology changes — e.g., switching binaural ↔ speaker mode, or switching to a reverb preset needing a new IR. Non-structural parameters (EQ, wet, volume) always update in place.</p>
+
+<h2>OfflineAudioContext: Predictable Rendering</h2>
+
+<p><code>OfflineAudioContext</code> differs from <code>AudioContext</code> in one important way: it's <strong>not real-time</strong>. <code>startRendering()</code> processes the entire buffer as fast as the CPU allows, then resolves with the resulting <code>AudioBuffer</code>.</p>
+
+<p>Consequences for architecture:</p>
+
+<ul>
+<li><strong>Automation must be pre-scheduled.</strong> There's no "update later" — every <code>setValueCurveAtTime</code>, <code>setTargetAtTime</code> must be scheduled before <code>startRendering()</code> is called.</li>
+<li><strong>No user interaction during render.</strong> Export is one-shot: build chain → schedule everything → render → encode.</li>
+<li><strong>Progress can still be reported.</strong> For CPU-heavy pre-render stages (e.g., SoundTouch pitch), progress is tracked manually per chunk.</li>
+</ul>
+
+<p>This is why orbit curves and IRs must be pre-generated: <code>OfflineAudioContext</code> has no "user" to wait for — everything must already be correct before rendering begins.</p>
+
+<h2>The Honest Trade-offs</h2>
+
+<p>The "one graph, two contexts" approach has costs:</p>
+
+<ul>
+<li><strong>Memory.</strong> <code>OfflineAudioContext</code> allocates a buffer the size of the full audio duration. A 6-minute stereo 44.1kHz song ≈ 60MB per float channel — plus source and rendered buffers. Hence the upload limit and duration warning.</li>
+<li><strong>Render time proportional to duration.</strong> Unlike real-time preview, export needs full compute time — hence the per-stage progress indicator.</li>
+<li><strong>Not all nodes behave identically.</strong> <code>ConvolverNode</code> needs a valid IR buffer in both contexts; <code>PannerNode</code> HRTF in <code>OfflineAudioContext</code> behaves the same but is browser-implementation-specific (Safari may fall back to <code>equalpower</code>).</li>
+</ul>
+
+<h2>A Reusable Pattern</h2>
+
+<p>If you're building a similar audio tool, this pattern is worth stealing:</p>
+
+<ol>
+<li><strong>Write the chain builder against <code>BaseAudioContext</code>.</strong> One function, two contexts.</li>
+<li><strong>Store settings as plain data</strong>, not node state.</li>
+<li><strong>Cache everything random/generated</strong> (IRs, noise seeds, curves) — don't regenerate for export.</li>
+<li><strong>Distinguish structural vs non-structural parameters</strong> — rebuild only what's needed, update the rest in place.</li>
+<li><strong>Pre-generate all automation</strong> before <code>startRendering()</code>.</li>
+</ol>
+
+<h2>Closing</h2>
+
+<p>"Preview = export" isn't a feature — it's a <strong>contract</strong>. Users trust that what they hear is what they get. A single audio graph shared by two contexts is the simplest way to honor that contract: no duplicated logic, no behavioral differences, no surprises in the downloaded file.</p>
+
+<p>Try it yourself in <a href="/tools/slowed-reverb">Slowed + Reverb</a> or <a href="/tools/8d-audio">8D Audio Converter</a> — adjust something, listen to the preview, then download and compare. The difference is zero.</p>

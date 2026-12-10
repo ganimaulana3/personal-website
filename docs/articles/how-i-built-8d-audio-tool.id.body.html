@@ -1,0 +1,142 @@
+<p>Membuat efek "8D audio" — suara yang mengorbit kepala pendengar — terdengar sederhana: putar file, suara muter terus. Tapi implementasinya menuntut jawaban atas pertanyaan yang tidak trivial: <strong>bagaimana memindahkan sumber suara secara kontinu pada graph audio, dan bagaimana memastikan hasil export persis sama dengan yang didengar di preview?</strong></p>
+
+<p>Ini catatan teknis di balik <a href="/tools/8d-audio">8D Audio Converter</a>: bagaimana saya memodelkan gerakan 3D, membuatnya deterministik lewat seeded noise, dan merendernya offline — semuanya di browser, tanpa server.</p>
+
+<h2>Masalah Inti: Posisi yang Harus Continu, Bukan Bertahap</h2>
+
+<p>Web Audio API menyediakan <code>PannerNode</code> — node yang memposisikan sumber suara relatif terhadap listener. Untuk efek orbit, kita perlu mengubah <code>positionX/Y/Z</code>-nya <strong>terus-menerus</strong> seiring lagu diputar.</p>
+
+<p>Dua jebakan langsung:</p>
+
+<ol>
+<li><strong>Jangan pakai <code>setInterval</code>/<code>requestAnimationFrame</code> untuk update posisi.</strong> Audio dirender di audio thread dengan timeline sendiri — update dari JS thread akan terdengar patah-patah.</li>
+<li><strong>Jangan ikat fase orbit ke <code>AudioContext.currentTime</code>.</strong> Kalau begitu, pause atau seek akan merusak posisi orbit.</li>
+</ol>
+
+<p>Solusinya: <strong>pre-generate seluruh jalur orbit sebagai kurva</strong>, lalu inject ke <code>AudioParam</code> via <code>setValueCurveAtTime</code>. Browser yang menginterpolasi — sample demi sample — dengan timing yang akurat.</p>
+
+<h2>Sistem Koordinat: Di Mana "Depan" Itu?</h2>
+
+<p><code>PannerNode</code> bekerja dalam koordinat 3D dengan listener di pusat. Saya set listener sekali saat chain dibangun:</p>
+
+<ul>
+<li>Position: <code>(0, 0, 0)</code></li>
+<li>Forward: <code>(0, 0, -1)</code> — sumbu Z negatif adalah "depan"</li>
+<li>Up: <code>(0, 1, 0)</code></li>
+</ul>
+
+<p>Sumber orbit dimodelkan pada <strong>shell 3D di hemisphere atas</strong>: <code>x = r·sin θ</code>, <code>z = -r·cos θ</code>, dan <code>y</code> konstan di atas telinga. Batasi <code>y &gt; 0</code> dengan sengaja — sumber yang "masuk ke bawah kepala" terdengar aneh secara psychoacoustic.</p>
+
+<pre><code>theta  = (t / period) * 2π          // sudut azimuth, periode 4–30 detik
+radius = width * MAX_ORBIT_RADIUS   // slider Width → radius shell
+y      = height * MAX_ELEVATION     // slider Height → elevasi</code></pre>
+
+<p>Parameter <code>width</code> dan <code>height</code> sengaja dinormalisasi 0–1 lalu di-map ke meter, supaya range UI konsisten di semua mode.</p>
+
+<h2>Seeded Noise: Mode Drift yang Tetap Reproducible</h2>
+
+<p>Orbit periodik mudah — tinggal sinus/cosinus. Tapi gerakan "mengembara" yang organik butuh noise smooth, dan noise random biasa tidak bisa direproduksi.</p>
+
+<p>Di sinilah <strong>seeded RNG</strong> masuk. Saya pakai <code>mulberry32</code> — PRNG ~10 baris tanpa dependency:</p>
+
+<pre><code>function mulberry32(seed) {
+  let a = seed | 0;
+  return () =&gt; {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a &gt;&gt;&gt; 15), 1 | a);
+    t = (t + Math.imul(t ^ (t &gt;&gt;&gt; 7), 61 | t)) ^ t;
+    return ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;
+  };
+}</code></pre>
+
+<p>Dari situ dibangun <strong>2-oktaf value noise 1D</strong>: noise di lattice integer di-interpolasi smoothstep, lalu dicampur dua skala frekuensi (noise detail + noise gerak besar) untuk azimuth dan elevasi. Hasilnya path yang smooth, tidak pernah berulang persis — tapi <strong>deterministik terhadap seed</strong>.</p>
+
+<p>Kenapa deterministik itu penting? Karena preview dan export harus menghasilkan file yang sama persis dengan yang didengar pengguna. Seed disimpan di settings; tombol Randomize hanya mengganti seed → path baru, tetap konsisten.</p>
+
+<h2>Kurva Float32Array untuk AudioParam</h2>
+
+<p>Begitu posisi <code>(x, y, z)</code> dihitung, langkah berikutnya adalah mengubahnya menjadi automation. Fungsi <code>buildOrbitCurves</code> menyampling posisi pada <strong>60 titik/detik</strong> sepanjang durasi lagu:</p>
+
+<pre><code>const count = Math.ceil(duration * 60) + 1;
+x[i] = pos.x; y[i] = pos.y; z[i] = pos.z; pan[i] = pos.pan;</code></pre>
+
+<p>Lagu 6 menit ≈ 21.600 titik per kurva — masih ringan di memori. Kurva ini di-inject via <code>setValueCurveAtTime</code>, yang menerima <code>Float32Array</code> — automation resmi Web Audio, bukan hack.</p>
+
+<p>Sampling 60Hz cukup halus untuk gerakan orbit 4–30 detik per putaran, dan jauh lebih murah daripada kurva per-sample.</p>
+
+<h2>Sinkron ke Lagu, Bukan ke Waktu</h2>
+
+<p>Detail yang paling sering terlewat: fase orbit dihitung dari <strong><code>songTime</code></strong> — posisi lagu — bukan waktu dinding <code>AudioContext</code>. Konsekuensinya:</p>
+
+<ul>
+<li><strong>Pause/seek tidak merusak orbit.</strong> Seek dilakukan dengan <em>slicing curve</em>: hitung index offset <code>floor((offset/duration) × length)</code>, lalu <code>setValueCurveAtTime</code> hanya untuk sisa durasi dari titik itu.</li>
+<li><strong>Preview = export.</strong> <code>OfflineAudioContext</code> menjalankan chain yang sama dengan kurva yang sama, dimulai dari <code>t=0</code> — tidak ada perbedaan timing sama sekali.</li>
+</ul>
+
+<pre><code>scheduleOrbit(chain, curves, startTime, songOffset)
+// → slice kurva mulai index offset → setValueCurveAtTime(slice, startTime, remaining)</code></pre>
+
+<h2>Dua Mode Output: HRTF vs Stereo Pan</h2>
+
+<p><code>PannerNode</code> punya <code>panningModel: "HRTF"</code> — Head-Related Transfer Function, yang memodelkan bagaimana telinga manusia menangkap perbedaan waktu dan frekuensi antar-telinga. Hasilnya benar-benar 3D: ada elevasi, ada kedalaman depan-belakang.</p>
+
+<p>Masalahnya: HRTF <strong>hanya akurat di headphone</strong>. Di speaker terdengar datar atau aneh. Jadi ada mode kedua — <code>StereoPannerNode</code> — yang memproyeksikan posisi 3D menjadi pan kiri-kanan (<code>pan = x / MAX_RADIUS</code>).</p>
+
+<p>Kuncinya: <strong>satu generator kurva, dua konsumen</strong>. Fungsi <code>spatialPositionAt</code> menghasilkan <code>{x, y, z, pan, theta}</code> sekaligus — mode binaural memakai <code>x/y/z</code>, mode speaker cukup <code>pan</code>. Ganti mode = rebuild chain node, kurva tidak perlu dihitung ulang.</p>
+
+<p>Dua penyesuaian kecil yang penting di <code>buildSpatialChain</code>:</p>
+
+<ul>
+<li><code>distanceModel: "inverse"</code> + <code>refDistance = 1</code> + <strong><code>rolloffFactor = 0</code></strong> — tanpa ini, loudness berubah saat radius orbit melebar/menyempit.</li>
+<li>Listener di-set eksplisit (position, forward, up vector) — karena default orientasi browser tidak dijamin konsisten, dan orientasi yang salah membuat orbit terdengar mirror.</li>
+</ul>
+
+<h2>Reverb yang Ikut Bergerak</h2>
+
+<p>Detail yang membedakan hasil "8D" yang meyakinkan dari yang biasa: <strong>reverb tap diletakkan setelah panner</strong>, bukan sebelum.</p>
+
+<pre><code>source → EQ → Panner(HRTF) ──→ dryGain  ──────────→ master → destination
+                        └──→ preDelay → Convolver → wetGain ──↗</code></pre>
+
+<p>Karena wet signal bercabang <em>setelah</em> node spasial, ekor reverb ikut bergerak mengikuti sumber — seolah ruangan ikut berputar. Kalau reverb di-tap sebelum panner, tail-nya akan diam di tengah dan efeknya jauh kurang imersif.</p>
+
+<h2>Preview Engine yang Bisa Di-rebuild</h2>
+
+<p><code>SpatialPreviewEngine</code> membungkus seluruh lifecycle: load buffer → build chain → play/pause/seek → dispose. Beberapa keputusan:</p>
+
+<ul>
+<li><strong>Chain di-rebuild saat ganti mode</strong> (binaural ↔ speaker) — node type-nya beda, jadi <code>buildSpatialChain</code> dipanggil ulang, lalu chain lama di-disconnect. Posisi playback disimpan sebagai waktu dan dilanjutkan.</li>
+<li><strong><code>cancelScheduledValues</code> sebelum re-schedule</strong> — mengganti parameter orbit saat lagu sedang jalan tidak menumpuk automation lama.</li>
+<li><strong>Update parameter non-spasial in-place</strong> — EQ, wet, preDelay memakai <code>setTargetAtTime</code> (20ms) agar tidak ada click/pop.</li>
+</ul>
+
+<h2>Render Offline: Chain yang Sama, Konteks Berbeda</h2>
+
+<p>Export memakai <code>OfflineAudioContext</code> — ia merender audio seolah diputar, tapi tanpa speaker dan tanpa batas waktu real-time. Fungsi <code>buildSpatialChain</code> sengaja ditulis terhadap <code>BaseAudioContext</code> (parent class kedua konteks), jadi <strong>chain yang sama persis</strong> dipakai preview dan export. Yang berbeda hanya <code>scheduleOrbit</code> dipanggil dengan <code>startTime = 0</code> dan offset nol.</p>
+
+<p>Pipeline export tiga tahap, dengan progress berbobot:</p>
+
+<ol>
+<li><strong>Pitch/tempo</strong> via SoundTouch (jika aktif) — chunked + yield, karena CPU-heavy</li>
+<li><strong>Spatial + EQ + reverb</strong> di <code>OfflineAudioContext</code> — kurva orbit dibangun ulang terhadap durasi hasil pitch (penting: kalau tempo diubah, durasi berubah → kurva harus dihitung ulang)</li>
+<li><strong>Encode WAV PCM 16-bit</strong> manual → <code>Blob</code> → download</li>
+</ol>
+
+<h2>Feature Gating: Mode Eksklusif Admin</h2>
+
+<p>Satu keputusan produk yang ikut terbawa: mode <strong>Drift</strong> dan kontrol <strong>pitch/tempo</strong> tidak ditampilkan ke publik — eksklusif admin. Implementasinya satu API route kecil (<code>/api/tools/features</code>) yang cek session JWT yang sudah ada via <code>getCurrentUser()</code>, tanpa tabel database atau device fingerprint tambahan. Client fetch sekali saat mount; untuk non-admin, opsi Drift tidak dirender sama sekali dan <code>handleSpatial</code> memaksa <code>motion: "drift"</code> kembali ke <code>"orbit"</code> — gate ada di dua lapis (UI + logic).</p>
+
+<h2>Trade-off yang Diterima</h2>
+
+<ul>
+<li><strong>HRTF ≠ selalu lebih baik.</strong> Safari tidak konsisten mendukung <code>panningModel: "HRTF"</code> dan bisa fallback ke <code>equalpower</code> — mode Speaker adalah jaring pengaman.</li>
+<li><strong>Memory.</strong> Buffer PCM untuk lagu 6 menit ≈ 60MB per channel float; <code>OfflineAudioContext</code> butuh ~2× — makanya ada limit upload 100MB dan peringatan durasi.</li>
+<li><strong>WAV, bukan MP3.</strong> Encoder MP3 di browser terlalu berat; WAV PCM lossless dan cukup untuk use case ini.</li>
+<li><strong>Bukan studio-grade.</strong> SoundTouch dan HRTF bawaan browser adalah jalan tengah — trade-off yang masuk akal untuk tool gratis tanpa install.</li>
+</ul>
+
+<h2>Penutup</h2>
+
+<p>Inti dari tool ini bukan node audio-nya — <code>PannerNode</code>, <code>ConvolverNode</code>, dan <code>StereoPannerNode</code> sudah ada. Yang dibangun adalah <strong>lapisan determinisme di atasnya</strong>: seeded noise untuk gerakan yang reproducible, kurva Float32Array untuk automation yang mulus, sinkronisasi ke posisi lagu, dan satu graph yang dipakai preview maupun export.</p>
+
+<p>Coba langsung di <a href="/tools/8d-audio">8D Audio Converter</a> — pakai headphone untuk mode Binaural, dan perhatikan bedanya kalau diganti mode Speaker.</p>

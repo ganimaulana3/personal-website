@@ -1,0 +1,115 @@
+<p>Di <a href="/tools/slowed-reverb">Slowed + Reverb</a> dan <a href="/tools/8d-audio">8D Audio Converter</a>, apa yang Anda dengar di preview adalah <strong>persis</strong> apa yang Anda download. Tidak ada "versi preview" dan "versi export" yang berbeda — satu graph audio, dua konteks.</p>
+
+<p>Ini bukan kebetulan. Ini keputusan arsitektur yang disengaja, dan artikel ini menjelaskan mengapa — plus detail implementasinya.</p>
+
+<h2>Masalahnya: Dua Konteks, Satu Suara</h2>
+
+<p>Web Audio API punya dua konteks utama:</p>
+
+<ul>
+<li><strong><code>AudioContext</code></strong> — real-time, output ke speaker. Dipakai untuk preview.</li>
+<li><strong><code>OfflineAudioContext</code></strong> — merender audio seolah diputar, tapi tanpa speaker dan tanpa batas waktu real-time. Dipakai untuk export.</li>
+</ul>
+
+<p>Keduanya punya API node yang sama (<code>createGain</code>, <code>createConvolver</code>, <code>createBiquadFilter</code>, dst), tapi <strong>instance-nya tidak bisa saling tukar</strong> — node yang dibuat di satu konteks tidak bisa disambung ke konteks lain.</p>
+
+<p>Jadi pertanyaannya: bagaimana membangun effect chain yang identik di dua konteks berbeda, tanpa menulis graph dua kali?</p>
+
+<h2>Jawabannya: Tulis Sekali, terhadap <code>BaseAudioContext</code></h2>
+
+<p>Kedua konteks adalah subclass dari <strong><code>BaseAudioContext</code></strong> — class parent yang menyediakan semua factory method (<code>createGain</code>, <code>createBiquadFilter</code>, <code>createConvolver</code>, <code>createPanner</code>, <code>destination</code>).</p>
+
+<p>Solusinya sederhana: fungsi pembangun chain ditulis dengan signature:</p>
+
+<pre><code>async function buildEffectChain(
+  ctx: BaseAudioContext,   // bukan AudioContext!
+  eq: EqSettings,
+  reverb: ReverbSettings,
+  masterVolume = 1
+): Promise&lt;EffectChain&gt;</code></pre>
+
+<p>Karena parameter bertipe <code>BaseAudioContext</code>, fungsi yang sama bisa dipanggil dengan <code>AudioContext</code> (preview) maupun <code>OfflineAudioContext</code> (export). Yang berubah hanya instance konteksnya — topologi node, urutan koneksi, dan nilai parameter identik.</p>
+
+<pre><code>Preview: buildEffectChain(audioCtx, ...)      → connect ke destination, main ke speaker
+Export : buildEffectChain(offlineCtx, ...)    → startRendering() → encode WAV</code></pre>
+
+<h2>Kenapa Ini Penting: Trust</h2>
+
+<p>Bayangkan skenario sebaliknya — preview pakai satu implementasi, export pakai implementasi lain. Setiap perbedaan kecil (urutan node, default parameter, timing) menghasilkan file yang terdengar <em>hampir</em> sama. Hampir — tapi tidak sama. Pengguna yang jeli akan mendengar bedanya, dan kepercayaan pada tool runtuh.</p>
+
+<p>Dengan satu builder:</p>
+
+<ul>
+<li><strong>Satu sumber kebenaran.</strong> Kalau reverb chain diubah, preview dan export berubah bersamaan.</li>
+<li><strong>Bug lebih mudah ditemukan.</strong> Perilaku aneh di export bisa direproduksi di preview.</li>
+<li><strong>Testing lebih mudah.</strong> Yang diuji di browser adalah yang dirender.</li>
+</ul>
+
+<h2>Detail yang Membuatnya Benar-Benar Identik</h2>
+
+<p>Menulis terhadap <code>BaseAudioContext</code> adalah syarat perlu, tapi belum cukup. Beberapa detail lain yang menjaga determinisme:</p>
+
+<h3>1. Parameter dinormalisasi di luar graph</h3>
+
+<p>Semua nilai (EQ dB, wet 0–1, preDelay detik, posisi orbit) disimpan sebagai settings polos — bukan node state. Saat rebuild, settings yang sama di-inject ulang. Tidak ada "state tersembunyi" di node yang bisa drift antara preview dan export.</p>
+
+<h3>2. Impulse response di-cache, bukan di-regenerate</h3>
+
+<p>Generated IR memakai <code>Math.random()</code> — kalau di-generate ulang saat export, tail reverb akan <strong>berbeda</strong> dari preview. Solusinya: <code>getImpulse</code> meng-cache <code>Promise&lt;AudioBuffer&gt;</code> per preset dalam <code>Map</code>. Preview dan export mendapat buffer IR yang sama persis.</p>
+
+<h3>3. Kurva orbit pre-generated, bukan live-computed</h3>
+
+<p>Untuk tool 8D, jalur orbit dihitung sekali sebagai <code>Float32Array</code> (60 titik/detik) dari seeded RNG. Preview dan export memakai array yang sama — bukan menghitung ulang dengan randomness baru.</p>
+
+<h3>4. Update in-place, bukan rebuild sembarangan</h3>
+
+<p>Saat user menggerakkan slider, chain tidak di-rebuild — parameter di-update via <code>setTargetAtTime</code> (transisi 20ms). Ini mencegah click/pop audio, tapi juga menjaga graph tetap stabil: node yang sama, koneksi yang sama, hanya nilai <code>AudioParam</code> yang berubah.</p>
+
+<pre><code>chain.filters.low.gain.setTargetAtTime(eq.low, t, 0.02);
+chain.wetGain.gain.setTargetAtTime(wet * 1.1, t, 0.02);</code></pre>
+
+<h3>5. Rebuild hanya saat struktur berubah</h3>
+
+<p>Chain hanya di-rebuild saat topologi berubah — misalnya ganti mode binaural ↔ speaker, atau ganti preset reverb yang butuh IR baru. Parameter non-struktural (EQ, wet, volume) selalu update in-place.</p>
+
+<h2>OfflineAudioContext: Render yang Bisa Diprediksi</h2>
+
+<p><code>OfflineAudioContext</code> berbeda dari <code>AudioContext</code> dalam satu hal penting: ia <strong>tidak real-time</strong>. <code>startRendering()</code> memproses seluruh buffer secepat CPU memungkinkan, lalu resolve dengan <code>AudioBuffer</code> hasil.</p>
+
+<p>Konsekuensinya untuk arsitektur:</p>
+
+<ul>
+<li><strong>Automation harus pre-scheduled.</strong> Tidak ada "nanti diupdate" — semua <code>setValueCurveAtTime</code>, <code>setTargetAtTime</code> harus dijadwalkan sebelum <code>startRendering()</code> dipanggil.</li>
+<li><strong>Tidak ada interaksi user selama render.</strong> Export adalah one-shot: bangun chain → schedule semua → render → encode.</li>
+<li><strong>Progress tetap bisa dilaporkan.</strong> Untuk tahap CPU-heavy sebelum render (mis. SoundTouch pitch), progress di-track manual per-chunk.</li>
+</ul>
+
+<p>Inilah kenapa kurva orbit dan IR harus pre-generated: <code>OfflineAudioContext</code> tidak punya "user" untuk menunggu — semuanya harus sudah benar sebelum render dimulai.</p>
+
+<h2>Batasannya (Jujur)</h2>
+
+<p>Pendekatan "satu graph dua konteks" punya trade-off:</p>
+
+<ul>
+<li><strong>Memory.</strong> <code>OfflineAudioContext</code> mengalokasikan buffer sebesar durasi audio penuh. Lagu 6 menit stereo 44.1kHz ≈ 60MB per channel float — plus buffer sumber dan hasil render. Makanya ada limit upload dan peringatan durasi.</li>
+<li><strong>Waktu render proporsional dengan durasi.</strong> Tidak seperti preview yang real-time, export butuh waktu komputasi penuh — makanya ada progress indicator per tahap.</li>
+<li><strong>Tidak semua node identik.</strong> <code>ConvolverNode</code> butuh IR buffer yang valid di kedua konteks; <code>PannerNode</code> HRTF di <code>OfflineAudioContext</code> berperilaku sama tapi implementasi browser-specific (Safari bisa fallback <code>equalpower</code>).</li>
+</ul>
+
+<h2>Pola yang Bisa Dipakai Ulang</h2>
+
+<p>Kalau Anda membangun audio tool serupa, pola ini bisa dicuri:</p>
+
+<ol>
+<li><strong>Tulis builder chain terhadap <code>BaseAudioContext</code>.</strong> Satu fungsi, dua konteks.</li>
+<li><strong>Simpan settings sebagai data polos</strong>, bukan node state.</li>
+<li><strong>Cache semua yang random/generated</strong> (IR, noise seed, kurva) — jangan regenerate untuk export.</li>
+<li><strong>Bedakan parameter struktural vs non-struktural</strong> — rebuild hanya yang perlu, update in-place sisanya.</li>
+<li><strong>Pre-generate semua automation</strong> sebelum <code>startRendering()</code>.</li>
+</ol>
+
+<h2>Penutup</h2>
+
+<p>"Preview = export" bukan fitur — ini <strong>kontrak</strong>. Pengguna mempercayai bahwa yang mereka dengar adalah yang mereka dapatkan. Satu graph audio yang dipakai dua konteks adalah cara paling sederhana untuk menepati kontrak itu: tidak ada duplikasi logika, tidak ada perbedaan perilaku, tidak ada kejutan di file download.</p>
+
+<p>Coba sendiri di <a href="/tools/slowed-reverb">Slowed + Reverb</a> atau <a href="/tools/8d-audio">8D Audio Converter</a> — atur sesuatu, dengarkan preview-nya, lalu download dan bandingkan. Bedanya nol.</p>

@@ -1,0 +1,142 @@
+<p>Making a "8D audio" effect — sound orbiting the listener's head — sounds simple: play a file, and the sound keeps spinning. But the implementation has to answer a non-trivial question: <strong>how do you move an audio source continuously on the graph, and how do you guarantee the exported file sounds exactly like the preview?</strong></p>
+
+<p>These are the technical notes behind the <a href="/tools/8d-audio">8D Audio Converter</a>: how I modeled the 3D motion, made it deterministic with seeded noise, and rendered it offline — all in the browser, no server involved.</p>
+
+<h2>The Core Problem: Position Must Be Continuous, Not Stepped</h2>
+
+<p>The Web Audio API gives us <code>PannerNode</code> — a node that positions a sound source relative to the listener. For an orbit effect, we need to change its <code>positionX/Y/Z</code> <strong>continuously</strong> while the song plays.</p>
+
+<p>Two traps right away:</p>
+
+<ol>
+<li><strong>Don't use <code>setInterval</code>/<code>requestAnimationFrame</code> to update position.</strong> Audio is rendered on the audio thread with its own timeline — updates from the JS thread will sound choppy.</li>
+<li><strong>Don't tie the orbit phase to <code>AudioContext.currentTime</code>.</strong> Do that and pause/seek will break the orbit position.</li>
+</ol>
+
+<p>The solution: <strong>pre-generate the entire orbit path as a curve</strong>, then inject it into the <code>AudioParam</code> via <code>setValueCurveAtTime</code>. The browser interpolates — sample by sample — with accurate timing.</p>
+
+<h2>Coordinate System: Where Is "Forward"?</h2>
+
+<p><code>PannerNode</code> works in 3D coordinates with the listener at the origin. I set the listener once when the chain is built:</p>
+
+<ul>
+<li>Position: <code>(0, 0, 0)</code></li>
+<li>Forward: <code>(0, 0, -1)</code> — the negative Z axis is "forward"</li>
+<li>Up: <code>(0, 1, 0)</code></li>
+</ul>
+
+<p>The orbiting source is modeled on a <strong>3D shell in the upper hemisphere</strong>: <code>x = r·sin θ</code>, <code>z = -r·cos θ</code>, with <code>y</code> held constant just above the ears. <code>y &gt; 0</code> is enforced on purpose — a source "going under the head" sounds weird psychoacoustically.</p>
+
+<pre><code>theta  = (t / period) * 2π          // azimuth angle, 4–30s period
+radius = width * MAX_ORBIT_RADIUS   // Width slider → shell radius
+y      = height * MAX_ELEVATION     // Height slider → elevation</code></pre>
+
+<p><code>width</code> and <code>height</code> are deliberately normalized to 0–1 then mapped to meters, keeping the UI range consistent across modes.</p>
+
+<h2>Seeded Noise: Drift Mode That Stays Reproducible</h2>
+
+<p>Periodic orbit is easy — plain sine/cosine. But organic "wandering" motion needs smooth noise, and ordinary random noise can't be reproduced.</p>
+
+<p>That's where <strong>seeded RNG</strong> comes in. I use <code>mulberry32</code> — a ~10-line PRNG with no dependencies:</p>
+
+<pre><code>function mulberry32(seed) {
+  let a = seed | 0;
+  return () =&gt; {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a &gt;&gt;&gt; 15), 1 | a);
+    t = (t + Math.imul(t ^ (t &gt;&gt;&gt; 7), 61 | t)) ^ t;
+    return ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;
+  };
+}</code></pre>
+
+<p>From there I build <strong>2-octave 1D value noise</strong>: noise on an integer lattice is smoothstep-interpolated, then two frequency scales (detail noise + large-motion noise) are mixed for azimuth and elevation. The result is a smooth path that never exactly repeats — but is <strong>deterministic given the seed</strong>.</p>
+
+<p>Why determinism matters: the preview and the export must produce the exact same file the user heard. The seed lives in the settings; the Randomize button only changes the seed → new path, still consistent.</p>
+
+<h2>Float32Array Curves for AudioParam</h2>
+
+<p>Once <code>(x, y, z)</code> positions are computed, the next step is turning them into automation. <code>buildOrbitCurves</code> samples positions at <strong>60 points per second</strong> across the song duration:</p>
+
+<pre><code>const count = Math.ceil(duration * 60) + 1;
+x[i] = pos.x; y[i] = pos.y; z[i] = pos.z; pan[i] = pos.pan;</code></pre>
+
+<p>A 6-minute song ≈ 21,600 points per curve — still light on memory. The curve is injected via <code>setValueCurveAtTime</code>, which accepts a <code>Float32Array</code> — official Web Audio automation, not a hack.</p>
+
+<p>60Hz sampling is smooth enough for orbit motion with 4–30 second periods, and far cheaper than per-sample curves.</p>
+
+<h2>Synced to the Song, Not to Time</h2>
+
+<p>The detail most easily missed: the orbit phase is computed from <strong><code>songTime</code></strong> — song position — not wall-clock <code>AudioContext</code> time. The consequences:</p>
+
+<ul>
+<li><strong>Pause/seek doesn't break the orbit.</strong> Seeking is done by <em>slicing the curve</em>: compute the offset index <code>floor((offset/duration) × length)</code>, then <code>setValueCurveAtTime</code> only for the remaining duration from that point.</li>
+<li><strong>Preview = export.</strong> <code>OfflineAudioContext</code> runs the same chain with the same curves, starting at <code>t=0</code> — no timing differences at all.</li>
+</ul>
+
+<pre><code>scheduleOrbit(chain, curves, startTime, songOffset)
+// → slice curve from offset index → setValueCurveAtTime(slice, startTime, remaining)</code></pre>
+
+<h2>Two Output Modes: HRTF vs Stereo Pan</h2>
+
+<p><code>PannerNode</code> has <code>panningModel: "HRTF"</code> — Head-Related Transfer Function, modeling how human ears capture time and frequency differences between the two ears. The result is truly 3D: elevation, front-back depth.</p>
+
+<p>The catch: HRTF is <strong>only accurate on headphones</strong>. On speakers it sounds flat or weird. So there's a second mode — <code>StereoPannerNode</code> — which projects the 3D position into a left-right pan (<code>pan = x / MAX_RADIUS</code>).</p>
+
+<p>The key: <strong>one curve generator, two consumers</strong>. <code>spatialPositionAt</code> produces <code>{x, y, z, pan, theta}</code> at once — binaural mode uses <code>x/y/z</code>, speaker mode only needs <code>pan</code>. Switching mode = rebuilding the node chain; the curve doesn't need regenerating.</p>
+
+<p>Two small but important tweaks in <code>buildSpatialChain</code>:</p>
+
+<ul>
+<li><code>distanceModel: "inverse"</code> + <code>refDistance = 1</code> + <strong><code>rolloffFactor = 0</code></strong> — without this, loudness changes as the orbit radius widens/narrows.</li>
+<li>The listener is set explicitly (position, forward, up vectors) — browser defaults aren't guaranteed consistent, and a wrong orientation makes the orbit sound mirrored.</li>
+</ul>
+
+<h2>Reverb That Moves With the Source</h2>
+
+<p>The detail separating convincing "8D" from ordinary: <strong>the reverb tap sits after the panner</strong>, not before.</p>
+
+<pre><code>source → EQ → Panner(HRTF) ──→ dryGain  ──────────→ master → destination
+                        └──→ preDelay → Convolver → wetGain ──↗</code></pre>
+
+<p>Because the wet signal branches <em>after</em> the spatial node, the reverb tail moves along with the source — as if the room itself spins. If reverb were tapped before the panner, its tail would sit still in the center and the effect would be far less immersive.</p>
+
+<h2>A Preview Engine That Can Be Rebuilt</h2>
+
+<p><code>SpatialPreviewEngine</code> wraps the whole lifecycle: load buffer → build chain → play/pause/seek → dispose. A few decisions:</p>
+
+<ul>
+<li><strong>The chain is rebuilt when switching modes</strong> (binaural ↔ speaker) — the node types differ, so <code>buildSpatialChain</code> runs again and the old chain is disconnected. Playback position is kept as a time and resumed.</li>
+<li><strong><code>cancelScheduledValues</code> before re-scheduling</strong> — changing orbit parameters mid-song doesn't pile up stale automation.</li>
+<li><strong>Non-spatial parameters update in place</strong> — EQ, wet, preDelay use <code>setTargetAtTime</code> (20ms) to avoid clicks/pops.</li>
+</ul>
+
+<h2>Offline Rendering: Same Chain, Different Context</h2>
+
+<p>Export uses <code>OfflineAudioContext</code> — it renders audio as if played, but without speakers and without real-time constraints. <code>buildSpatialChain</code> is deliberately written against <code>BaseAudioContext</code> (the parent class of both contexts), so <strong>the exact same chain</strong> serves preview and export. The only difference is <code>scheduleOrbit</code> is called with <code>startTime = 0</code> and zero offset.</p>
+
+<p>The export pipeline has three weighted-progress stages:</p>
+
+<ol>
+<li><strong>Pitch/tempo</strong> via SoundTouch (if enabled) — chunked + yielding, since it's CPU-heavy</li>
+<li><strong>Spatial + EQ + reverb</strong> in <code>OfflineAudioContext</code> — orbit curves are rebuilt against the post-pitch duration (important: if tempo changes, duration changes → curves must be regenerated)</li>
+<li><strong>Manual WAV PCM 16-bit encoding</strong> → <code>Blob</code> → download</li>
+</ol>
+
+<h2>Feature Gating: Admin-Only Modes</h2>
+
+<p>One product decision carried along: <strong>Drift</strong> mode and <strong>pitch/tempo</strong> controls aren't shown to the public — admin-only. The implementation is a small API route (<code>/api/tools/features</code>) that checks the existing JWT session via <code>getCurrentUser()</code>, with no extra database tables or device fingerprinting. The client fetches once on mount; for non-admins, the Drift option isn't rendered at all and <code>handleSpatial</code> forces <code>motion: "drift"</code> back to <code>"orbit"</code> — gated at two layers (UI + logic).</p>
+
+<h2>Trade-offs Accepted</h2>
+
+<ul>
+<li><strong>HRTF ≠ always better.</strong> Safari inconsistently supports <code>panningModel: "HRTF"</code> and may fall back to <code>equalpower</code> — Speaker mode is the safety net.</li>
+<li><strong>Memory.</strong> A 6-minute song's PCM buffer ≈ 60MB per float channel; <code>OfflineAudioContext</code> needs ~2× — hence the 100MB upload limit and duration warning.</li>
+<li><strong>WAV, not MP3.</strong> In-browser MP3 encoding is too heavy; WAV PCM is lossless and sufficient for this use case.</li>
+<li><strong>Not studio-grade.</strong> SoundTouch and the browser's built-in HRTF are a middle ground — a reasonable trade-off for a free, install-free tool.</li>
+</ul>
+
+<h2>Closing</h2>
+
+<p>The core of this tool isn't the audio nodes — <code>PannerNode</code>, <code>ConvolverNode</code>, and <code>StereoPannerNode</code> already exist. What was built is <strong>a determinism layer on top</strong>: seeded noise for reproducible motion, Float32Array curves for smooth automation, sync to song position, and one graph shared by preview and export.</p>
+
+<p>Try it at the <a href="/tools/8d-audio">8D Audio Converter</a> — use headphones for Binaural mode, and notice the difference if you switch to Speaker mode.</p>
