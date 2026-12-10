@@ -8,11 +8,16 @@ import { idDictionary } from "@/lib/i18n/id";
 const SITE_NAME = "Gani Maulana";
 const OG_LOCALE = "id_ID";
 
+// URL kanonik situs — dipakai untuk metadata, JSON-LD, dan link share
+// supaya tautan yang dibagikan selalu mengarah ke domain produksi
+// (bukan localhost/IP LAN saat testing di dev).
+export const SITE_URL = "https://www.ganii.my.id";
+
 export const SITE_TITLE = idDictionary.meta.title;
 export const SITE_DESCRIPTION = idDictionary.meta.description;
 
 export const siteMetadata: Metadata = {
-  metadataBase: new URL("https://www.ganii.my.id"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
     template: `%s | ${SITE_NAME}`,
@@ -38,7 +43,7 @@ export const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: SITE_NAME,
-  url: "https://www.ganii.my.id",
+  url: SITE_URL,
 };
 
 // Helper untuk halaman dinamis (mis. detail proyek) — menghasilkan

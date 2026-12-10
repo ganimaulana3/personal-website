@@ -364,6 +364,7 @@ export const jpDictionary = {
         tocTitle: "目次",
         share: "共有",
         copied: "リンクをコピーしました！",
+        copyLink: "リンクをコピー",
         backToList: "記事一覧へ",
         relatedToolLabel: "関連ツールを試す",
         relatedToolCta: "ツールを開く",

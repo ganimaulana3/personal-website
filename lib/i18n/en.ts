@@ -364,6 +364,7 @@ export const enDictionary = {
         tocTitle: "Table of Contents",
         share: "Share",
         copied: "Link copied!",
+        copyLink: "Copy Link",
         backToList: "All Articles",
         relatedToolLabel: "Try Related Tool",
         relatedToolCta: "Open Tool",

@@ -364,6 +364,7 @@ export const idDictionary = {
         tocTitle: "Daftar Isi",
         share: "Bagikan",
         copied: "Tautan disalin!",
+        copyLink: "Salin Tautan",
         backToList: "Semua Artikel",
         relatedToolLabel: "Coba Tool Terkait",
         relatedToolCta: "Buka Tool",
