@@ -115,14 +115,17 @@ export default function ProjectsContent({
             ? projects
             : projects.filter((project) => project.category === activeCategory);
 
-    const visibleProjects = filteredProjects.map((project) => {
-        const translation = pickByLocale(project.translations, locale);
-        return {
-            ...project,
-            title: translation?.title ?? project.title,
-            description: translation?.description ?? project.description,
-        };
-    });
+    const visibleProjects = filteredProjects
+        .slice()
+        .sort((a, b) => Number(b.featured) - Number(a.featured))
+        .map((project) => {
+            const translation = pickByLocale(project.translations, locale);
+            return {
+                ...project,
+                title: translation?.title ?? project.title,
+                description: translation?.description ?? project.description,
+            };
+        });
 
     return (
         <BackgroundFX>
