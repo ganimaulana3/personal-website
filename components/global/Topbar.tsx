@@ -21,6 +21,7 @@ export default function Topbar() {
     const isSubpage =
         isMenuPage ||
         pathname === "/assets" ||
+        pathname === "/articles" ||
         pathname === "/privacy" ||
         pathname.startsWith("/chat") ||
         pathname.split("/").filter(Boolean).length > 1;

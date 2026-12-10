@@ -77,7 +77,9 @@ export const ModelName = {
   SkillGroupTranslation: 'SkillGroupTranslation',
   SkillCategory: 'SkillCategory',
   SkillCategoryTranslation: 'SkillCategoryTranslation',
-  Skill: 'Skill'
+  Skill: 'Skill',
+  Article: 'Article',
+  ArticleTranslation: 'ArticleTranslation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -455,6 +457,42 @@ export const SkillScalarFieldEnum = {
 } as const
 
 export type SkillScalarFieldEnum = (typeof SkillScalarFieldEnum)[keyof typeof SkillScalarFieldEnum]
+
+
+export const ArticleScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  excerpt: 'excerpt',
+  coverImage: 'coverImage',
+  category: 'category',
+  tags: 'tags',
+  status: 'status',
+  isFeatured: 'isFeatured',
+  publishedAt: 'publishedAt',
+  readingTime: 'readingTime',
+  relatedTool: 'relatedTool',
+  relatedProjectSlug: 'relatedProjectSlug',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ArticleScalarFieldEnum = (typeof ArticleScalarFieldEnum)[keyof typeof ArticleScalarFieldEnum]
+
+
+export const ArticleTranslationScalarFieldEnum = {
+  id: 'id',
+  articleId: 'articleId',
+  locale: 'locale',
+  title: 'title',
+  excerpt: 'excerpt',
+  content: 'content',
+  seoTitle: 'seoTitle',
+  seoDesc: 'seoDesc'
+} as const
+
+export type ArticleTranslationScalarFieldEnum = (typeof ArticleTranslationScalarFieldEnum)[keyof typeof ArticleTranslationScalarFieldEnum]
 
 
 export const SortOrder = {

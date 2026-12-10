@@ -386,3 +386,64 @@ body {
     @apply font-sans;
   }
 }
+
+/* Tipografi konten artikel publik */
+.article-content {
+  @apply text-[15px] leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base;
+}
+.article-content > * + * {
+  @apply mt-4;
+}
+.article-content h2 {
+  @apply mt-8 scroll-mt-24 text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl;
+}
+.article-content h3 {
+  @apply mt-6 scroll-mt-24 text-lg font-semibold tracking-tight text-slate-900 dark:text-white;
+}
+.article-content h4 {
+  @apply mt-5 scroll-mt-24 text-base font-semibold text-slate-900 dark:text-white;
+}
+.article-content a {
+  @apply font-medium text-brand-deep underline underline-offset-4 transition-colors hover:text-brand dark:text-brand-soft dark:hover:text-brand;
+}
+.article-content strong {
+  @apply font-semibold text-slate-900 dark:text-white;
+}
+.article-content ul {
+  @apply list-disc space-y-1.5 pl-6;
+}
+.article-content ol {
+  @apply list-decimal space-y-1.5 pl-6;
+}
+.article-content li > ul,
+.article-content li > ol {
+  @apply mt-1.5;
+}
+.article-content blockquote {
+  @apply rounded-r-xl border-l-4 border-brand bg-slate-50 px-4 py-3 text-slate-700 italic dark:bg-surface-2/60 dark:text-slate-300;
+}
+.article-content code {
+  @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[13px] text-slate-800 dark:bg-surface-2 dark:text-brand-soft;
+}
+.article-content pre {
+  @apply overflow-x-auto rounded-xl border border-slate-200 bg-slate-950 p-4 text-xs leading-relaxed text-slate-100 dark:border-line;
+}
+.article-content pre code {
+  @apply bg-transparent p-0 text-inherit;
+}
+.article-content img {
+  @apply my-6 w-full rounded-xl border border-slate-200 object-cover dark:border-line;
+}
+.article-content hr {
+  @apply my-8 border-slate-200 dark:border-line;
+}
+.article-content table {
+  @apply my-6 w-full border-collapse overflow-hidden rounded-xl border border-slate-200 text-sm dark:border-line;
+}
+.article-content th,
+.article-content td {
+  @apply border border-slate-200 px-3 py-2 text-left dark:border-line;
+}
+.article-content th {
+  @apply bg-slate-100 font-semibold text-slate-900 dark:bg-surface-2 dark:text-white;
+}

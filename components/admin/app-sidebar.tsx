@@ -3,6 +3,7 @@ import {
     LayoutDashboard,
     User,
     FolderKanban,
+    Newspaper,
     Sparkles,
     History,
     Link2,
@@ -61,6 +62,14 @@ export async function AppSidebar() {
                                     <Link href="/admin/projects">
                                         <FolderKanban />
                                         Projects
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild>
+                                    <Link href="/admin/articles">
+                                        <Newspaper />
+                                        Articles
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>

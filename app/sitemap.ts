@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getPublishedProjectSlugs } from "@/lib/projects";
+import { getPublishedArticleSlugs } from "@/lib/articles-server";
 
 const BASE_URL = "https://www.ganii.my.id";
 
@@ -13,6 +14,7 @@ const STATIC_ROUTES: Array<{
   { path: "/about", priority: 0.8 },
   { path: "/about/journey", priority: 0.7 },
   { path: "/projects", priority: 0.8 },
+  { path: "/articles", priority: 0.8 },
   { path: "/skills", priority: 0.7 },
   { path: "/assets", priority: 0.7 },
   { path: "/insights", priority: 0.6 },
@@ -34,13 +36,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   );
 
-  const projectSlugs = await getPublishedProjectSlugs();
+  const [projectSlugs, articleSlugs] = await Promise.all([
+    getPublishedProjectSlugs(),
+    getPublishedArticleSlugs(),
+  ]);
   const projectEntries: MetadataRoute.Sitemap = projectSlugs.map((slug) => ({
     url: `${BASE_URL}/projects/${slug}`,
     lastModified,
     changeFrequency: "monthly",
     priority: 0.7,
   }));
+  const articleEntries: MetadataRoute.Sitemap = articleSlugs.map((slug) => ({
+    url: `${BASE_URL}/articles/${slug}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
 
-  return [...staticEntries, ...projectEntries];
+  return [...staticEntries, ...projectEntries, ...articleEntries];
 }

@@ -19,6 +19,7 @@ export default function Header() {
   const isSubpage =
     pathname === "/menu" ||
     pathname === "/assets" ||
+    pathname === "/articles" ||
     pathname === "/privacy" ||
     pathname.startsWith("/chat") ||
     pathname.split("/").filter(Boolean).length > 1;

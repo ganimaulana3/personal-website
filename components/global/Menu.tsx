@@ -12,6 +12,7 @@ import {
     Scale,
     Route,
     AudioWaveform,
+    Newspaper,
 } from "lucide-react";
 import { NavAbout, NavHome, NavProjects, NavSkills } from "@/components/CustomIcons";
 import { BlurFade } from "@/components/magicui/blur-fade";
@@ -52,6 +53,7 @@ export default function Menu() {
                 },
                 { href: "/skills", icon: NavSkills, label: m.items.skills.label },
                 { href: "/projects", icon: NavProjects, label: m.items.projects.label },
+                { href: "/articles", icon: Newspaper, label: m.items.articles.label },
                 // { href: "/links", icon: Link2, label: m.items.links.label },
                 { href: "/chat", icon: Send, label: m.items.contact.label },
                 { href: "/chat", icon: Sparkles, label: m.items.assistant.label },

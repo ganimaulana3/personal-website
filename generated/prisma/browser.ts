@@ -152,3 +152,13 @@ export type SkillCategoryTranslation = Prisma.SkillCategoryTranslationModel
  * 
  */
 export type Skill = Prisma.SkillModel
+/**
+ * Model Article
+ * 
+ */
+export type Article = Prisma.ArticleModel
+/**
+ * Model ArticleTranslation
+ * 
+ */
+export type ArticleTranslation = Prisma.ArticleTranslationModel
