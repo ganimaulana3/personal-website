@@ -1,5 +1,6 @@
 import { getAudioContext } from "./engine";
 import { getImpulse } from "./impulse";
+import { processPitchTempo, type PitchTempoSettings } from "./pitch";
 import type { EqSettings, ReverbSettings } from "./graph";
 import {
   buildOrbitCurves,
@@ -489,10 +490,11 @@ export interface SpatialRenderSettings {
   spatial: SpatialSettings;
   eq: EqSettings;
   reverb: ReverbSettings;
+  pitchTempo: PitchTempoSettings;
 }
 
 export interface SpatialRenderProgress {
-  stage: "fx" | "encode";
+  stage: "pitch" | "fx" | "encode";
   /** 0..1 */
   fraction: number;
 }
@@ -505,11 +507,21 @@ export async function renderSpatialToWav(
   settings: SpatialRenderSettings,
   onProgress?: (p: SpatialRenderProgress) => void
 ): Promise<Blob> {
+  // Tahap 1: pitch & tempo — orbit curves dibangun pada durasi hasil
+  // proses agar sinkron dengan output (preview melakukan hal yang sama).
+  onProgress?.({ stage: "pitch", fraction: 0 });
+  const processed = await processPitchTempo(
+    source,
+    settings.pitchTempo,
+    (f) => onProgress?.({ stage: "pitch", fraction: f })
+  );
+
+  // Tahap 2: spatial + EQ + reverb via OfflineAudioContext
   onProgress?.({ stage: "fx", fraction: 0 });
-  const sampleRate = source.sampleRate;
+  const sampleRate = processed.sampleRate;
   const offline = new OfflineAudioContext(
     2,
-    Math.max(1, Math.ceil(source.duration * sampleRate)),
+    Math.max(1, Math.ceil(processed.duration * sampleRate)),
     sampleRate
   );
 
@@ -519,10 +531,10 @@ export async function renderSpatialToWav(
     settings.reverb,
     settings.spatial.mode
   );
-  const curves = buildOrbitCurves(source.duration, settings.spatial);
+  const curves = buildOrbitCurves(processed.duration, settings.spatial);
 
   const src = offline.createBufferSource();
-  src.buffer = source;
+  src.buffer = processed;
   src.connect(chain.input);
   scheduleOrbit(chain, curves, 0, 0);
   src.start(0);

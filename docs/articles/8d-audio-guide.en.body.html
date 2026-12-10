@@ -1,0 +1,109 @@
+<p>The <strong>8D audio</strong> effect is going viral on TikTok, YouTube Shorts, and Reels — an ordinary song suddenly sounds like the source is orbiting around your head. The good news: you don&#39;t need a studio or paid software. The <a href="/tools/8d-audio">8D Audio Converter</a> does it right in your browser, and this guide walks you through it.</p>
+
+<h2>What Is 8D Audio, Actually?</h2>
+
+<p>8D audio isn&#39;t a new file format — it&#39;s a <strong>spatial effect</strong> built from ordinary audio. The sound source &quot;moves&quot; continuously around the listener: left to right, front to back, even slightly above the head. Add a touch of reverb and you get an immersive, dreamy, slightly goosebump-inducing sound — exactly what you hear in viral content.</p>
+
+<p>The effect is popular because:</p>
+
+<ul>
+  <li><strong>It&#39;s cheap to make</strong> — just process a regular audio file, no re-recording needed.</li>
+  <li><strong>It boosts engagement</strong> — the &quot;spinning&quot; transition grabs viewers&#39; attention.</li>
+  <li><strong>It suits certain moods</strong> — slowed music, ambient tracks, and emotional pieces hit deeper.</li>
+</ul>
+
+<h2>Two Modes: Binaural vs Speaker</h2>
+
+<p>Before touching any setting, know the two modes in this tool — the choice determines how &quot;3D&quot; the result feels:</p>
+
+<h3>Binaural (HRTF) — for headphones</h3>
+
+<p>This mode uses <code>PannerNode</code> with the HRTF model (Head-Related Transfer Function) — technology that mimics how human ears capture timing and frequency differences between the two ears. The result: sound that truly feels <strong>around your head in 3D</strong> — smooth orbiting, elevation, front-to-back depth.</p>
+
+<p><strong>But:</strong> HRTF is only accurate on headphones. On speakers, the effect sounds flat or even weird.</p>
+
+<h3>Speaker (Stereo Pan) — for speakers &amp; phones</h3>
+
+<p>This mode projects the 3D orbit into smooth left-right panning (<code>StereoPannerNode</code>). Not as extreme as Binaural, but it still feels &quot;moving&quot; and is <strong>safe to listen to on laptop speakers, phones, or soundbars</strong> — no headphones required.</p>
+
+<blockquote><p>Rule of thumb: using headphones? Pick <strong>Binaural</strong>. Watching on speakers? Pick <strong>Speaker</strong>.</p></blockquote>
+
+<h2>How to Use It: 3 Steps</h2>
+
+<ol>
+  <li><strong>Pick your audio</strong> — drag &amp; drop or click to upload an MP3, WAV, AAC, OGG, or FLAC file (max 100 MB, under 6 minutes recommended).</li>
+  <li><strong>Set the orbit</strong> — choose a spatial mode, adjust speed, direction, width, elevation, then polish with reverb and EQ.</li>
+  <li><strong>Listen &amp; download</strong> — real-time preview with a live orbit visualizer, then download the result as a WAV file.</li>
+</ol>
+
+<p>Everything runs <strong>100% in your browser</strong> — your song file is never uploaded to any server.</p>
+
+<h2>Understanding the Controls</h2>
+
+<h3>Quick Presets</h3>
+
+<p>If you&#39;d rather not think about parameters, these three preset chips are the shortcut:</p>
+
+<ul>
+  <li><strong>Subtle</strong> — slow, narrow orbit with a light effect. Good if you just want a &quot;slightly different&quot; vibe.</li>
+  <li><strong>Cinematic</strong> — medium orbit with a wider space. Cinematic feel, perfect for instrumental or ambient tracks.</li>
+  <li><strong>TikTok Vibe</strong> — fast orbit, full width, high reverb wet. This is the preset closest to the viral 8D sound.</li>
+</ul>
+
+<h3>Orbit Speed (Period)</h3>
+
+<p>How many seconds one full revolution around your head takes — range <strong>4 to 30 seconds</strong>.</p>
+
+<ul>
+  <li><strong>4–8 seconds</strong>: fast spins, dynamic and energetic — great for short-form content.</li>
+  <li><strong>12–20 seconds</strong>: relaxed spins, more natural for full songs.</li>
+  <li><strong>&gt;20 seconds</strong>: movement barely noticeable — more &quot;atmosphere&quot; than motion.</li>
+</ul>
+
+<h3>Orbit Direction</h3>
+
+<p>Clockwise or counter-clockwise. It&#39;s a matter of taste — try both; sometimes one direction &quot;sticks&quot; in your ears more than the other. Match it to the song section: for example, flip direction when the chorus hits.</p>
+
+<h3>Width</h3>
+
+<p>How far the sound source &quot;orbits&quot; — from almost in front of your face (100%) down to just crossing your ears (0%).</p>
+
+<ul>
+  <li>Small width = sound stays centered, subtle movement.</li>
+  <li>Large width = wide orbit path, more dramatic effect.</li>
+</ul>
+
+<h3>Elevation (Height)</h3>
+
+<p>Only active in <strong>Binaural</strong> mode. Sets how high the orbit sits above your virtual ears. Raise it slightly for a sound-from-above feel, lower it for an ear-level orbit.</p>
+
+<h3>Reverb, Wet &amp; EQ</h3>
+
+<p>This part works the same as the <a href="/tools/slowed-reverb">Slowed + Reverb</a> tool:</p>
+
+<ul>
+  <li><strong>Reverb preset</strong> — room character (hall, room, plate, etc.). Reverb helps glue the orbit together and makes the sound feel &quot;inside a big space&quot;.</li>
+  <li><strong>Wet</strong> — how much wet (reverb) signal is mixed in. Too high can make the orbit sound &quot;muddy&quot;.</li>
+  <li><strong>EQ Low/Mid/High</strong> — ±12 dB trim per band. Useful tip: lower the lows slightly in Speaker mode so bass doesn&#39;t &quot;pile up&quot; in the center.</li>
+</ul>
+
+<h2>Tips for Picking Settings</h2>
+
+<ul>
+  <li><strong>For TikTok/Shorts content</strong>: start with the <em>TikTok Vibe</em> preset, 8–12 second period, then reduce width if it feels excessive. An overly wide orbit in a short video can sound &quot;dizzying&quot;.</li>
+  <li><strong>For chill/relaxation music</strong>: <em>Subtle</em> or <em>Cinematic</em> preset, long period (18–25 seconds), medium wet. Let the orbit be the backdrop, not the main attraction.</li>
+  <li><strong>Experiment per song section</strong>: slow intro = slow orbit; drop/chorus = speed up the period and widen it briefly.</li>
+  <li><strong>Always fine-tune with headphones</strong> — what sounds good on headphones may not sound good on speakers, and vice versa. When done, preview once in the other mode to be sure.</li>
+</ul>
+
+<h2>About Privacy &amp; Format</h2>
+
+<p>Music files are personal, so this matters: <strong>nothing is uploaded</strong>. Audio decoding, orbiting, reverb, EQ, even WAV encoding — all of it happens on your device. No server queue, no render cost.</p>
+
+<p>Supported formats: MP3, WAV, AAC, OGG, FLAC (max 100 MB). Exports are always <strong>16-bit PCM WAV</strong> — lossless, so it&#39;s safe to edit further in a DAW or another tool.</p>
+
+<h2>Closing</h2>
+
+<p>8D audio used to require special software or an editor&#39;s services — now you just open a browser, upload a song, move a few sliders, and download the result. Start with the <em>TikTok Vibe</em> preset if you want the viral effect immediately, or <em>Subtle</em> for a calmer vibe.</p>
+
+<p>Try it at the <a href="/tools/8d-audio">8D Audio Converter</a> — and if you also like experimenting with other effects, there&#39;s <a href="/tools/slowed-reverb">Slowed + Reverb</a> as the perfect companion for your next content.</p>

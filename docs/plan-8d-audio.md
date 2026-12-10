@@ -252,7 +252,8 @@ tetap gratis & unlimited untuk semua orang.
 **v1 (tidak dikerjakan sekarang):**
 
 - Custom orbit path (figure-8, spiral, ellips) — v2
-- Mode tempo/pitch (SoundTouch "8D slowed") — v2, infra sudah ada
+- ~~Mode tempo/pitch (SoundTouch "8D slowed")~~ — **sudah diimplementasikan**,
+  eksklusif admin via `pitchTempoEnabled` di `/api/tools/features`
 - Volume jarak/orbit radius manual (refDistance fixed)
 - MP3 export — tetap WAV
 - Save/load preset lintas device

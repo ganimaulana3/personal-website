@@ -8,9 +8,15 @@ import AudioUploader from "../_shared/AudioUploader";
 import TransportBar from "../_shared/TransportBar";
 import ReverbControls from "../_shared/ReverbControls";
 import EqControls from "../_shared/EqControls";
+import PitchTempoControls from "../_shared/PitchTempoControls";
 import SpatialControls from "./SpatialControls";
 import OrbitVisualizer from "./OrbitVisualizer";
 import { decodeAudioFile } from "@/lib/audio/engine";
+import {
+  isNeutralPitchTempo,
+  processPitchTempo,
+  type PitchTempoSettings,
+} from "@/lib/audio/pitch";
 import type { EqSettings } from "@/lib/audio/graph";
 import { getPreset } from "@/lib/audio/presets";
 import {
@@ -39,8 +45,14 @@ function formatDuration(sec: number): string {
 const DEFAULT_EQ: EqSettings = { low: 0, mid: 0, high: 0 };
 const DEFAULT_WET = 0.5;
 const DEFAULT_PRESET = "elve-den";
+const NEUTRAL_PITCH_TEMPO: PitchTempoSettings = {
+  speed: 1,
+  pitchSemitones: 0,
+  preservePitch: false,
+};
 const LONG_DURATION_SEC = 6 * 60;
-const STAGE_WEIGHTS = { fx: 0.75, encode: 0.25 } as const;
+const STAGE_WEIGHTS = { pitch: 0.5, fx: 0.4, encode: 0.1 } as const;
+const PITCH_REPROCESS_DEBOUNCE_MS = 400;
 
 export default function EightDTool() {
   const { dict } = useI18n();
@@ -49,6 +61,7 @@ export default function EightDTool() {
 
   const [track, setTrack] = useState<LoadedTrack | null>(null);
   const [spatial, setSpatial] = useState<SpatialSettings>(DEFAULT_SPATIAL_SETTINGS);
+  const [pitchTempo, setPitchTempo] = useState<PitchTempoSettings>(NEUTRAL_PITCH_TEMPO);
   const [eq, setEq] = useState<EqSettings>(DEFAULT_EQ);
   const [presetId, setPresetId] = useState(DEFAULT_PRESET);
   const [wet, setWet] = useState(DEFAULT_WET);
@@ -61,17 +74,23 @@ export default function EightDTool() {
     null
   );
   const [error, setError] = useState<string | null>(null);
-  // Mode Drift eksklusif admin — default false sampai API mengonfirmasi.
+  // Mode Drift & pitch/tempo eksklusif admin — default false sampai API
+  // mengonfirmasi.
   const [driftEnabled, setDriftEnabled] = useState(false);
+  const [pitchTempoEnabled, setPitchTempoEnabled] = useState(false);
 
   const engineRef = useRef<SpatialPreviewEngine | null>(null);
   const driftEnabledRef = useRef(false);
+  const pitchTempoEnabledRef = useRef(false);
+  const sourceBufferRef = useRef<AudioBuffer | null>(null);
+  const pitchTokenRef = useRef(0);
+  const pitchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trackRef = useRef<LoadedTrack | null>(null);
-  const settingsRef = useRef({ spatial, eq, presetId, wet, volume });
+  const settingsRef = useRef({ spatial, pitchTempo, eq, presetId, wet, volume });
 
   useEffect(() => {
-    settingsRef.current = { spatial, eq, presetId, wet, volume };
-  }, [spatial, eq, presetId, wet, volume]);
+    settingsRef.current = { spatial, pitchTempo, eq, presetId, wet, volume };
+  }, [spatial, pitchTempo, eq, presetId, wet, volume]);
 
   useEffect(() => {
     const engine = new SpatialPreviewEngine();
@@ -86,20 +105,38 @@ export default function EightDTool() {
     };
   }, []);
 
-  // Cek feature gate sekali saat mount — non-admin tidak melihat mode Drift.
+  // Cek feature gate sekali saat mount — non-admin tidak melihat mode Drift
+  // maupun kontrol pitch/tempo.
   useEffect(() => {
     let cancelled = false;
     fetch("/api/tools/features")
       .then((r) => (r.ok ? r.json() : null))
-      .then((data: { driftEnabled?: boolean } | null) => {
-        if (!cancelled && typeof data?.driftEnabled === "boolean") {
-          driftEnabledRef.current = data.driftEnabled;
-          setDriftEnabled(data.driftEnabled);
+      .then(
+        (data: {
+          driftEnabled?: boolean;
+          pitchTempoEnabled?: boolean;
+        } | null) => {
+          if (cancelled || !data) return;
+          if (typeof data.driftEnabled === "boolean") {
+            driftEnabledRef.current = data.driftEnabled;
+            setDriftEnabled(data.driftEnabled);
+          }
+          if (typeof data.pitchTempoEnabled === "boolean") {
+            pitchTempoEnabledRef.current = data.pitchTempoEnabled;
+            setPitchTempoEnabled(data.pitchTempoEnabled);
+            if (!data.pitchTempoEnabled) setPitchTempo(NEUTRAL_PITCH_TEMPO);
+          }
         }
-      })
+      )
       .catch(() => undefined);
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (pitchDebounceRef.current) clearTimeout(pitchDebounceRef.current);
     };
   }, []);
 
@@ -122,20 +159,26 @@ export default function EightDTool() {
       setError(null);
       setLoading(true);
       try {
-        const buffer = await decodeAudioFile(file);
+        const decoded = await decodeAudioFile(file);
+        sourceBufferRef.current = decoded;
+        const s = settingsRef.current;
+        // Preview = export: pitch/tempo diproses dulu ke buffer, lalu
+        // engine 8D bekerja pada hasilnya (orbit curves ikut durasi baru).
+        const processed = isNeutralPitchTempo(s.pitchTempo)
+          ? decoded
+          : await processPitchTempo(decoded, s.pitchTempo);
         const loaded: LoadedTrack = {
           name: file.name,
-          buffer,
-          duration: buffer.duration,
+          buffer: processed,
+          duration: processed.duration,
         };
         trackRef.current = loaded;
         setTrack(loaded);
         setPlaying(false);
         setCurrentTime(0);
 
-        const s = settingsRef.current;
         await engineRef.current?.load(
-          buffer,
+          processed,
           s.spatial,
           s.eq,
           { preset: getPreset(s.presetId), wet: s.wet },
@@ -164,6 +207,69 @@ export default function EightDTool() {
       getPreset(settingsRef.current.presetId)
     );
   }, []);
+
+  // Proses ulang buffer sumber dengan pitch/tempo baru (SoundTouch offline),
+  // lalu reload engine. Posisi playback dipertahankan sebagai fraksi.
+  const reprocessPitchTempo = useCallback(
+    async (pt: PitchTempoSettings) => {
+      const src = sourceBufferRef.current;
+      if (!src) return;
+      const token = ++pitchTokenRef.current;
+      const engine = engineRef.current;
+      const prevTime = engine?.getCurrentTime() ?? 0;
+      const prevDuration = trackRef.current?.duration ?? 0;
+      const prevFraction =
+        prevDuration > 0 ? Math.min(1, prevTime / prevDuration) : 0;
+
+      setLoading(true);
+      try {
+        const processed = isNeutralPitchTempo(pt)
+          ? src
+          : await processPitchTempo(src, pt);
+        if (token !== pitchTokenRef.current) return;
+
+        const current = trackRef.current;
+        const loaded: LoadedTrack = current
+          ? {
+              ...current,
+              buffer: processed,
+              duration: processed.duration,
+            }
+          : { name: "", buffer: processed, duration: processed.duration };
+        trackRef.current = loaded;
+        setTrack(loaded);
+
+        const s = settingsRef.current;
+        await engineRef.current?.load(
+          processed,
+          s.spatial,
+          s.eq,
+          { preset: getPreset(s.presetId), wet: s.wet },
+          s.volume
+        );
+        engineRef.current?.seek(prevFraction);
+        setCurrentTime(prevFraction * processed.duration);
+      } catch {
+        setError(tShared.decodeError);
+      } finally {
+        if (token === pitchTokenRef.current) setLoading(false);
+      }
+    },
+    [tShared.decodeError]
+  );
+
+  const handlePitchTempo = useCallback(
+    (v: PitchTempoSettings) => {
+      // Gate admin: non-admin dipaksa netral (kontrol juga tidak dirender).
+      const gated = pitchTempoEnabledRef.current ? v : NEUTRAL_PITCH_TEMPO;
+      setPitchTempo(gated);
+      if (pitchDebounceRef.current) clearTimeout(pitchDebounceRef.current);
+      pitchDebounceRef.current = setTimeout(() => {
+        void reprocessPitchTempo(gated);
+      }, PITCH_REPROCESS_DEBOUNCE_MS);
+    },
+    [reprocessPitchTempo]
+  );
 
   const handleApplyPreset = useCallback((preset: SpatialQuickPreset) => {
     const nextSpatial: SpatialSettings = {
@@ -219,14 +325,16 @@ export default function EightDTool() {
     if (!current || rendering) return;
     const s = settingsRef.current;
     setRendering(true);
-    setRenderProgress({ stage: "fx", fraction: 0 });
+    setRenderProgress({ stage: "pitch", fraction: 0 });
     try {
+      const source = sourceBufferRef.current ?? current.buffer;
       const blob = await renderSpatialToWav(
-        current.buffer,
+        source,
         {
           spatial: s.spatial,
           eq: s.eq,
           reverb: { preset: getPreset(s.presetId), wet: s.wet },
+          pitchTempo: s.pitchTempo,
         },
         (p) => setRenderProgress(p)
       );
@@ -248,15 +356,21 @@ export default function EightDTool() {
   }, [rendering, tShared.decodeError]);
 
   const weightedProgress = renderProgress
-    ? renderProgress.stage === "fx"
-      ? renderProgress.fraction * STAGE_WEIGHTS.fx
-      : STAGE_WEIGHTS.fx + renderProgress.fraction * STAGE_WEIGHTS.encode
+    ? renderProgress.stage === "pitch"
+      ? renderProgress.fraction * STAGE_WEIGHTS.pitch
+      : renderProgress.stage === "fx"
+        ? STAGE_WEIGHTS.pitch + renderProgress.fraction * STAGE_WEIGHTS.fx
+        : STAGE_WEIGHTS.pitch +
+          STAGE_WEIGHTS.fx +
+          renderProgress.fraction * STAGE_WEIGHTS.encode
     : null;
 
   const stageLabel = renderProgress
-    ? renderProgress.stage === "fx"
-      ? t.stageSpatial
-      : tShared.transport.stageEncode
+    ? renderProgress.stage === "pitch"
+      ? tShared.transport.stagePitch
+      : renderProgress.stage === "fx"
+        ? t.stageSpatial
+        : tShared.transport.stageEncode
     : undefined;
 
   const playbackFraction = track
@@ -380,6 +494,16 @@ export default function EightDTool() {
               </div>
             </div>
           </BlurFade>
+          {pitchTempoEnabled && (
+            <BlurFade delay={0.25}>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-line dark:bg-ink-900">
+                <PitchTempoControls
+                  value={pitchTempo}
+                  onChange={handlePitchTempo}
+                />
+              </div>
+            </BlurFade>
+          )}
         </div>
       )}
     </div>

@@ -5,7 +5,7 @@ import { FileAudio } from "lucide-react";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
 import AudioUploader from "../_shared/AudioUploader";
-import PitchTempoControls from "./PitchTempoControls";
+import PitchTempoControls from "../_shared/PitchTempoControls";
 import ReverbControls from "../_shared/ReverbControls";
 import EqControls from "../_shared/EqControls";
 import TransportBar from "../_shared/TransportBar";

@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/dal";
 
-// Feature gate untuk tool publik. Saat ini hanya mode "drift" 8D audio
-// yang eksklusif admin — dicek via session JWT yang sudah ada.
+// Feature gate untuk tool publik. Mode "drift" 8D audio dan pitch/tempo
+// eksklusif admin — dicek via session JWT yang sudah ada.
 export async function GET() {
   try {
     const user = await getCurrentUser();
+    const isAdmin = user?.role === "admin";
     return NextResponse.json(
-      { driftEnabled: user?.role === "admin" },
+      { driftEnabled: isAdmin, pitchTempoEnabled: isAdmin },
       { headers: { "cache-control": "no-store" } }
     );
   } catch {
