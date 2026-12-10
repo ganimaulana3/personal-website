@@ -1,5 +1,5 @@
 import { decodeAudioData } from "./engine";
-import type { ReverbPreset } from "./presets";
+import { getPreset, type ReverbPreset } from "./presets";
 
 // Impulse response (IR) untuk ConvolverNode.
 // Default: generate procedural — noise stereo dengan exponential decay
@@ -57,21 +57,57 @@ export function generateImpulse(
     right[i] = lpR * s;
   }
 
-  // Normalisasi peak agar wet level konsisten antar preset
+  normalizePeak(buffer);
+  return buffer;
+}
+
+/** Normalisasi peak ke 0.9 agar wet level konsisten antar preset. */
+function normalizePeak(buffer: AudioBuffer) {
+  const left = buffer.getChannelData(0);
+  const right = buffer.getChannelData(1);
   let peak = 0;
-  for (let i = 0; i < length; i++) {
+  for (let i = 0; i < buffer.length; i++) {
     const v = Math.max(Math.abs(left[i]), Math.abs(right[i]));
     if (v > peak) peak = v;
   }
   if (peak > 0) {
     const g = 0.9 / peak;
-    for (let i = 0; i < length; i++) {
+    for (let i = 0; i < buffer.length; i++) {
       left[i] *= g;
       right[i] *= g;
     }
   }
+}
 
-  return buffer;
+/**
+ * Blend IR beberapa preset menjadi satu buffer: IR tiap komponen
+ * (file atau generated, via getImpulse) dijumlahkan per-sample
+ * dengan bobot, lalu dinormalisasi peak.
+ */
+async function generateMixedImpulse(
+  ctx: BaseAudioContext,
+  preset: ReverbPreset
+): Promise<AudioBuffer> {
+  const parts = (preset.mix ?? [])
+    .map((m) => ({ preset: getPreset(m.presetId), weight: m.weight }))
+    .filter((p) => p.preset.none !== true && !p.preset.mix);
+  const irs = await Promise.all(parts.map((p) => getImpulse(ctx, p.preset)));
+  const length = Math.max(...irs.map((b) => b.length), 128);
+  const out = ctx.createBuffer(2, length, ctx.sampleRate);
+  const outL = out.getChannelData(0);
+  const outR = out.getChannelData(1);
+  parts.forEach((p, idx) => {
+    const buf = irs[idx];
+    const l = buf.getChannelData(0);
+    const r = buf.getChannelData(1);
+    const n = Math.min(buf.length, length);
+    for (let i = 0; i < n; i++) {
+      outL[i] += l[i] * p.weight;
+      outR[i] += r[i] * p.weight;
+    }
+  });
+  normalizePeak(out);
+  return out;
 }
 
 /** Load IR untuk preset: file eksternal jika ada, else generated. Cached. */
@@ -83,6 +119,9 @@ export function getImpulse(
   let cached = irCache.get(cacheKey);
   if (!cached) {
     cached = (async () => {
+      if (preset.mix?.length) {
+        return generateMixedImpulse(ctx, preset);
+      }
       if (preset.irFile) {
         try {
           const res = await fetch(preset.irFile);

@@ -15,6 +15,9 @@ export interface ReverbPreset {
   damping: number;
   /** Detik — jeda sebelum awal pantulan */
   preDelay: number;
+  /** Opsional: blend IR beberapa preset lain (presetId + weight).
+      Komponen tidak boleh punya mix/none sendiri (anti rekursi). */
+  mix?: { presetId: string; weight: number }[];
 }
 
 export const REVERB_PRESETS: readonly ReverbPreset[] = [
@@ -39,6 +42,17 @@ export const REVERB_PRESETS: readonly ReverbPreset[] = [
     decay: 1.4,
     damping: 0.65,
     preDelay: 0.008,
+  },
+  {
+    id: "elve-cloakroom",
+    label: "Elve Den Cloakroom",
+    decay: 2.0,
+    damping: 0.55,
+    preDelay: 0.012,
+    mix: [
+      { presetId: "elve-den", weight: 0.5 },
+      { presetId: "cloakroom", weight: 0.5 },
+    ],
   },
   {
     id: "basement",
