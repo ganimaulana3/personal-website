@@ -219,6 +219,7 @@ export const jpDictionary = {
             shop: { label: "プリセット・素材" },
             insights: { label: "インサイト" },
             slowedReverb: { label: "スロウド＋リバーブ" },
+            eightDAudio: { label: "8Dオーディオ" },
         },
     },
     assets: {
@@ -343,6 +344,78 @@ export const jpDictionary = {
                     a: "MP3、WAV、AAC、OGG、FLAC形式に対応しており、1ファイルあたり最大100MBまで読み込めます。編集後の音声は非圧縮のWAV形式で保存されます。",
                 },
             ],
+            privacyNote: "プライバシー保護：処理は100%ブラウザ内で完結し、サーバーへのアップロードは行われません。",
+        },
+    },
+    tools8d: {
+        eyebrow: "空間オーディオエディター",
+        title: "8Dオーディオ変換",
+        subtitle: "通常の楽曲を、音が頭の周りを回るような8D空間オーディオとリバーブに変換します。サーバーへのアップロード不要で、すべてブラウザ内で処理されます。",
+        headphoneNotice: "ヘッドホンでの視聴を推奨",
+        longDurationWarning: "6分以上のオーディオです。書き出しに時間がかかり、メモリ消費が増える場合があります。",
+        stageSpatial: "8D空間・リバーブ・EQを適用中",
+        visualizer: {
+            ariaLabel: "8Dオーディオの軌道ビジュアライザー",
+            binauralLabel: "3Dバイノーラルモード（ヘッドホン向け）",
+            speakerLabel: "ステレオパンモード（スピーカー向け）",
+        },
+        controls: {
+            presetsTitle: "クイックプリセット",
+            presets: {
+                subtle: "Subtle",
+                cinematic: "Cinematic",
+                tiktok: "TikTok Vibe",
+            },
+            mode: "空間モード",
+            modeBinaural: "バイノーラル (HRTF)",
+            modeSpeaker: "スピーカー (Pan)",
+            modeBinauralHint: "頭の周りを3Dで周回します — ヘッドホン使用時に最適です。",
+            modeSpeakerHint: "左右のステレオパン移動 — スピーカー視聴時におすすめです。",
+            period: "周回スピード",
+            periodHint: "リスナーの周りを1周する時間（4〜30秒）。",
+            direction: "回転方向",
+            directionCw: "時計回り",
+            directionCcw: "反時計回り",
+            width: "空間の広がり (Width)",
+            height: "高さ (Height)",
+        },
+        seo: {
+            howTitle: "使い方",
+            steps: [
+                {
+                    title: "音声を選択",
+                    description: "お使いの端末からMP3・WAV・AAC・OGG・FLACファイルを読み込みます。",
+                },
+                {
+                    title: "軌道を調整",
+                    description: "バイノーラルまたはスピーカーモードを選び、周回速度・方向・広がり・リバーブを調整します。",
+                },
+                {
+                    title: "試聴して保存",
+                    description: "ヘッドホンでリアルタイム試聴し、WAV形式でダウンロードします。",
+                },
+            ],
+            faqTitle: "よくある質問（FAQ）",
+            faq: [
+                {
+                    q: "8Dオーディオとは何ですか？",
+                    a: "音が左右（バイノーラルHRTFモードでは前後も）に回転しながら聞こえ、リバーブによって空間的な広がりを感じられる音響エフェクトです。",
+                },
+                {
+                    q: "なぜヘッドホンが必要なのですか？",
+                    a: "バイノーラルHRTFは人間の耳が左右の音差を捉える仕組みを再現しています。スピーカーでは不自然に聞こえる場合があるため、スピーカー視聴時はスピーカーモードに切り替えてください。",
+                },
+                {
+                    q: "音声ファイルはサーバーに保存されますか？",
+                    a: "いいえ。空間処理、リバーブ、EQ、WAV書き出しまで100%ブラウザ内でローカル処理されます。",
+                },
+                {
+                    q: "対応フォーマットとサイズ制限は？",
+                    a: "MP3、WAV、AAC、OGG、FLAC（最大100MB、6分以内推奨）に対応し、16-bit PCM WAVで書き出せます。",
+                },
+            ],
+            relatedToolEyebrow: "その他のオーディオツール",
+            relatedToolTitle: "スロウド＋リバーブツールを試す",
             privacyNote: "プライバシー保護：処理は100%ブラウザ内で完結し、サーバーへのアップロードは行われません。",
         },
     },

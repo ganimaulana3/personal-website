@@ -219,6 +219,7 @@ export const enDictionary = {
             shop: { label: "Presets & Assets" },
             insights: { label: "Insights" },
             slowedReverb: { label: "Slowed + Reverb" },
+            eightDAudio: { label: "8D Audio" },
         },
     },
     assets: {
@@ -343,6 +344,78 @@ export const enDictionary = {
                     a: "You can upload MP3, WAV, AAC, OGG, and FLAC files up to 100 MB each. Your final mix will be exported as a high-quality WAV file.",
                 },
             ],
+            privacyNote: "100% Private: All audio is processed locally in your browser with zero server uploads.",
+        },
+    },
+    tools8d: {
+        eyebrow: "Spatial Audio Editor",
+        title: "8D Audio Converter",
+        subtitle: "Turn any track into 8D spatial audio with sound orbiting around your head and atmospheric reverb. Processed 100% in your browser with zero server uploads.",
+        headphoneNotice: "Best with headphones",
+        longDurationWarning: "Track is longer than 6 minutes — exporting may take longer and use more memory.",
+        stageSpatial: "Applying 8D spatial orbit, reverb & EQ",
+        visualizer: {
+            ariaLabel: "8D audio orbit position visualizer",
+            binauralLabel: "3D Binaural Mode (Headphones)",
+            speakerLabel: "Stereo Pan Mode (Speakers)",
+        },
+        controls: {
+            presetsTitle: "Quick Presets",
+            presets: {
+                subtle: "Subtle",
+                cinematic: "Cinematic",
+                tiktok: "TikTok Vibe",
+            },
+            mode: "Spatial Mode",
+            modeBinaural: "Binaural (HRTF)",
+            modeSpeaker: "Speaker (Pan)",
+            modeBinauralHint: "Full 3D orbit around your head — best experienced with headphones.",
+            modeSpeakerHint: "Smooth left-right stereo pan — safe for speakers or if HRTF sounds off.",
+            period: "Orbit Period",
+            periodHint: "Seconds per full rotation around the listener (4–30s).",
+            direction: "Orbit Direction",
+            directionCw: "Clockwise",
+            directionCcw: "Counter-clockwise",
+            width: "Spatial Width",
+            height: "Elevation (Height)",
+        },
+        seo: {
+            howTitle: "How to Use",
+            steps: [
+                {
+                    title: "Choose Audio",
+                    description: "Drop an MP3, WAV, AAC, OGG, or FLAC track directly from your device.",
+                },
+                {
+                    title: "Shape the Orbit",
+                    description: "Pick Binaural or Speaker mode, then tune orbit speed, direction, width, and reverb.",
+                },
+                {
+                    title: "Listen & Export",
+                    description: "Preview in real time with headphones, then download the result as a WAV file.",
+                },
+            ],
+            faqTitle: "Frequently Asked Questions",
+            faq: [
+                {
+                    q: "What is 8D audio?",
+                    a: "A spatial audio effect where sound appears to orbit around your head from left to right (and front to back in Binaural HRTF mode) paired with room reverb.",
+                },
+                {
+                    q: "Why should I use headphones for 8D audio?",
+                    a: "Binaural HRTF models how human ears perceive interaural time and frequency cues. Over speakers this can sound hollow — switch to Speaker (Stereo Pan) mode when listening without headphones.",
+                },
+                {
+                    q: "Are my audio files uploaded to a server?",
+                    a: "No. All spatial processing, reverb, EQ, and WAV encoding run 100% locally inside your browser.",
+                },
+                {
+                    q: "What file formats and limits are supported?",
+                    a: "MP3, WAV, AAC, OGG, and FLAC up to 100 MB (tracks under 6 minutes recommended). Exports are 16-bit PCM WAV.",
+                },
+            ],
+            relatedToolEyebrow: "More Audio Tools",
+            relatedToolTitle: "Try Slowed + Reverb Generator",
             privacyNote: "100% Private: All audio is processed locally in your browser with zero server uploads.",
         },
     },

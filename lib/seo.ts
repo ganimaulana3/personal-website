@@ -123,6 +123,10 @@ export const pageMetadata = {
     "Alat Slowed + Reverb",
     "Generator slowed + reverb gratis — upload lagu, atur speed, pitch, reverb, dan EQ langsung di browser. Tanpa upload ke server."
   ),
+  tools8d: createPageMetadata(
+    "Alat 8D Audio",
+    "Konverter 8D audio gratis di browser — buat efek suara berputar mengelilingi kepala (HRTF binaural & speaker pan), reverb, dan EQ tanpa upload ke server."
+  ),
   articles: createPageMetadata(
     "Artikel & Catatan",
     "Artikel, tutorial pengembangan web, studi kasus proyek, dan panduan teknis oleh Gani Maulana."

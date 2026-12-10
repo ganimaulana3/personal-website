@@ -219,6 +219,7 @@ export const idDictionary = {
             shop: { label: "Preset & Aset" },
             insights: { label: "Insights" },
             slowedReverb: { label: "Slowed + Reverb" },
+            eightDAudio: { label: "8D Audio" },
         },
     },
     assets: {
@@ -343,6 +344,78 @@ export const idDictionary = {
                     a: "Kami mendukung format MP3, WAV, AAC, OGG, dan FLAC dengan ukuran maksimal 100 MB per file. Hasil akhir yang diunduh akan berformat WAV berkualitas tinggi.",
                 },
             ],
+            privacyNote: "100% Aman & Privat: Semua proses dilakukan langsung di perangkatmu tanpa mengunggah file ke server.",
+        },
+    },
+    tools8d: {
+        eyebrow: "Editor Audio Spasial",
+        title: "8D Audio Converter",
+        subtitle: "Ubah lagu biasa menjadi audio 8D dengan efek suara berputar mengelilingi kepala dan gema ruang. Diproses 100% di browser tanpa upload ke server.",
+        headphoneNotice: "Paling optimal didengarkan dengan headphone",
+        longDurationWarning: "Durasi audio lebih dari 6 menit — proses export mungkin membutuhkan waktu lebih lama dan memori lebih besar.",
+        stageSpatial: "Menerapkan efek spasial 8D, gema & EQ",
+        visualizer: {
+            ariaLabel: "Visualisasi posisi orbit audio 8D",
+            binauralLabel: "Mode Binaural 3D (Headphone)",
+            speakerLabel: "Mode Stereo Pan (Speaker)",
+        },
+        controls: {
+            presetsTitle: "Preset Cepat",
+            presets: {
+                subtle: "Subtle",
+                cinematic: "Cinematic",
+                tiktok: "TikTok Vibe",
+            },
+            mode: "Mode Spasial",
+            modeBinaural: "Binaural (HRTF)",
+            modeSpeaker: "Speaker (Pan)",
+            modeBinauralHint: "Efek 3D penuh di sekitar kepala — terbaik untuk headphone.",
+            modeSpeakerHint: "Pan kiri-kanan halus — aman untuk speaker atau jika HRTF terasa aneh.",
+            period: "Kecepatan Orbit",
+            periodHint: "Waktu untuk satu putaran penuh mengelilingi pendengar (4–30 detik).",
+            direction: "Arah Orbit",
+            directionCw: "Searah Jarum Jam",
+            directionCcw: "Berlawanan Jarum Jam",
+            width: "Lebar Ruang (Width)",
+            height: "Elevasi (Height)",
+        },
+        seo: {
+            howTitle: "Cara Pakai",
+            steps: [
+                {
+                    title: "Pilih Audio",
+                    description: "Unggah file lagu (MP3, WAV, AAC, OGG, atau FLAC) langsung dari perangkatmu.",
+                },
+                {
+                    title: "Atur Orbit 8D",
+                    description: "Pilih mode Binaural atau Speaker, atur kecepatan putaran, arah orbit, lebar ruang, dan reverb.",
+                },
+                {
+                    title: "Dengar & Unduh",
+                    description: "Putar pratinjau real-time dengan headphone, lalu unduh hasilnya dalam format WAV.",
+                },
+            ],
+            faqTitle: "Pertanyaan Umum (FAQ)",
+            faq: [
+                {
+                    q: "Apa itu 8D audio?",
+                    a: "Efek audio spasial di mana suara terasa bergerak memutar mengelilingi kepala pendengar dari kiri ke kanan (dan depan ke belakang pada mode Binaural HRTF) ditambah sentuhan reverb.",
+                },
+                {
+                    q: "Kenapa 8D audio wajib memakai headphone?",
+                    a: "Mode Binaural HRTF meniru cara telinga manusia menangkap perbedaan waktu dan frekuensi antar-telinga. Di speaker biasa, efek ini sering terdengar datar atau aneh — gunakan mode Speaker (Stereo Pan) bila mendengarkan tanpa headphone.",
+                },
+                {
+                    q: "Apakah file lagu saya diunggah ke server?",
+                    a: "Tidak. Semua pemrosesan audio spasial, reverb, EQ, dan encoding WAV berjalan 100% secara lokal di browser perangkatmu.",
+                },
+                {
+                    q: "Format apa saja yang didukung dan berapa batas ukurannya?",
+                    a: "Mendukung MP3, WAV, AAC, OGG, dan FLAC hingga maksimal 100 MB (disarankan durasi di bawah 6 menit). Hasil export berformat WAV PCM 16-bit.",
+                },
+            ],
+            relatedToolEyebrow: "Tool Audio Lainnya",
+            relatedToolTitle: "Coba Alat Slowed + Reverb",
             privacyNote: "100% Aman & Privat: Semua proses dilakukan langsung di perangkatmu tanpa mengunggah file ke server.",
         },
     },

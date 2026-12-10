@@ -12,6 +12,7 @@ import {
     Scale,
     Route,
     AudioWaveform,
+    Orbit,
     Newspaper,
     FileText,
 } from "lucide-react";
@@ -70,6 +71,7 @@ export default function Menu() {
                 { href: "#", icon: Megaphone, label: m.items.services.label, soon: true },
                 { href: "/assets", icon: ShoppingBag, label: m.items.shop.label },
                 { href: "/tools/slowed-reverb", icon: AudioWaveform, label: m.items.slowedReverb.label },
+                { href: "/tools/8d-audio", icon: Orbit, label: m.items.eightDAudio.label },
             ],
         },
     ];
