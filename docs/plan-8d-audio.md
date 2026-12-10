@@ -150,6 +150,43 @@ Export: graph identik di OfflineAudioContext → startRendering()
   up vector).
 - `AudioContext` lazy-init pada user gesture pertama.
 
+## Fase 2 (TERIMPLEMENTASI): Admin-Only Gate untuk Mode Drift
+
+Mode **Drift disembunyikan total untuk publik** — hanya admin yang
+dapat mengaksesnya (lewat session login yang sudah ada). Mode Orbit
+tetap gratis & unlimited untuk semua orang.
+
+> Status: **sudah diimplementasikan** — API route
+> `app/api/tools/features/route.ts` (GET → `{ driftEnabled }` via
+> `getCurrentUser()` role admin), fetch sekali di `EightDTool`,
+> gate di `handleSpatial` (drift dipaksa ke orbit untuk non-admin),
+> dan opsi Drift tidak dirender di `SpatialControls`. Tanpa DB.
+
+### API route `app/api/tools/features/route.ts` (atau sejenisnya)
+
+- `GET` → response `{ driftEnabled: boolean }`
+- Server cek `getCurrentUser()` (`lib/auth/dal.ts`) →
+  `role === "admin"` → `driftEnabled: true`; selain itu `false`
+- Pola route mengikuti `app/api/chat/route.ts` yang sudah ada
+- Session cookie (`lib/session.ts`, JWT httpOnly) otomatis terkirim
+  karena same-origin — tidak ada mekanisme auth baru
+
+### Client
+
+- Saat load, fetch status fitur → `motion = "drift"` hanya dirender
+  untuk admin; non-admin tidak melihat opsi Drift sama sekali
+- Tidak ada deviceId, tidak ada localStorage flag, tidak ada kuota
+
+### Alternatif yang dipertimbangkan (tidak dipakai)
+
+- **Daily limit 1×/hari** via tabel `ToolUsage` + deviceId — lebih
+  kompleks, soft limit (bisa di-reset), dan tidak diperlukan kalau
+  tujuannya hanya "fitur eksklusif untuk admin"
+- **Secret URL token** (`?key=...` vs `DRIFT_KEY` env) — jalan, tapi
+  session admin lebih aman dan tidak ada secret yang bisa bocor
+- **SQL injection / backdoor** — BUKAN opsi: Prisma sudah
+  parameterized, dan celah sengaja = vulnerability untuk semua orang
+
 ## Integrasi Site
 
 | File | Perubahan |
@@ -210,14 +247,21 @@ Export: graph identik di OfflineAudioContext → startRendering()
 8. Verifikasi: `npm run lint`, `npm run build`, uji manual
    upload→edit→preview→export di Chrome + Safari
 
-## Di Luar Scope (v1)
+## Di Luar Scope
+
+**v1 (tidak dikerjakan sekarang):**
 
 - Custom orbit path (figure-8, spiral, ellips) — v2
 - Mode tempo/pitch (SoundTouch "8D slowed") — v2, infra sudah ada
 - Volume jarak/orbit radius manual (refDistance fixed)
 - MP3 export — tetap WAV
 - Save/load preset lintas device
-- API route / database
+
+**Fase 2 — ditunda, desain sudah ada di atas:**
+
+- Admin-only gate untuk mode Drift (1 API route kecil, tanpa DB —
+  cek `getCurrentUser()` role admin)
+- Nanti: paywall/langganan sungguhan butuh akun + payment
 
 ## Checklist Konten Pasca-Implementasi
 

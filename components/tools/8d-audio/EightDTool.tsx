@@ -61,8 +61,11 @@ export default function EightDTool() {
     null
   );
   const [error, setError] = useState<string | null>(null);
+  // Mode Drift eksklusif admin — default false sampai API mengonfirmasi.
+  const [driftEnabled, setDriftEnabled] = useState(false);
 
   const engineRef = useRef<SpatialPreviewEngine | null>(null);
+  const driftEnabledRef = useRef(false);
   const trackRef = useRef<LoadedTrack | null>(null);
   const settingsRef = useRef({ spatial, eq, presetId, wet, volume });
 
@@ -80,6 +83,23 @@ export default function EightDTool() {
     return () => {
       engine.dispose();
       engineRef.current = null;
+    };
+  }, []);
+
+  // Cek feature gate sekali saat mount — non-admin tidak melihat mode Drift.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/tools/features")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { driftEnabled?: boolean } | null) => {
+        if (!cancelled && typeof data?.driftEnabled === "boolean") {
+          driftEnabledRef.current = data.driftEnabled;
+          setDriftEnabled(data.driftEnabled);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
     };
   }, []);
 
@@ -133,9 +153,14 @@ export default function EightDTool() {
   const handleError = useCallback((message: string) => setError(message), []);
 
   const handleSpatial = useCallback((next: SpatialSettings) => {
-    setSpatial(next);
+    // Gate admin: drift dipaksa ke orbit bila fitur tidak diaktifkan.
+    const gated =
+      next.motion === "drift" && !driftEnabledRef.current
+        ? { ...next, motion: "orbit" as const }
+        : next;
+    setSpatial(gated);
     void engineRef.current?.setSpatial(
-      next,
+      gated,
       getPreset(settingsRef.current.presetId)
     );
   }, []);
@@ -336,6 +361,7 @@ export default function EightDTool() {
               <SpatialControls
                 value={spatial}
                 wet={wet}
+                driftEnabled={driftEnabled}
                 onChange={handleSpatial}
                 onApplyPreset={handleApplyPreset}
               />

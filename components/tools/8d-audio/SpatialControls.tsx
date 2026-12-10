@@ -21,6 +21,8 @@ import {
 interface Props {
   value: SpatialSettings;
   wet: number;
+  /** false = mode Drift disembunyikan (fitur eksklusif admin) */
+  driftEnabled: boolean;
   onChange: (next: SpatialSettings) => void;
   onApplyPreset: (preset: SpatialQuickPreset) => void;
 }
@@ -28,6 +30,7 @@ interface Props {
 export default function SpatialControls({
   value,
   wet,
+  driftEnabled,
   onChange,
   onApplyPreset,
 }: Props) {
@@ -119,7 +122,7 @@ export default function SpatialControls({
             </button>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className={`grid gap-2 ${driftEnabled ? "grid-cols-2" : "grid-cols-1"}`}>
           <Button
             type="button"
             size="sm"
@@ -129,15 +132,17 @@ export default function SpatialControls({
             <Orbit className="h-3.5 w-3.5" />
             {t.motionOrbit}
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={value.motion === "drift" ? "default" : "outline"}
-            onClick={() => onChange({ ...value, motion: "drift" })}
-          >
-            <Waves className="h-3.5 w-3.5" />
-            {t.motionDrift}
-          </Button>
+          {driftEnabled && (
+            <Button
+              type="button"
+              size="sm"
+              variant={value.motion === "drift" ? "default" : "outline"}
+              onClick={() => onChange({ ...value, motion: "drift" })}
+            >
+              <Waves className="h-3.5 w-3.5" />
+              {t.motionDrift}
+            </Button>
+          )}
         </div>
         <p className="text-[11px] text-slate-500 dark:text-mist/70">
           {isDrift ? t.motionDriftHint : t.motionOrbitHint}
