@@ -63,6 +63,24 @@ const CATEGORY_LABELS: Record<ArticleCategory, string> = {
   news: "News / Update",
 };
 
+// publishedAt disimpan sebagai ISO instant; input datetime-local butuh
+// format lokal browser ("YYYY-MM-DDTHH:mm").
+function toLocalInputValue(iso: string): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+    date.getDate()
+  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function toIsoInstant(localValue: string): string {
+  if (!localValue) return "";
+  const date = new Date(localValue);
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString();
+}
+
 interface ArticleEditorProps {
   initialData: ArticleFormPayload;
   projectSuggestions?: { slug: string; title: string }[];
@@ -75,7 +93,10 @@ export function ArticleEditor({
   const router = useRouter();
   const isNew = !initialData.id;
 
-  const [form, setForm] = React.useState<ArticleFormPayload>(initialData);
+  const [form, setForm] = React.useState<ArticleFormPayload>({
+    ...initialData,
+    publishedAt: toLocalInputValue(initialData.publishedAt),
+  });
   const [tagsInput, setTagsInput] = React.useState(
     initialData.tags.join(", ")
   );
@@ -151,6 +172,7 @@ export function ArticleEditor({
     const res = await saveArticleAction({
       ...form,
       tags: parsedTags,
+      publishedAt: toIsoInstant(form.publishedAt),
     });
 
     setSaving(false);
@@ -470,7 +492,8 @@ export function ArticleEditor({
                   type="datetime-local"
                   value={form.publishedAt}
                   onChange={(e) => updateField("publishedAt", e.target.value)}
-                />
+                  suppressHydrationWarning
+    />
               </Field>
 
               <Field>

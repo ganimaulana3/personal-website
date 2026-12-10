@@ -9,14 +9,6 @@ import {
   type ArticleFormPayload,
 } from "../types";
 
-function formatDateTimeLocal(date: Date | null): string {
-  if (!date) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
-    date.getDate()
-  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 async function EditArticleLoader({ id }: { id: string }) {
   await connection();
 
@@ -52,7 +44,7 @@ async function EditArticleLoader({ id }: { id: string }) {
     tags: article.tags,
     status,
     isFeatured: article.isFeatured,
-    publishedAt: formatDateTimeLocal(article.publishedAt),
+    publishedAt: article.publishedAt ? article.publishedAt.toISOString() : "",
     relatedTool: article.relatedTool ?? "",
     relatedProjectSlug: article.relatedProjectSlug ?? "",
     sortOrder: article.sortOrder,
