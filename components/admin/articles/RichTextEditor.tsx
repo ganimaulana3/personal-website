@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
+import { marked } from "marked";
 import StarterKit from "@tiptap/starter-kit";
 import LinkExtension from "@tiptap/extension-link";
 import ImageExtension from "@tiptap/extension-image";
@@ -30,6 +31,34 @@ interface RichTextEditorProps {
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
+}
+
+const HTML_BLOCK_RE =
+  /<\/?(?:p|div|h[1-6]|ul|ol|li|blockquote|pre|table|thead|tbody|tr|td|th|br|hr|strong|em|code|a|img)\b[^>]*>/i;
+const MARKDOWN_RE =
+  /(^|\n)\s{0,3}(#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s|```|\|)|\*\*[^*\n]+\*\*|__[^_\n]+__|\[[^\]\n]+\]\([^)\n]+\)/;
+
+// Ubah teks paste yang berisi HTML/markdown menjadi HTML yang bisa
+// dipahami schema editor. Return null bila bukan markup.
+function pastedTextToHtml(text: string): string | null {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+
+  if (HTML_BLOCK_RE.test(trimmed)) {
+    const body = new DOMParser().parseFromString(trimmed, "text/html").body;
+    return body.innerHTML.trim() || null;
+  }
+
+  if (MARKDOWN_RE.test(trimmed)) {
+    const html = marked.parse(trimmed, { async: false }) as string;
+    // Heading levels editor hanya 2-4; turunkan h1 -> h2.
+    return html
+      .replace(/<h1>/g, "<h2>")
+      .replace(/<\/h1>/g, "</h2>")
+      .trim();
+  }
+
+  return null;
 }
 
 export function RichTextEditor({
@@ -65,6 +94,13 @@ export function RichTextEditor({
       attributes: {
         class:
           "article-content min-h-[280px] p-4 focus:outline-none max-w-none",
+      },
+      handlePaste: (view, event) => {
+        const text = event.clipboardData?.getData("text/plain") ?? "";
+        const html = pastedTextToHtml(text);
+        if (!html) return false;
+        view.pasteHTML(html, event);
+        return true;
       },
     },
     onUpdate: ({ editor: instance }) => {

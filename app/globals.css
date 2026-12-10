@@ -81,6 +81,18 @@ html.theme-animating *::after {
   transition-timing-function: ease !important;
 }
 
+/* Fade halus saat perpindahan bahasa — I18nProvider memasang atribut
+   data-locale-switching di <html> selama router.refresh() berjalan,
+   lalu menghapusnya saat konten bahasa baru commit. Hanya <main> yang
+   dipudar supaya navbar fixed tidak ikut terpengaruh containing block. */
+main {
+  transition: opacity 180ms ease;
+}
+
+html[data-locale-switching] main {
+  opacity: 0.35;
+}
+
 body {
   background-image:
     linear-gradient(rgba(100, 116, 139, 0.07) 1px, transparent 1px),

@@ -7,7 +7,9 @@ import {
   useEffect,
   useMemo,
   useState,
+  useTransition,
 } from "react";
+import { useRouter } from "next/navigation";
 import {
   DEFAULT_LOCALE,
   LANG_COOKIE_NAME,
@@ -69,6 +71,8 @@ export function I18nProvider({
   children: React.ReactNode;
   initialLocale?: Locale;
 }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
   const [locale, setLocaleState] = useState<Locale>(() =>
     typeof document === "undefined" ? initialLocale : readLocaleCookie()
   );
@@ -77,6 +81,16 @@ export function I18nProvider({
     document.documentElement.lang = htmlLang(locale);
   }, [locale]);
 
+  // Sambil refresh RSC payload berjalan, <html> ditandai supaya CSS bisa
+  // memudarkan konten — dihapus otomatis saat transisi commit.
+  useEffect(() => {
+    if (isPending) {
+      document.documentElement.dataset.localeSwitching = "";
+    } else {
+      delete document.documentElement.dataset.localeSwitching;
+    }
+  }, [isPending]);
+
   const setLocale = useCallback(
     (nextLocale: Locale) => {
       if (nextLocale === locale) return;
@@ -84,9 +98,15 @@ export function I18nProvider({
       document.cookie = `${LANG_COOKIE_NAME}=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
       clearLegacyGoogleTranslateCookies();
       document.documentElement.lang = htmlLang(nextLocale);
-      setLocaleState(nextLocale);
+      // State locale dan refresh server digabung dalam satu transisi supaya
+      // konten client (dict) dan server (artikel, dll.) berganti bahasa
+      // secara atomik — tidak ada momen setengah bahasa.
+      startTransition(() => {
+        setLocaleState(nextLocale);
+        router.refresh();
+      });
     },
-    [locale]
+    [locale, router]
   );
 
   const value = useMemo<I18nContextValue>(
