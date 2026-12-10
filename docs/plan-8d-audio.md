@@ -46,6 +46,21 @@ upload file ke server. Pola arsitektur mengikuti `/tools/slowed-reverb`.
   speaker, jadi user bisa pilih sesuai output. Keduanya berbagi
   orbit-curve generator yang sama (3D → proyeksi pan untuk mode stereo).
 
+### Motion modes (pola gerak orbit)
+
+- **Orbit** (default): lingkaran mulus periodik — `x = r·cos θ`,
+  `z = r·sin θ`, `y` konstan sedikit di atas telinga.
+- **Drift**: gerakan organik "mengembara" — value noise 1D terhadap
+  waktu di-map ke arah random pada shell 3D (hemisphere atas, `y > 0`).
+  Path smooth tapi tidak pernah berulang persis.
+- **Seeded RNG**: semua path di-generate dari seed angka → kurva
+  deterministik. Preview dan export memakai kurva yang sama, sehingga
+  hasil download = yang didengar. Tombol **Randomize** mengganti seed
+  → path baru setiap klik, tetap konsisten preview↔export.
+- Parameter existing tetap berlaku di kedua mode: Width = radius
+  shell, Height = rentang elevasi, Period = kecepatan orbit / frekuensi
+  drift.
+
 ### Catatan kualitas
 
 - HRTF menghasilkan **binaural** — hanya benar di headphone. UI wajib
@@ -64,7 +79,7 @@ components/tools/8d-audio/
   OrbitVisualizer.tsx                            # animasi titik orbit (SVG/CSS)
   ToolSeo.tsx                                    # konten SEO + FAQ
 lib/audio/
-  spatial.ts                                     # orbit curve generator (3D pos + pan)
+  spatial.ts                                     # orbit/drift curve generator + seeded PRNG
   spatial-graph.ts                               # build chain 8D (preview & offline)
   # reuse tanpa ubah:
   engine.ts                                      # AudioContext + decodeAudioFile
@@ -91,9 +106,10 @@ menimbulkan coupling aneh).
 | Kontrol | Range | Implementasi |
 |---|---|---|
 | Spatial Mode | Binaural (HRTF) / Speaker (Stereo Pan) | toggle — default Binaural |
-| Orbit Period | 4–30 detik/putaran (step 1) | `positionX/Y/Z` / `pan` automation |
-| Direction | clockwise / counter-clockwise | tanda phase orbit |
-| Width | 0–100% | radius orbit (Binaural) / amplitudo pan (Speaker) |
+| Motion | Orbit / Drift (+ tombol Randomize) | `motion` + `seed` di settings |
+| Orbit Period | 4–30 detik/putaran (step 1) | `positionX/Y/Z` / `pan` automation; di Drift = kecepatan noise |
+| Direction | clockwise / counter-clockwise | tanda phase orbit (Orbit saja; disabled di Drift) |
+| Width | 0–100% | radius orbit/shell (Binaural) / amplitudo pan (Speaker) |
 | Height | 0–100% | elevasi orbit di atas telinga (Binaural saja; hidden di mode Speaker) |
 | Reverb preset | select | reuse `presets.ts` + `impulse.ts` |
 | Wet | 0–100% | parallel dry/wet (reuse pola `graph.ts`) |
@@ -156,6 +172,10 @@ Export: graph identik di OfflineAudioContext → startRendering()
 
 - Memory: sama seperti slowed+reverb — buffer ≈ durasi × 44100 × 4B ×
   channel; OfflineAudioContext butuh ~2× → limit 100MB / peringatan > 6 mnt
+- Path dibatasi di **hemisphere atas** (`y > 0`) — sumber yang "masuk
+  ke kepala" (`y < 0`) terdengar aneh
+- Seeded RNG (mis. mulberry32 — ~10 baris, tanpa dependency) untuk
+  mode Drift; seed disimpan di settings agar preview = export
 - Orbit curve untuk lagu 6 menit @ 100 titik/detik ≈ 36rb float per
   param (×3 untuk 3D) — masih ringan
 - **HRTF hanya benar di headphone** — mode Speaker (Stereo Pan) wajib
@@ -173,9 +193,10 @@ Export: graph identik di OfflineAudioContext → startRendering()
 
 ## Urutan Implementasi
 
-1. `lib/audio/spatial.ts` — orbit curve generator:
-   `orbitPositionAt(t, period, direction, radius, height)` →
-   `{x,y,z}` + proyeksi `pan` untuk mode Speaker +
+1. `lib/audio/spatial.ts` — seeded PRNG (mulberry32) + curve generator:
+   `orbitPositionAt(t, period, direction, radius, height)` dan
+   `driftPositionAt(t, period, seed, radius, heightRange)` → `{x,y,z}`
+   + proyeksi `pan` untuk mode Speaker +
    `buildOrbitCurves(duration, settings)` → Float32Array per param
 2. `lib/audio/spatial-graph.ts` — `buildSpatialChain(ctx, eq, reverb,
    spatial, mode)` (mode: `"binaural" | "speaker"`) +

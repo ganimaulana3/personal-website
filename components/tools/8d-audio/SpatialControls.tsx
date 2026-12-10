@@ -1,6 +1,14 @@
 "use client";
 
-import { Headphones, RotateCcw, RotateCw, Speaker } from "lucide-react";
+import {
+  Dices,
+  Headphones,
+  Orbit,
+  RotateCcw,
+  RotateCw,
+  Speaker,
+  Waves,
+} from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/components/global/I18nProvider";
@@ -25,11 +33,17 @@ export default function SpatialControls({
 }: Props) {
   const { dict } = useI18n();
   const t = dict.tools8d.controls;
+  const isDrift = value.motion === "drift";
 
   const isPresetActive = (p: SpatialQuickPreset) =>
     value.period === p.period &&
     Math.abs(value.width - p.width) < 0.01 &&
     Math.abs(wet - p.wet) < 0.01;
+
+  const handleRandomize = () => {
+    const nextSeed = Math.floor(Math.random() * 1_000_000) + 1;
+    onChange({ ...value, seed: nextSeed });
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -88,6 +102,48 @@ export default function SpatialControls({
         </p>
       </div>
 
+      {/* Motion Mode (Orbit / Drift + Randomize) */}
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-mist/70">
+            {t.motion}
+          </span>
+          {isDrift && (
+            <button
+              type="button"
+              onClick={handleRandomize}
+              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-brand transition-colors hover:bg-brand/10 dark:text-brand-soft dark:hover:bg-brand-soft/10"
+            >
+              <Dices className="h-3 w-3" />
+              {t.randomize}
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant={value.motion === "orbit" ? "default" : "outline"}
+            onClick={() => onChange({ ...value, motion: "orbit" })}
+          >
+            <Orbit className="h-3.5 w-3.5" />
+            {t.motionOrbit}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={value.motion === "drift" ? "default" : "outline"}
+            onClick={() => onChange({ ...value, motion: "drift" })}
+          >
+            <Waves className="h-3.5 w-3.5" />
+            {t.motionDrift}
+          </Button>
+        </div>
+        <p className="text-[11px] text-slate-500 dark:text-mist/70">
+          {isDrift ? t.motionDriftHint : t.motionOrbitHint}
+        </p>
+      </div>
+
       {/* Orbit Period */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
@@ -110,7 +166,7 @@ export default function SpatialControls({
         </p>
       </div>
 
-      {/* Direction */}
+      {/* Direction (Orbit only, disabled in Drift) */}
       <div className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-mist/70">
           {t.direction}
@@ -120,6 +176,7 @@ export default function SpatialControls({
             type="button"
             size="sm"
             variant={value.direction === "cw" ? "default" : "outline"}
+            disabled={isDrift}
             onClick={() => onChange({ ...value, direction: "cw" })}
           >
             <RotateCw className="h-3.5 w-3.5" />
@@ -129,6 +186,7 @@ export default function SpatialControls({
             type="button"
             size="sm"
             variant={value.direction === "ccw" ? "default" : "outline"}
+            disabled={isDrift}
             onClick={() => onChange({ ...value, direction: "ccw" })}
           >
             <RotateCcw className="h-3.5 w-3.5" />

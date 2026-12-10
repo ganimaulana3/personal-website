@@ -3,6 +3,7 @@ import { getImpulse } from "./impulse";
 import type { EqSettings, ReverbSettings } from "./graph";
 import {
   buildOrbitCurves,
+  DEFAULT_SPATIAL_SETTINGS,
   type OrbitCurves,
   type SpatialMode,
   type SpatialSettings,
@@ -257,13 +258,7 @@ export class SpatialPreviewEngine {
   private eq: EqSettings = { low: 0, mid: 0, high: 0 };
   private wet = 0.5;
   private volume = 0.8;
-  private spatial: SpatialSettings = {
-    mode: "binaural",
-    period: 12,
-    direction: "cw",
-    width: 0.8,
-    height: 0.25,
-  };
+  private spatial: SpatialSettings = { ...DEFAULT_SPATIAL_SETTINGS };
 
   private onEnded: (() => void) | null = null;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Headphones, Speaker } from "lucide-react";
-import { orbitPositionAt, type SpatialSettings } from "@/lib/audio/spatial";
+import { spatialPositionAt, type SpatialSettings } from "@/lib/audio/spatial";
 import { useI18n } from "@/components/global/I18nProvider";
 
 interface Props {
@@ -12,28 +12,41 @@ interface Props {
 
 const CENTER = 72;
 const MAX_R = 52;
+const MAX_ORBIT_RADIUS_M = 1.8;
+const TRAIL_STEPS = 6;
+
+function projectToSvg(
+  t: number,
+  spatial: SpatialSettings
+): { x: number; y: number } {
+  const pos = spatialPositionAt(t, spatial);
+  if (spatial.mode === "speaker") {
+    return { x: CENTER + pos.pan * MAX_R, y: CENTER };
+  }
+  return {
+    x: CENTER + (pos.x / MAX_ORBIT_RADIUS_M) * MAX_R,
+    y: CENTER + (pos.z / MAX_ORBIT_RADIUS_M) * MAX_R,
+  };
+}
 
 export default function OrbitVisualizer({ currentTime, spatial, playing }: Props) {
   const { dict } = useI18n();
   const t = dict.tools8d.visualizer;
 
-  const pos = orbitPositionAt(
-    currentTime,
-    spatial.period,
-    spatial.direction,
-    spatial.width,
-    spatial.height
-  );
-
   const ringRadius = Math.max(8, spatial.width * MAX_R);
-  const dotX =
-    spatial.mode === "binaural"
-      ? CENTER + Math.sin(pos.theta) * spatial.width * MAX_R
-      : CENTER + pos.pan * MAX_R;
-  const dotY =
-    spatial.mode === "binaural"
-      ? CENTER - Math.cos(pos.theta) * spatial.width * MAX_R
-      : CENTER;
+  const dot = projectToSvg(currentTime, spatial);
+
+  const trailPoints =
+    spatial.motion === "drift"
+      ? Array.from({ length: TRAIL_STEPS }, (_, idx) => {
+          const sampleT = Math.max(0, currentTime - (idx + 1) * 0.16);
+          return {
+            ...projectToSvg(sampleT, spatial),
+            opacity: 0.35 * (1 - idx / TRAIL_STEPS),
+            r: 4 - idx * 0.4,
+          };
+        })
+      : [];
 
   return (
     <div className="flex flex-col items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-line/70 dark:bg-ink-950/50">
@@ -63,7 +76,7 @@ export default function OrbitVisualizer({ currentTime, spatial, playing }: Props
           strokeDasharray="3 3"
         />
 
-        {/* Orbit path */}
+        {/* Orbit path / Drift boundary */}
         {spatial.mode === "binaural" ? (
           <circle
             cx={CENTER}
@@ -72,6 +85,7 @@ export default function OrbitVisualizer({ currentTime, spatial, playing }: Props
             fill="none"
             className="stroke-slate-300 dark:stroke-slate-700"
             strokeWidth={1.5}
+            strokeDasharray={spatial.motion === "drift" ? "4 4" : undefined}
           />
         ) : (
           <line
@@ -110,18 +124,30 @@ export default function OrbitVisualizer({ currentTime, spatial, playing }: Props
           R
         </text>
 
+        {/* Drift trail */}
+        {trailPoints.map((pt, i) => (
+          <circle
+            key={i}
+            cx={pt.x}
+            cy={pt.y}
+            r={pt.r}
+            opacity={pt.opacity}
+            className="fill-brand dark:fill-brand-soft"
+          />
+        ))}
+
         {/* Orbiting sound source */}
         {playing && (
           <circle
-            cx={dotX}
-            cy={dotY}
+            cx={dot.x}
+            cy={dot.y}
             r={11}
             className="fill-brand/20 dark:fill-brand-soft/20"
           />
         )}
         <circle
-          cx={dotX}
-          cy={dotY}
+          cx={dot.x}
+          cy={dot.y}
           r={6}
           className="fill-brand stroke-white dark:fill-brand-soft dark:stroke-ink-900"
           strokeWidth={2}
