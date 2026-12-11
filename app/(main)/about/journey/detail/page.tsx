@@ -3,7 +3,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import DetailContent from "@/components/about/journey/detail-journey/DetailContent";
 import { getTimelineCategories, getTimelineItems } from "@/lib/timeline-server";
 import { pageMetadata } from "@/lib/seo";
-import type { TimelineItemData } from "@/lib/timeline";
 
 export const metadata = pageMetadata.journeyDetail;
 
@@ -49,23 +48,9 @@ async function DetailJourneyContent({
     getTimelineCategories(),
   ]);
 
-  // Format baru: ?id=<cuid>
+  // Format: ?id=<cuid>
   const id = firstParam(params.id);
-  let item: TimelineItemData | null = id
-    ? (items.find((i) => i.id === id) ?? null)
-    : null;
-
-  // Format lama: ?tab=experience|education&item=<index> (index per tipe)
-  if (!item) {
-    const tab = firstParam(params.tab);
-    const indexParam = firstParam(params.item);
-    const index = indexParam ? Number.parseInt(indexParam, 10) : NaN;
-    if ((tab === "experience" || tab === "education") && Number.isInteger(index)) {
-      const type = tab === "education" ? "education" : "career";
-      const list = items.filter((i) => i.type === type);
-      item = list[index] ?? null;
-    }
-  }
+  const item = id ? (items.find((i) => i.id === id) ?? null) : null;
 
   const category = item
     ? (categories.find((c) => c.slug === item.type) ?? null)

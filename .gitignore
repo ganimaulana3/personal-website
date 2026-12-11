@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated prisma client
+/generated/
+
+# local upload fallback (dev only; production uses Vercel Blob)
+/public/uploads/
+
+# lighthouse reports
+lh-report.json
