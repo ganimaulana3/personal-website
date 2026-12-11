@@ -15,6 +15,15 @@ function SmoothScrollInner() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
+    // Di perangkat touch Lenis tidak memberi manfaat (smoothWheel hanya untuk
+    // mouse) tapi tetap menjalankan loop rAF dan ikut campur scroll sentuh —
+    // dimatikan di pointer kasar / viewport mobile untuk menghemat main-thread.
+    if (
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.innerWidth < 768
+    ) {
+      return;
+    }
 
     const lenis = new Lenis({
       duration: 1.1,
