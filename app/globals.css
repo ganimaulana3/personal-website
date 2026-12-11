@@ -459,3 +459,19 @@ body {
 .article-content th {
   @apply bg-slate-100 font-semibold text-slate-900 dark:bg-surface-2 dark:text-white;
 }
+
+/* BlurFade — pengganti animasi mount framer-motion. Jalan tanpa JS
+   sehingga konten (termasuk kandidat LCP) langsung ter-animasikan
+   begitu CSS diterapkan, bukan menunggu hidrasi. */
+@keyframes bf-fade-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--bf-tx, 0px), var(--bf-ty, 0px));
+    filter: blur(var(--bf-blur, 6px));
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0);
+    filter: blur(0);
+  }
+}
