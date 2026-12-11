@@ -16,7 +16,7 @@ import {
     Newspaper,
     FileText,
 } from "lucide-react";
-import { NavAbout, NavHome, NavProjects, NavSkills } from "@/components/CustomIcons";
+import { NavAbout, NavHome, NavProjects, NavSkills } from "@/components/icons/NavIcons";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "./I18nProvider";
 

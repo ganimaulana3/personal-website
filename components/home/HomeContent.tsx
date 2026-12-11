@@ -14,14 +14,13 @@ import {
   Briefcase,
   Send,
   UserRound,
-  Globe,
   type LucideIcon,
 } from "lucide-react";
 
 const ResumeSheet = dynamic(() => import("@/components/home/ResumeSheet"), {
   ssr: false,
 });
-import { Github, Linkedin, Instagram, Tiktok, Youtube, Discord } from "@/components/ShadcnIcons";
+import { linkIconNode } from "@/components/links/linkIcons";
 import ShiningStars from "@/components/ShiningStars";
 import ShootingStars from "@/components/ShootingStars";
 import TimelineCard from "@/components/TimelineCard";
@@ -45,15 +44,6 @@ const chipSlots = [
   "-left-14 top-1/3",
   "-right-14 top-2/3",
 ];
-
-const socialIcons: Record<string, typeof Github> = {
-  github: Github,
-  linkedin: Linkedin,
-  instagram: Instagram,
-  tiktok: Tiktok,
-  youtube: Youtube,
-  discord: Discord,
-};
 
 type ProfileData = Awaited<ReturnType<typeof getProfile>>;
 
@@ -146,7 +136,7 @@ export default function HomeContent({
   const socials = (profile?.socials ?? []).map((s) => ({
     label: s.platform,                                    // untuk aria-label
     href: s.url,
-    icon: socialIcons[(s.iconKey ?? s.platform).toLowerCase()] ?? Globe,
+    iconKey: (s.iconKey ?? s.platform).toLowerCase(),
   }));
 
   const [resumeOpen, setResumeOpen] = useState(false);
@@ -239,7 +229,7 @@ export default function HomeContent({
         {socials.length > 0 && (
         <BlurFade delay={0.08} className="max-md:mb-5 md:mb-6">
         <section className="flex items-center gap-3 !mb-5 md:justify-start">
-          {socials.map(({ label, href, icon: Icon }) => (
+          {socials.map(({ label, href, iconKey }) => (
             <a
               key={label}
               href={href}
@@ -248,7 +238,7 @@ export default function HomeContent({
               aria-label={label}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 text-slate-600 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand hover:text-brand dark:border-line dark:bg-surface-2 dark:text-mist dark:hover:border-brand dark:hover:text-brand-soft"
             >
-              <Icon size={18} />
+              {linkIconNode(iconKey, { size: 18 })}
             </a>
           ))}
         </section>

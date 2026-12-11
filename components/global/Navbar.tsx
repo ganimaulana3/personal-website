@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutGrid } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
-import { NavAbout, NavHome, NavProjects, NavSkills } from "@/components/CustomIcons";
+import { NavAbout, NavHome, NavProjects, NavSkills } from "@/components/icons/NavIcons";
 import { useI18n } from "./I18nProvider";
 
 type NavId = keyof Dictionary["nav"];

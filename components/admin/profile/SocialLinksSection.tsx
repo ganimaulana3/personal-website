@@ -2,14 +2,12 @@
 
 import * as React from "react";
 import {
-  Globe,
   GripVertical,
-  MessageCircle,
   Plus,
   Share2,
   Trash2,
 } from "lucide-react";
-import { Github, Instagram, Linkedin, Tiktok } from "@/components/ShadcnIcons";
+import { linkIconNode } from "@/components/links/linkIcons";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -35,40 +33,6 @@ import {
 interface SocialLinksSectionProps {
   socials: SocialLinkInput[];
   onChange: (next: SocialLinkInput[]) => void;
-}
-
-function PlatformIcon({ platform }: { platform: string }) {
-  switch (platform) {
-    case "github":
-      return <Github size={16} />;
-    case "linkedin":
-      return <Linkedin size={16} />;
-    case "instagram":
-      return <Instagram size={16} />;
-    case "tiktok":
-      return <Tiktok size={16} />;
-    case "youtube":
-      return (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width={16}
-          height={16}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
-          <path d="m10 15 5-3-5-3z" />
-        </svg>
-      );
-    case "discord":
-      return <MessageCircle className="size-4" />;
-    default:
-      return <Globe className="size-4" />;
-  }
 }
 
 export function SocialLinksSection({
@@ -205,7 +169,7 @@ export function SocialLinksSection({
                         {SOCIAL_PLATFORMS.map((p) => (
                           <SelectItem key={p.value} value={p.value}>
                             <span className="flex items-center gap-2">
-                              <PlatformIcon platform={p.value} />
+                              {linkIconNode(p.value, { size: 16 })}
                               <span>{p.label}</span>
                             </span>
                           </SelectItem>

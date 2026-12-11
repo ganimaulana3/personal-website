@@ -16,11 +16,12 @@ const ICONIFY_RESULT_LIMIT = 48;
 const ICONIFY_SEARCH_URL = "https://api.iconify.design/search";
 // Kumpulan icon Iconify yang monochrome (ikut warna teks / theme mode).
 const ICONIFY_PREFIXES =
-  "lucide,mdi,mdi-light,tabler,ph,solar,heroicons-outline,heroicons-solid,simple-icons,logos,fluent,ri,mingcute";
+  "lucide,devicon,devicon-plain,mdi,mdi-light,tabler,ph,solar,heroicons-outline,heroicons-solid,simple-icons,logos,fluent,ri,mingcute";
 
 function iconLabel(key: string) {
-  if (key.startsWith(ICONIFY_KEY_PREFIX)) return key.slice(ICONIFY_KEY_PREFIX.length);
-  return key.startsWith("devicon-") ? key.slice("devicon-".length) : key;
+  return key.startsWith(ICONIFY_KEY_PREFIX)
+    ? key.slice(ICONIFY_KEY_PREFIX.length)
+    : key;
 }
 
 export function SkillIconPicker({
@@ -206,8 +207,8 @@ export function SkillIconPicker({
       <p className="text-[11px] text-muted-foreground">
         {filtered.length >= RESULT_LIMIT
           ? `Menampilkan ${RESULT_LIMIT} icon pertama — persempit pencarian.`
-          : `${SKILL_ICON_KEYS.length} icon tersedia (custom + Devicon).`}
-        {" "}Iconify dicari online via api.iconify.design.
+          : `${SKILL_ICON_KEYS.length} icon populer ditampilkan.`}
+        {" "}Semua icon lain dicari online via api.iconify.design.
       </p>
     </div>
   );
