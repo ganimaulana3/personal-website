@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { BlurFade } from "@/components/magicui/blur-fade";
-import BackgroundFX from "./BackgroundFX";
+import BackgroundFX from "@/components/fx/BackgroundFX";
 
 const contactDetails = [
     {
@@ -148,7 +148,7 @@ export function ContactContent() {
     };
 
     return (
-        <BackgroundFX>
+        <BackgroundFX scene="contact">
             {/* Hero Section */}
             <BlurFade delay={0}>
             <section className="relative z-10 mx-auto max-w-6xl space-y-6 md:space-y-8">

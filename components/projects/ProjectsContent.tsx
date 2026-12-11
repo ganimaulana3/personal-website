@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import BackgroundFX from "./BackgroundFX";
+import BackgroundFX from "@/components/fx/BackgroundFX";
 import ProjectVideoModal from "./ProjectVideoModal";
 import { useI18n } from "@/components/global/I18nProvider";
 import { BlurFade } from "@/components/magicui/blur-fade";
@@ -128,7 +128,7 @@ export default function ProjectsContent({
         });
 
     return (
-        <BackgroundFX>
+        <BackgroundFX scene="projects">
             {/* Section Hero / Header */}
             <BlurFade delay={0}>
             <section className="relative z-10 mx-auto max-w-6xl space-y-6 md:space-y-8">

@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/components/global/I18nProvider";
 import { BlurFade } from "@/components/magicui/blur-fade";
-import BackgroundFX from "./BackgroundFX";
+import BackgroundFX from "@/components/fx/BackgroundFX";
 import { getLucideIcon } from "./lucideIconRegistry";
 import {
   getSkillIcon,
@@ -135,7 +135,7 @@ export default function SkillsContent({ data }: { data?: SkillsPageData }) {
     RING_CIRCUMFERENCE - (overallProficiency / 100) * RING_CIRCUMFERENCE;
 
   return (
-    <BackgroundFX>
+    <BackgroundFX scene="skills">
       <div className="relative z-10 mx-auto max-w-6xl space-y-6 md:space-y-8">
         {/* Hero Section */}
         <BlurFade delay={0}>

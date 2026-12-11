@@ -1,24 +1,8 @@
-"use client";
+type SceneProps = { className?: string };
 
-import React from "react";
-import { useTheme } from "../global/theme-provider";
-
-export default function BackgroundFX({
-    children,
-    className = "",
-}: {
-    children: React.ReactNode;
-    className?: string;
-}) {
-    const { theme } = useTheme();
-
-    if (theme !== "dark") {
-        return <>{children}</>;
-    }
-
-    return (
-        <>
-            <div
+export function ChatScene({ className = "" }: SceneProps) {
+  return (
+                <div
                 aria-hidden="true"
                 className={`pointer-events-none fixed inset-0 z-0 overflow-hidden bg-ink-950 ${className}`}
             >
@@ -281,7 +265,5 @@ export default function BackgroundFX({
 
                 <div className="absolute inset-0 bg-gradient-to-b from-ink-950/5 via-transparent to-ink-950/25" />
             </div>
-            {children}
-        </>
-    );
+  );
 }

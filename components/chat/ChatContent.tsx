@@ -15,7 +15,7 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
-import BackgroundFX from "./BackgroundFX";
+import BackgroundFX from "@/components/fx/BackgroundFX";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
 
@@ -295,7 +295,7 @@ export default function ChatContent() {
   const isWelcome = messages.length === 0;
 
   return (
-    <BackgroundFX>
+    <BackgroundFX scene="chat">
       <BlurFade delay={0}>
       <div className="relative z-10 mx-auto flex min-h-[calc(100dvh-10.5rem)] max-w-xl flex-col justify-between pb-2 md:min-h-[calc(100dvh-8.5rem)] md:pb-10">
         <AnimatePresence mode="wait">

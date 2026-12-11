@@ -1,18 +1,8 @@
-"use client";
+type SceneProps = { className?: string };
 
-import React from 'react';
-import { useTheme } from '../global/theme-provider';
-
-export default function BackgroundFX({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const { theme } = useTheme();
-
-  if (theme !== "dark") {
-    return <>{children}</>;
-  }
-
+export function SkillsScene({ className = "" }: SceneProps) {
   return (
-    <>
-      <div
+          <div
         aria-hidden="true"
         className={`pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#060E14] ${className}`}
       >
@@ -455,7 +445,5 @@ export default function BackgroundFX({ children, className = "" }: { children: R
         {/* Final vignette */}
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#060E14]/30" />
       </div>
-      {children}
-    </>
   );
 }

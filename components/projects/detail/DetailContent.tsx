@@ -22,7 +22,7 @@ import {
     GitCommitHorizontal,
     ArrowRight,
 } from "lucide-react";
-import BackgroundFX from "./BackgroundFX";
+import BackgroundFX from "@/components/fx/BackgroundFX";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { useI18n } from "@/components/global/I18nProvider";
 import { getProjectVideo } from "@/lib/project-video";
@@ -228,7 +228,7 @@ export default function DetailContent({ project }: { project: ProjectDetail }) {
 
     return (
         <>
-            <BackgroundFX>
+            <BackgroundFX scene="project-detail">
                 <div className="relative space-y-8">
 
                     {/* ── 1. HERO MOCKUP CAROUSEL ───────────────────────────────── */}
