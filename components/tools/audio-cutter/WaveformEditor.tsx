@@ -57,6 +57,10 @@ export default function WaveformEditor({
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<DragState | null>(null);
+  /** klik-tanpa-gerak di dalam region → seek, bukan drag */
+  const clickRef = useRef<{ sec: number; x: number; moved: boolean } | null>(
+    null
+  );
   const [size, setSize] = useState({ w: 0, h: height });
   /** null = fit seluruh lagu */
   const [ppsState, setPpsState] = useState<number | null>(null);
@@ -282,6 +286,8 @@ export default function WaveformEditor({
         origStart: selectionStart,
         origEnd: selectionEnd,
       };
+      clickRef.current =
+        mode === "move" ? { sec, x: e.clientX, moved: false } : null;
       if (mode !== "move") setLastHandle(mode);
       canvas.setPointerCapture(e.pointerId);
       e.preventDefault();
@@ -291,6 +297,8 @@ export default function WaveformEditor({
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
+      const click = clickRef.current;
+      if (click && Math.abs(e.clientX - click.x) > 4) click.moved = true;
       const drag = dragRef.current;
       if (!drag || duration <= 0) return;
       const sec = secFromClientX(e.clientX);
@@ -326,10 +334,15 @@ export default function WaveformEditor({
 
   const handlePointerUp = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
+      // Klik di dalam region tanpa gerakan berarti seek playhead
+      if (clickRef.current && !clickRef.current.moved) {
+        onSeek(clickRef.current.sec);
+      }
+      clickRef.current = null;
       dragRef.current = null;
       e.currentTarget.releasePointerCapture(e.pointerId);
     },
-    []
+    [onSeek]
   );
 
   const handleWheel = useCallback(

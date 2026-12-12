@@ -97,14 +97,16 @@ export default function CutterTool() {
     const tick = () => {
       const ctx = getAudioContext();
       const { start, end } = selRef.current;
-      const dur = Math.max(0.001, end - start);
+      const loopDur = Math.max(0.001, end - start);
       const elapsed = ctx.currentTime - ctxTimeRef.current;
-      let pos: number;
-      if (loopRef.current) {
-        pos = start + (((offsetRef.current - start + elapsed) % dur) + dur) % dur;
-      } else {
-        pos = Math.min(end, offsetRef.current + elapsed);
+      let pos = offsetRef.current + elapsed;
+      // Loop hanya wrap saat playhead melewati loopEnd — offset di luar
+      // region (audition) tetap diputar linear sampai masuk region.
+      if (loopRef.current && offsetRef.current <= end && pos >= end) {
+        pos = start + (((pos - end) % loopDur) + loopDur) % loopDur;
       }
+      const dur = trackRef.current?.duration;
+      if (dur) pos = Math.min(pos, dur);
       setPlayheadSec(pos);
       rafId = requestAnimationFrame(tick);
     };
@@ -178,8 +180,9 @@ export default function CutterTool() {
       if (!current || !gain) return;
       const ctx = getAudioContext();
       const { start, end } = selRef.current;
-      const dur = Math.max(0.001, end - start);
-      const offset = Math.min(Math.max(offsetSec, start), end - 0.001);
+      // Offset boleh di mana pun dalam buffer — klik waveform untuk
+      // audition titik tertentu, bukan hanya di dalam region.
+      const offset = Math.min(Math.max(offsetSec, 0), current.duration - 0.001);
 
       stopSource();
       const src = ctx.createBufferSource();
@@ -202,7 +205,11 @@ export default function CutterTool() {
       if (loopRef.current) {
         src.start(0, offset);
       } else {
-        src.start(0, offset, dur - (offset - start));
+        // Non-loop: berhenti di akhir region bila mulai di dalamnya,
+        // atau di akhir buffer bila audition di luar region.
+        const inRegion = offset >= start && offset < end;
+        const stopAt = inRegion ? end : current.duration;
+        src.start(0, offset, Math.max(0.001, stopAt - offset));
       }
       sourceRef.current = src;
       ctxTimeRef.current = ctx.currentTime;
@@ -233,9 +240,8 @@ export default function CutterTool() {
     (sec: number) => {
       setPlayheadSec(sec);
       if (playing) {
-        // Seek di dalam region → restart dari posisi baru (clamped)
-        const { start, end } = selRef.current;
-        startPlayback(Math.min(Math.max(sec, start), end - 0.001));
+        // Lompat audio ke detik yang diklik (di-clamp ke durasi buffer)
+        startPlayback(sec);
       }
     },
     [playing, startPlayback]
