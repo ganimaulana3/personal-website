@@ -22,6 +22,8 @@ interface Props {
   /** 0..1.5 — volume monitor preview (tidak mempengaruhi export) */
   volume: number;
   onVolumeChange: (volume: number) => void;
+  /** false = sembunyikan seekbar (mis. cutter yang seek-nya di waveform) */
+  showSeek?: boolean;
 }
 
 function formatTime(sec: number): string {
@@ -42,6 +44,7 @@ export default function TransportBar({
   onSeek,
   volume,
   onVolumeChange,
+  showSeek = true,
 }: Props) {
   const { dict } = useI18n();
   const t = dict.tools.transport;
@@ -101,7 +104,7 @@ export default function TransportBar({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Seekbar */}
+      {showSeek && (
       <div className="flex items-center gap-3">
         <span className="w-10 text-right text-[11px] tabular-nums text-slate-500 dark:text-mist/70">
           {formatTime(currentSec)}
@@ -134,6 +137,7 @@ export default function TransportBar({
           {formatTime(durationSec)}
         </span>
       </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={onTogglePlay} disabled={rendering}>

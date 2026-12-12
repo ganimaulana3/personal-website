@@ -220,6 +220,7 @@ export const idDictionary = {
             insights: { label: "Insights" },
             slowedReverb: { label: "Slowed + Reverb" },
             eightDAudio: { label: "8D Audio" },
+            audioCutter: { label: "Audio Cutter" },
         },
     },
     assets: {
@@ -422,6 +423,67 @@ export const idDictionary = {
             ],
             relatedToolEyebrow: "Tool Audio Lainnya",
             relatedToolTitle: "Coba Alat Slowed + Reverb",
+            privacyNote: "100% Aman & Privat: Semua proses dilakukan langsung di perangkatmu tanpa mengunggah file ke server.",
+        },
+    },
+    toolsAudioCutter: {
+        eyebrow: "Editor Audio",
+        title: "Audio Cutter",
+        subtitle: "Potong bagian lagu apa pun langsung di browser. Tandai area di waveform, pratinjau real-time, lalu unduh hasilnya — 100% lokal tanpa unggah ke server.",
+        longDurationWarning: "Durasi audio lebih dari 6 menit — proses export mungkin membutuhkan waktu lebih lama dan memori lebih besar.",
+        regionBadge: "Potongan",
+        editor: {
+            ariaLabel: "Editor waveform untuk memilih area potongan audio",
+            waveformLabel: "Waveform",
+            dragHint: "Seret handle untuk atur area potongan • klik waveform untuk memindahkan playhead • scroll untuk navigasi",
+            dragHintPlaying: "Seret handle untuk mengubah area secara live • Ctrl+scroll untuk zoom",
+            zoomIn: "Perbesar",
+            zoomOut: "Perkecil",
+            fitView: "Tampilkan seluruh lagu",
+        },
+        controls: {
+            start: "Mulai",
+            end: "Selesai",
+            length: "Durasi",
+            loop: "Ulangi preview",
+        },
+        seo: {
+            howTitle: "Cara Pakai",
+            steps: [
+                {
+                    title: "Pilih Audio",
+                    description: "Unggah file lagu (MP3, WAV, AAC, OGG, atau FLAC) langsung dari perangkatmu.",
+                },
+                {
+                    title: "Tandai Area Potongan",
+                    description: "Seret handle di waveform atau ketik waktu mulai/selesai secara presisi, lalu zoom untuk detail.",
+                },
+                {
+                    title: "Pratinjau & Unduh",
+                    description: "Dengarkan potongan secara berulang (loop), lalu unduh hasilnya dalam format WAV.",
+                },
+            ],
+            faqTitle: "Pertanyaan Umum (FAQ)",
+            faq: [
+                {
+                    q: "Format file apa yang didukung?",
+                    a: "MP3, WAV, AAC, OGG, dan FLAC hingga maksimal 100 MB. Hasil unduhan berformat WAV PCM 16-bit.",
+                },
+                {
+                    q: "Apakah file lagu saya diunggah ke server?",
+                    a: "Tidak sama sekali. Pemotongan audio berjalan 100% di browser perangkatmu — file tidak pernah dikirim ke server mana pun.",
+                },
+                {
+                    q: "Bisakah memotong beberapa bagian sekaligus?",
+                    a: "Di versi ini kamu bisa memotong satu area per proses — cukup ulangi untuk bagian lain. Fitur multi-potong sedang dalam pengembangan.",
+                },
+                {
+                    q: "Kenapa hasilnya WAV dan bukan MP3?",
+                    a: "WAV dipilih agar kualitas potongan tetap maksimal tanpa kompresi ulang. Dukungan ekspor MP3 direncanakan pada pembaruan berikutnya.",
+                },
+            ],
+            relatedToolEyebrow: "Tool Audio Lainnya",
+            relatedToolTitle: "Coba Alat 8D Audio",
             privacyNote: "100% Aman & Privat: Semua proses dilakukan langsung di perangkatmu tanpa mengunggah file ke server.",
         },
     },

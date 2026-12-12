@@ -220,6 +220,7 @@ export const jpDictionary = {
             insights: { label: "インサイト" },
             slowedReverb: { label: "スロウド＋リバーブ" },
             eightDAudio: { label: "8Dオーディオ" },
+            audioCutter: { label: "オーディオカッター" },
         },
     },
     assets: {
@@ -422,6 +423,67 @@ export const jpDictionary = {
             ],
             relatedToolEyebrow: "その他のオーディオツール",
             relatedToolTitle: "スロウド＋リバーブツールを試す",
+            privacyNote: "プライバシー保護：処理は100%ブラウザ内で完結し、サーバーへのアップロードは行われません。",
+        },
+    },
+    toolsAudioCutter: {
+        eyebrow: "オーディオエディター",
+        title: "オーディオカッター",
+        subtitle: "ブラウザ上で楽曲をそのままトリミング。波形上で範囲を指定し、リアルタイム試聴してからダウンロード — アップロード不要の完全ローカル処理。",
+        longDurationWarning: "6分以上のオーディオです。書き出しに時間がかかり、メモリ消費が増える場合があります。",
+        regionBadge: "クリップ",
+        editor: {
+            ariaLabel: "オーディオ切り取り範囲を選択する波形エディター",
+            waveformLabel: "波形",
+            dragHint: "ハンドルをドラッグして切り取り範囲を調整 • 波形クリックで再生位置を移動 • スクロールで移動",
+            dragHintPlaying: "ハンドルをドラッグして範囲をリアルタイム調整 • Ctrl+スクロールでズーム",
+            zoomIn: "ズームイン",
+            zoomOut: "ズームアウト",
+            fitView: "曲全体を表示",
+        },
+        controls: {
+            start: "開始",
+            end: "終了",
+            length: "長さ",
+            loop: "プレビューをループ",
+        },
+        seo: {
+            howTitle: "使い方",
+            steps: [
+                {
+                    title: "音声を選択",
+                    description: "お使いの端末からMP3・WAV・AAC・OGG・FLACファイルを読み込みます。",
+                },
+                {
+                    title: "切り取り範囲を指定",
+                    description: "波形のハンドルをドラッグするか、開始・終了時刻を正確に入力します。ズームで細部を確認できます。",
+                },
+                {
+                    title: "試聴して保存",
+                    description: "ループで試聴し、WAV形式でダウンロードします。",
+                },
+            ],
+            faqTitle: "よくある質問（FAQ）",
+            faq: [
+                {
+                    q: "対応しているファイル形式は？",
+                    a: "MP3、WAV、AAC、OGG、FLAC（最大100MB）に対応し、16-bit PCM WAVでダウンロードできます。",
+                },
+                {
+                    q: "音声ファイルはサーバーにアップロードされますか？",
+                    a: "いいえ。カット処理は100%ブラウザ内でローカルに行われ、ファイルがサーバーに送信されることはありません。",
+                },
+                {
+                    q: "複数箇所を一度にカットできますか？",
+                    a: "現バージョンでは1回につき1範囲です。他の部分は繰り返し操作してください。複数カット機能は開発中です。",
+                },
+                {
+                    q: "なぜ出力はMP3ではなくWAVなのですか？",
+                    a: "WAVは再圧縮なしでカット結果をロスレスに保つためです。MP3書き出しは今後のアップデートで対応予定です。",
+                },
+            ],
+            relatedToolEyebrow: "その他のオーディオツール",
+            relatedToolTitle: "8Dオーディオツールを試す",
             privacyNote: "プライバシー保護：処理は100%ブラウザ内で完結し、サーバーへのアップロードは行われません。",
         },
     },

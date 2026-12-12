@@ -19,6 +19,7 @@ const STATIC_ROUTES: Array<{
   { path: "/assets", priority: 0.7 },
   { path: "/tools/slowed-reverb", priority: 0.7 },
   { path: "/tools/8d-audio", priority: 0.7 },
+  { path: "/tools/audio-cutter", priority: 0.7 },
   { path: "/links", priority: 0.6 },
   { path: "/contact", priority: 0.6 },
   { path: "/privacy", priority: 0.3 },

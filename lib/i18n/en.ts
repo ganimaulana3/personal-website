@@ -220,6 +220,7 @@ export const enDictionary = {
             insights: { label: "Insights" },
             slowedReverb: { label: "Slowed + Reverb" },
             eightDAudio: { label: "8D Audio" },
+            audioCutter: { label: "Audio Cutter" },
         },
     },
     assets: {
@@ -422,6 +423,67 @@ export const enDictionary = {
             ],
             relatedToolEyebrow: "More Audio Tools",
             relatedToolTitle: "Try Slowed + Reverb Generator",
+            privacyNote: "100% Private: All audio is processed locally in your browser with zero server uploads.",
+        },
+    },
+    toolsAudioCutter: {
+        eyebrow: "Audio Editor",
+        title: "Audio Cutter",
+        subtitle: "Trim any track right in your browser. Mark a region on the waveform, preview it in real time, then download the clip — 100% local with zero uploads.",
+        longDurationWarning: "Track is longer than 6 minutes — exporting may take longer and use more memory.",
+        regionBadge: "Clip",
+        editor: {
+            ariaLabel: "Waveform editor for selecting an audio cut region",
+            waveformLabel: "Waveform",
+            dragHint: "Drag handles to adjust the cut region • click the waveform to move the playhead • scroll to navigate",
+            dragHintPlaying: "Drag handles to adjust the region live • Ctrl+scroll to zoom",
+            zoomIn: "Zoom in",
+            zoomOut: "Zoom out",
+            fitView: "Fit entire track",
+        },
+        controls: {
+            start: "Start",
+            end: "End",
+            length: "Length",
+            loop: "Loop preview",
+        },
+        seo: {
+            howTitle: "How to Use",
+            steps: [
+                {
+                    title: "Choose Audio",
+                    description: "Drop an MP3, WAV, AAC, OGG, or FLAC track directly from your device.",
+                },
+                {
+                    title: "Mark the Cut Region",
+                    description: "Drag the waveform handles or type precise start/end times, then zoom in for detail.",
+                },
+                {
+                    title: "Preview & Download",
+                    description: "Listen to the clip on loop, then download the result as a WAV file.",
+                },
+            ],
+            faqTitle: "Frequently Asked Questions",
+            faq: [
+                {
+                    q: "What file formats are supported?",
+                    a: "MP3, WAV, AAC, OGG, and FLAC up to 100 MB. Downloads are 16-bit PCM WAV.",
+                },
+                {
+                    q: "Are my audio files uploaded to a server?",
+                    a: "Not at all. Cutting runs 100% locally in your browser — files are never sent to any server.",
+                },
+                {
+                    q: "Can I cut multiple sections at once?",
+                    a: "This version cuts one region per pass — simply repeat for other parts. Multi-cut support is in the works.",
+                },
+                {
+                    q: "Why is the output WAV instead of MP3?",
+                    a: "WAV keeps the cut lossless without recompression. MP3 export is planned for a future update.",
+                },
+            ],
+            relatedToolEyebrow: "More Audio Tools",
+            relatedToolTitle: "Try the 8D Audio Tool",
             privacyNote: "100% Private: All audio is processed locally in your browser with zero server uploads.",
         },
     },

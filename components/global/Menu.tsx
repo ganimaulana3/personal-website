@@ -13,6 +13,7 @@ import {
     Route,
     AudioWaveform,
     Orbit,
+    Scissors,
     Newspaper,
     FileText,
 } from "lucide-react";
@@ -72,6 +73,7 @@ export default function Menu() {
                 { href: "/assets", icon: ShoppingBag, label: m.items.shop.label },
                 { href: "/tools/slowed-reverb", icon: AudioWaveform, label: m.items.slowedReverb.label },
                 { href: "/tools/8d-audio", icon: Orbit, label: m.items.eightDAudio.label },
+                { href: "/tools/audio-cutter", icon: Scissors, label: m.items.audioCutter.label },
             ],
         },
     ];

@@ -127,6 +127,10 @@ export const pageMetadata = {
     "Alat 8D Audio",
     "Konverter 8D audio gratis di browser — buat efek suara berputar mengelilingi kepala (HRTF binaural & speaker pan), reverb, dan EQ tanpa upload ke server."
   ),
+  toolsAudioCutter: createPageMetadata(
+    "Alat Audio Cutter",
+    "Pemotong audio gratis di browser — tandai area di waveform, pratinjau real-time, dan unduh potongan lagu dalam WAV tanpa upload ke server."
+  ),
   articles: createPageMetadata(
     "Artikel & Catatan",
     "Artikel, tutorial pengembangan web, studi kasus proyek, dan panduan teknis oleh Gani Maulana."
