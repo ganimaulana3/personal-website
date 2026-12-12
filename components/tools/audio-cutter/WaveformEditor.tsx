@@ -328,8 +328,23 @@ export default function WaveformEditor({
         );
         onSelectionChange(next.start, next.end);
       }
+
+      // Auto-scroll: jaga posisi drag tetap terlihat di viewport
+      setScrollSec((s) => {
+        const margin = viewDur * 0.08;
+        if (sec < s + margin || sec > s + viewDur - margin) {
+          return Math.min(Math.max(0, sec - viewDur * 0.5), maxScroll);
+        }
+        return s;
+      });
     },
-    [duration, secFromClientX, onSelectionChange]
+    [
+      duration,
+      secFromClientX,
+      onSelectionChange,
+      viewDur,
+      maxScroll,
+    ]
   );
 
   const handlePointerUp = useCallback(
@@ -387,6 +402,7 @@ export default function WaveformEditor({
       } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
         const delta = (e.key === "ArrowLeft" ? -step : step);
+        let edgeSec: number;
         if (lastHandle === "start") {
           const next = clampSelection(
             selectionStart + delta,
@@ -394,6 +410,7 @@ export default function WaveformEditor({
             duration
           );
           onSelectionChange(next.start, next.end);
+          edgeSec = next.start;
         } else {
           const next = clampSelection(
             selectionStart,
@@ -401,7 +418,16 @@ export default function WaveformEditor({
             duration
           );
           onSelectionChange(next.start, next.end);
+          edgeSec = next.end;
         }
+        // Auto-scroll mengikuti handle yang digeser keyboard
+        setScrollSec((s) => {
+          const margin = viewDur * 0.08;
+          if (edgeSec < s + margin || edgeSec > s + viewDur - margin) {
+            return Math.min(Math.max(0, edgeSec - viewDur * 0.5), maxScroll);
+          }
+          return s;
+        });
       }
     },
     [
@@ -411,17 +437,45 @@ export default function WaveformEditor({
       selectionEnd,
       lastHandle,
       onSelectionChange,
+      viewDur,
+      maxScroll,
     ]
   );
 
   const zoomBy = useCallback(
     (factor: number) => {
-      setPpsState((prev) => {
-        const cur = prev ?? fitPps;
-        return Math.min(MAX_PPS, Math.max(fitPps, cur * factor));
-      });
+      // Hitung dari pps efektif (bukan ppsState mentah) agar tidak
+      // melompat setelah resize mengubah fitPps.
+      const cur = Math.min(MAX_PPS, Math.max(fitPps, ppsState ?? fitPps));
+      const next = Math.min(MAX_PPS, Math.max(fitPps, cur * factor));
+      setPpsState(next);
+
+      // Jaga anchor tetap di posisi layar yang sama: utamakan playhead
+      // bila sedang terlihat, fallback ke tengah region.
+      const anchor =
+        playheadSec >= scrollSec && playheadSec <= scrollSec + viewDur
+          ? playheadSec
+          : (selectionStart + selectionEnd) / 2;
+      const rel = viewDur > 0 ? (anchor - scrollSec) / viewDur : 0.5;
+      const newViewDur = size.w / next;
+      setScrollSec(
+        Math.min(
+          Math.max(0, anchor - rel * newViewDur),
+          Math.max(0, duration - newViewDur)
+        )
+      );
     },
-    [fitPps]
+    [
+      fitPps,
+      ppsState,
+      size.w,
+      scrollSec,
+      viewDur,
+      playheadSec,
+      selectionStart,
+      selectionEnd,
+      duration,
+    ]
   );
 
   return (
