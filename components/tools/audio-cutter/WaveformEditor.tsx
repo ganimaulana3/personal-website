@@ -88,18 +88,42 @@ export default function WaveformEditor({
   const viewDur = size.w / pps;
   const maxScroll = Math.max(0, duration - viewDur);
 
+  /** Bila seluruh region keluar viewport, kembalikan ke tengah region */
+  const keepSelectionVisible = useCallback(
+    (s: number, vd: number) => {
+      const viewEnd = s + vd;
+      if (selectionEnd < s || selectionStart > viewEnd) {
+        const selC = (selectionStart + selectionEnd) / 2;
+        return Math.min(
+          Math.max(0, selC - vd / 2),
+          Math.max(0, duration - vd)
+        );
+      }
+      return s;
+    },
+    [selectionStart, selectionEnd, duration]
+  );
+
   // Nilai terbaru untuk loop rAF di bawah (hindari dependency churn)
   const maxScrollRef = useRef(maxScroll);
   const viewDurRef = useRef(viewDur);
   const playheadRef = useRef(playheadSec);
+  const selStartRef = useRef(selectionStart);
+  const selEndRef = useRef(selectionEnd);
+  const playingRef = useRef(playing);
   useEffect(() => {
     maxScrollRef.current = maxScroll;
     viewDurRef.current = viewDur;
     playheadRef.current = playheadSec;
+    selStartRef.current = selectionStart;
+    selEndRef.current = selectionEnd;
+    playingRef.current = playing;
   });
 
   // Clamp scroll ke range valid + follow playhead saat keluar viewport.
   // Dijalankan di rAF (bukan sinkron di effect body) agar tidak cascading render.
+  // Follow hanya aktif bila playhead dekat region — audition di luar
+  // selection tidak menyeret viewport sehingga handle tetap terlihat.
   useEffect(() => {
     let raf = 0;
     const tick = () => {
@@ -109,9 +133,15 @@ export default function WaveformEditor({
         const vd = viewDurRef.current;
         const ph = playheadRef.current;
         if (vd <= 0) return clamped;
+        const rs = selStartRef.current;
+        const re = selEndRef.current;
+        const regionPad = vd * 0.15;
+        const nearRegion = ph >= rs - regionPad && ph <= re + regionPad;
         const lo = clamped + vd * EDGE_MARGIN;
         const hi = clamped + vd * (1 - EDGE_MARGIN);
-        if (ph < lo || ph > hi) {
+        // Hanya follow saat playing DAN playhead dekat region —
+        // scroll manual saat paused tidak pernah ditarik balik.
+        if (playingRef.current && nearRegion && (ph < lo || ph > hi)) {
           return Math.min(Math.max(0, ph - vd / 2), maxS);
         }
         return clamped;
@@ -372,19 +402,26 @@ export default function WaveformEditor({
         );
         setPpsState(next);
         const newViewDur = size.w / next;
-        setScrollSec(
-          Math.min(
-            Math.max(0, sec - (e.clientX / size.w) * newViewDur),
-            Math.max(0, duration - newViewDur)
-          )
+        const anchored = Math.min(
+          Math.max(0, sec - (e.clientX / size.w) * newViewDur),
+          Math.max(0, duration - newViewDur)
         );
+        setScrollSec(keepSelectionVisible(anchored, newViewDur));
       } else {
         // scroll horizontal
         const deltaSec = (e.deltaY + e.deltaX) / pps;
         setScrollSec((s) => Math.min(Math.max(0, s + deltaSec), maxScroll));
       }
     },
-    [duration, size.w, pps, fitPps, maxScroll, secFromClientX]
+    [
+      duration,
+      size.w,
+      pps,
+      fitPps,
+      maxScroll,
+      secFromClientX,
+      keepSelectionVisible,
+    ]
   );
 
   const handleKeyDown = useCallback(
@@ -458,12 +495,11 @@ export default function WaveformEditor({
           : (selectionStart + selectionEnd) / 2;
       const rel = viewDur > 0 ? (anchor - scrollSec) / viewDur : 0.5;
       const newViewDur = size.w / next;
-      setScrollSec(
-        Math.min(
-          Math.max(0, anchor - rel * newViewDur),
-          Math.max(0, duration - newViewDur)
-        )
+      const anchored = Math.min(
+        Math.max(0, anchor - rel * newViewDur),
+        Math.max(0, duration - newViewDur)
       );
+      setScrollSec(keepSelectionVisible(anchored, newViewDur));
     },
     [
       fitPps,
@@ -475,6 +511,7 @@ export default function WaveformEditor({
       selectionStart,
       selectionEnd,
       duration,
+      keepSelectionVisible,
     ]
   );
 
