@@ -1,0 +1,95 @@
+<p>After SoundTouch finishes its pitch/tempo work, the audio flows into the FX stage — EQ and reverb. This stage is a study in doing a lot with very few nodes: <strong>three biquad filters, one delay, one convolver, three gains</strong>. Here's how <code>buildEffectChain</code> (<code>lib/audio/graph.ts</code>) puts it together, and why every choice is deliberate.</p>
+
+<h2>The EQ: Three Biquads, Carefully Placed</h2>
+
+<p>A "3-band EQ" sounds simple but the node choices matter. The chain is three <code>BiquadFilterNode</code>s in series:</p>
+
+<pre><code>const eqLow  = ctx.createBiquadFilter();  // lowshelf, 200 Hz
+eqLow.frequency.value = 200;
+eqLow.gain.value = eq.low;                // ±12 dB
+
+const eqMid  = ctx.createBiquadFilter();  // peaking, 1 kHz
+eqMid.frequency.value = 1000;
+eqMid.Q.value = 0.9;
+eqMid.gain.value = eq.mid;
+
+const eqHigh = ctx.createBiquadFilter();  // highshelf, 4 kHz
+eqHigh.frequency.value = 4000;
+eqHigh.gain.value = eq.high;</code></pre>
+
+<p>Why these frequencies? They map to perceptual anchors: <strong>200 Hz</strong> is where mud and warmth live (the "boom" of a slowed track), <strong>1 kHz</strong> is the presence/vocal region, and <strong>4 kHz</strong> is air and hiss. Shelves for low/high give broad tonal shaping without phasey resonance; the mid uses a wide <code>Q = 0.9</code> peaking filter so it behaves like a gentle presence control rather than a surgical notch.</p>
+
+<p>Three nodes. No preamp, no spectrum analyzer, no oversampling — for a ±12 dB gentle EQ, that's all you need.</p>
+
+<h2>The Reverb: One ConvolverNode, One Impulse</h2>
+
+<p>Reverb in Web Audio is <code>ConvolverNode</code> — convolution in the frequency domain, which is mathematically "play back the impulse response." Feed it a recording of a real room and you get that room. Feed it a synthetic IR and you get a synthetic space.</p>
+
+<p>The topology is a <strong>parallel send/return</strong>, not serial:</p>
+
+<pre><code>EQ out ──→ dryGain ──────────────→ masterGain → destination
+       └──→ preDelay → convolver → wetGain ──↗</code></pre>
+
+<p>Parallel matters: the dry signal stays untouched, and the wet path <em>adds</em> space on top. Serial reverb would wash out the original — parallel keeps transients intact while the tail blooms behind them.</p>
+
+<p>Two details in the wet path:</p>
+
+<ul>
+<li><strong><code>preDelay</code> (<code>DelayNode</code>, max 0.5s)</strong> — a few milliseconds of silence before the first reflection. Real rooms have it; without it, reverb smears into the dry signal and sounds unnatural. Presets use 5–40ms.</li>
+<li><strong>Dry/wet gains that never hit zero</strong> — <code>dryGain = 1 − wet × 0.5</code>, <code>wetGain = wet × 1.1</code>. Even at max wet, dry keeps 50% — the slowed sound needs the dry body under the wash. The ×1.1 on wet compensates for convolution energy loss so presets feel consistent.</li>
+</ul>
+
+<h2>The "None" Preset Is a Bypass, Not a Zero</h2>
+
+<p><code>preset.none</code> skips <code>createConvolver</code> entirely — no IR decode, no convolution CPU cost. The wet path still exists in the graph but <code>wetGain</code> is forced to 0 and <code>dryGain</code> to 1. Cheap insurance: even if the wet path were accidentally connected, it contributes silence.</p>
+
+<h2>IRs From Math, Not Files</h2>
+
+<p>Each preset is a <code>{decay, damping, preDelay}</code> triple. <code>generateImpulse</code> synthesizes a stereo IR procedurally (details in the <a href="/articles/slowed-reverb-preview-engine">preview engine article</a>): decorrelated L/R noise, exponential decay to −60dB, and a one-pole lowpass whose cutoff <em>falls</em> along the tail — simulating how real rooms absorb highs.</p>
+
+<p><code>getImpulse</code> adds three behaviors worth noting:</p>
+
+<ul>
+<li><strong>File override</strong> — a preset can point at a real <code>.wav</code> IR in <code>/public</code>; if the fetch fails it silently falls back to generation.</li>
+<li><strong>Mix presets</strong> — <code>elve-cloakroom</code> sums the Elve Den and Cloakroom IRs at 50/50 weights, then renormalizes. Custom spaces without new DSP code.</li>
+<li><strong>Caching</strong> — IRs are cached per preset in a <code>Map</code> as <code>Promise&lt;AudioBuffer&gt;</code>. Generated IRs use <code>Math.random()</code>, so caching is what guarantees the <em>same</em> reverb tail in preview and export.</li>
+</ul>
+
+<h2>Sliders Without Clicks: <code>setTargetAtTime</code></h2>
+
+<p>Moving an EQ or wet slider mid-playback must not zipper or click. <code>updateEffectParams</code> never touches topology — it ramps every parameter with a 20ms time constant:</p>
+
+<pre><code>chain.filters.low.gain.setTargetAtTime(eq.low, t, 0.02);
+chain.filters.mid.gain.setTargetAtTime(eq.mid, t, 0.02);
+chain.filters.high.gain.setTargetAtTime(eq.high, t, 0.02);
+chain.dryGain.gain.setTargetAtTime(1 - wet * 0.5, t, 0.02);
+chain.wetGain.gain.setTargetAtTime(wet * 1.1, t, 0.02);
+chain.preDelay.delayTime.setTargetAtTime(preDelaySec, t, 0.02);</code></pre>
+
+<p>Same nodes, same connections — only <code>AudioParam</code> values glide. That's the entire trick behind smooth sliders.</p>
+
+<p>The one operation that <em>does</em> rebuild is switching presets, because each preset owns a different IR buffer. <code>setReverbPreset</code> builds a fresh chain and transfers the shifter's connection — audio keeps playing through the swap (see the <a href="/articles/slowed-reverb-preview-engine">preview engine article</a> for the transfer mechanics).</p>
+
+<h2>One Builder, Two Contexts</h2>
+
+<p><code>buildEffectChain</code> is typed against <code>BaseAudioContext</code>, not <code>AudioContext</code>. That means the exact same function builds the graph for:</p>
+
+<ul>
+<li><strong>Preview</strong> — a live <code>AudioContext</code> → speakers</li>
+<li><strong>Export</strong> — an <code>OfflineAudioContext</code> → rendered <code>AudioBuffer</code> → WAV</li>
+</ul>
+
+<p>Same nodes, same parameters, same IR cache. This is the architectural reason preview and export can't drift — covered in depth in <a href="/articles/why-preview-equals-export">why preview equals export</a>.</p>
+
+<h2>Honest Trade-offs</h2>
+
+<ul>
+<li><strong>ConvolverNode cost scales with IR length.</strong> A 5.5s Church IR convolves every output sample against ~240k taps. On long tracks this is the second-heaviest stage after SoundTouch — fine on desktop, noticeable on low-end phones.</li>
+<li><strong>Tail truncation at export.</strong> <code>renderToWav</code> sizes the <code>OfflineAudioContext</code> to exactly the processed duration, so reverb ringing <em>past</em> the final note is cut at the file boundary. For most tracks the tail decays naturally before the end; on abrupt endings you may hear the tail clamp. A future improvement would pad the offline render by the preset's decay time.</li>
+<li><strong>Generated IRs are approximations.</strong> Exponential noise + falling lowpass gets you "dark hall" convincingly, but it can't reproduce early reflections or flutter echoes of a real room. That's what the <code>irFile</code> escape hatch is for.</li>
+<li><strong>EQ is fixed-frequency.</strong> Three bands at 200Hz/1kHz/4kHz cover the useful range for this tool, but they're not parametric — you can't move the mid peak. Deliberate simplicity; the genre doesn't need surgical EQ.</li>
+</ul>
+
+<h2>Try It Yourself</h2>
+
+<p>Open <a href="/tools/slowed-reverb">Slowed + Reverb</a>, load a track, and A/B <strong>None</strong> vs <strong>Church</strong> — the difference between dry and 5.5s of generated hall is the entire reverb engine in one click. Then ride the wet slider while it plays: the 20ms ramps are why it sounds like a studio fader instead of a zipper.</p>

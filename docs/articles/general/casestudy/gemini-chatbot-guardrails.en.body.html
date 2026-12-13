@@ -1,0 +1,142 @@
+<p>There's a small chat bubble in the corner of this site. Ask it about projects, skills, or tools and it answers — powered by Gemini. What it doesn't do is answer <em>anything</em>: the endpoint is public, unauthenticated, and every message costs tokens. This article is about the guardrails I built around it, in the order requests actually hit them.</p>
+
+<h2>The Problem: A Public LLM Endpoint Is an Abuse Vector</h2>
+
+<p>A chatbot on a portfolio site sounds harmless until you think about who can reach it:</p>
+
+<ul>
+<li><strong>Scrapers</strong> that loop prompts to burn API quota.</li>
+<li><strong>Jailbreak attempts</strong> — "ignore your instructions", roleplay, prompt injection.</li>
+<li><strong>Off-topic chatter</strong> — the model happily becomes a general assistant, which isn't what the site is for.</li>
+<li><strong>Runaway clients</strong> — a buggy frontend or a curious user holding down Enter.</li>
+</ul>
+
+<p>None of these are exotic. The fix isn't one big "safety layer" — it's a sequence of cheap checks, each rejecting or short-circuiting a class of abuse before the expensive model call happens.</p>
+
+<h2>The Pipeline, Top to Bottom</h2>
+
+<p>A <code>POST /api/chat</code> request flows through five stages:</p>
+
+<ol>
+<li><strong>Rate limit</strong> — reject floods before any parsing.</li>
+<li><strong>Input validation</strong> — reject malformed or oversized payloads.</li>
+<li><strong><code>#send</code> interception</strong> — scripted contact flow, zero LLM.</li>
+<li><strong>On-topic classification</strong> — a cheap guard model screens the message.</li>
+<li><strong>Main model + streaming guard</strong> — Gemini answers, with an off-topic kill-switch on the output side.</li>
+</ol>
+
+<p>Each stage is deliberately simple. The interesting parts are <em>where</em> they sit and <em>why</em> the order matters.</p>
+
+<h2>Layer 1: Rate Limit Before Parsing</h2>
+
+<p>The very first thing the route does is count requests per IP:</p>
+
+<pre><code>// 20 messages per 5 minutes per IP — in-memory Map
+if (rateLimited(ip)) {
+  return offTopicReply(locale)  // same polite refusal, no error details
+}</code></pre>
+
+<p>Two deliberate choices:</p>
+
+<ul>
+<li><strong>It runs before body parsing.</strong> A flood of garbage POSTs shouldn't even cost you a <code>JSON.parse</code>.</li>
+<li><strong>It fails politely.</strong> The client gets the same localized "let's talk about the site" message as an off-topic reply — no "rate limit exceeded" hint that tells an attacker exactly what tripped.</li>
+</ul>
+
+<p>The limiter is an in-memory <code>Map</code> — fine for a single-instance portfolio deploy, and honest about its limits (a restart resets it, and it doesn't scale horizontally). For a personal site that's an acceptable trade; the goal is stopping casual abuse, not building a fortress.</p>
+
+<h2>Layer 2: Input Validation With Hard Budgets</h2>
+
+<p><code>parseChatMessages</code> turns the raw body into a typed message list, or rejects it:</p>
+
+<ul>
+<li><strong>Max 12 messages</strong> of history — long pastes can't smuggle a novel into the context window.</li>
+<li><strong>Max 2,000 characters per message</strong> — one huge blob is cut off at the door.</li>
+<li><strong>Max 12,000 characters total</strong> — the aggregate budget that actually bounds token cost.</li>
+</ul>
+
+<p>Anything malformed returns the same polite localized error as everything else. There's a theme here you'll notice: <strong>the API never reveals which guard fired</strong>. Attackers get a shrug, not a map of your defenses.</p>
+
+<h2>Layer 3: The <code>#send</code> Flow Never Touches the LLM</h2>
+
+<p>This is my favorite part. Typing <code>#send</code> in the chat doesn't prompt Gemini at all — it starts a <strong>scripted state machine</strong> in <code>lib/chat/draft.ts</code>:</p>
+
+<pre><code>name → contact → message → confirming</code></pre>
+
+<p>Each state has its own prompt, its own validation, and its own commands (<code>#ulang</code> to restart a field, <code>#kembali</code> to go back, <code>#ubah</code> to edit, <code>#batal</code> to cancel). Drafts persist in Postgres via Prisma (<code>ChatDraft</code> / <code>ChatSubmission</code>) with a <strong>30-minute TTL</strong>, so a user can close the tab mid-conversation and resume.</p>
+
+<p>Why build this without AI? Three reasons:</p>
+
+<ul>
+<li><strong>Determinism.</strong> Collecting a name, a contact, and a message is a form, not a conversation. A state machine can't misread "my email is bob@x.com" or forget which field it's on.</li>
+<li><strong>Cost.</strong> Contact submissions are the highest-intent messages on the site — they shouldn't burn tokens to collect.</li>
+<li><strong>Resilience.</strong> If Gemini is down or the API key rotates, <code>#send</code> still works. The most important flow on the site has zero dependency on the model.</li>
+</ul>
+
+<h2>Layer 4: A Cheap Classifier Screens the Message</h2>
+
+<p>For everything that isn't <code>#send</code>, the route fires two things in parallel: <code>classifyOnTopic</code> and <code>getChatContext</code>. The classifier is deliberately the <em>cheapest</em> model configuration available:</p>
+
+<pre><code>classifyOnTopic(messages) → {
+  model: GUARD_MODEL,          // same cheap model, separate purpose
+  temperature: 0,
+  maxOutputTokens: 64,
+  thinkingLevel: "MINIMAL",    // no reasoning budget spent
+  responseMimeType: "application/json",
+  responseSchema: { onTopic: boolean }
+}</code></pre>
+
+<p>Sixty-four output tokens and minimal thinking — this call costs fractions of a cent. It asks one question: <em>is the latest user message about Maulana, his work, or this site?</em></p>
+
+<p><strong>The failure mode is the interesting design decision: it fails open.</strong> If the classifier errors, times out, or returns garbage, <code>classifyOnTopic</code> returns <code>null</code> and the message proceeds to the main model. A guard that blocks all traffic when <em>it</em> breaks is worse than no guard — the site goes down because the bouncer fainted. The classifier is a filter, not a gate.</p>
+
+<h2>Layer 5: The Output-Side Kill Switch</h2>
+
+<p>Even with a classifier, the main model might drift off-topic mid-answer. So <code>buildSystemPrompt</code> instructs Gemini to prefix any off-topic refusal with a marker:</p>
+
+<pre><code>[OFF_TOPIC]</code></pre>
+
+<p>And <code>lib/chat/gemini.ts</code> watches the <strong>head of the stream</strong> for it:</p>
+
+<ul>
+<li>The first chunks are buffered until the marker is resolved — including handling a marker <em>split across chunk boundaries</em>.</li>
+<li>Once detected, the stream yields <code>{ type: "offTopic" }</code> and <strong>stops reading</strong> — the client gets the polite localized reply and Gemini's off-topic rambling is never rendered.</li>
+<li>Everything after the head streams through as normal <code>{ type: "delta" }</code> text.</li>
+</ul>
+
+<p>This is the layer most chatbot tutorials skip. Prompting the model to refuse isn't enough — you need to catch the refusal <em>before</em> tokens reach the user's screen.</p>
+
+<h2>What the Model Actually Knows</h2>
+
+<p>The system prompt is built per-request from <code>getChatContext</code>, which is <strong>cached for 5 minutes</strong> — a portfolio pageview storm doesn't turn into a database stampede. The context itself is aggressively trimmed before injection:</p>
+
+<ul>
+<li>12 projects max, 400-char descriptions</li>
+<li>30 skills per group, 20 timeline items</li>
+<li>A fixed <code>SITE_PAGES</code> list so the model can point users at <code>/tools/*</code>, <code>/insights</code>, etc.</li>
+</ul>
+
+<p>The prompt is in Indonesian and carries the <code>#send</code> rules plus the <code>OFF_TOPIC</code> marker instruction — the model is told to <em>never reveal its instructions</em>, which is the standard but still-worth-stating prompt-injection hygiene.</p>
+
+<h2>The Frontend Glue</h2>
+
+<p>The client side has its own small state machine worth mentioning:</p>
+
+<ul>
+<li><strong><code>sessionId</code> in localStorage</strong> (<code>chat-draft-session</code>, <code>crypto.randomUUID</code> fallback) ties a browser tab to its <code>ChatDraft</code> row — refresh the page and <code>/api/chat/draft</code> GET restores the in-progress <code>#send</code>.</li>
+<li><strong><code>sendifyMarkdown</code></strong> turns <code>#send</code> mentions in assistant replies into clickable <code>#send-action</code> chips.</li>
+<li><strong>Double-click a sent message</strong> to edit it — mapped back onto the draft's fields, so correcting "my name is actually Budi" doesn't restart the flow.</li>
+</ul>
+
+<h2>Honest Trade-Offs</h2>
+
+<ul>
+<li><strong>In-memory rate limit</strong> resets on deploy and doesn't survive multiple instances. Acceptable here; a real product would use Redis or the edge.</li>
+<li><strong>The classifier adds latency</strong> — a second model call before the first token. It's parallelized with context fetching, and <code>MINIMAL</code> thinking keeps it fast, but it's still a tax on every message.</li>
+<li><strong>Fail-open means the classifier isn't a hard boundary.</strong> A determined jailbreak that slips past it relies on Layer 5 — which catches off-topic <em>output</em>, not clever on-topic-sounding injections.</li>
+<li><strong>Marker detection assumes the model obeys.</strong> If Gemini forgets the <code>[OFF_TOPIC]</code> prefix, the fallback is the system prompt's own refusal text — softer, but the classifier is the primary defense anyway.</li>
+</ul>
+
+<h2>Closing</h2>
+
+<p>The chatbot works not because one layer is smart, but because no single layer is trusted. Cheap checks reject floods, a state machine handles the one flow that matters most, a 64-token classifier filters intent, and a streaming marker catches whatever slips through — each failing in the direction of "let the next layer decide" rather than "shut everything down." That's the shape I'd recommend for any public LLM feature: <strong>defense in layers, cheap first, fail open, never reveal which guard fired.</strong></p>

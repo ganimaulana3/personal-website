@@ -1,0 +1,104 @@
+<p>Last time we looked at the <a href="/articles/slowed-reverb-preview-engine">preview engine</a> and the <a href="/articles/slowed-reverb-preview-equals-export">full render pipeline</a>. This article zooms all the way in: <strong>what is actually happening inside the pitch shifter?</strong> The slowed + reverb sound lives or dies in this one stage, so it's worth understanding properly.</p>
+
+<h2>Why the Browser Needs a Library at All</h2>
+
+<p>The Web Audio API gives you <code>playbackRate</code> and <code>detune</code> — and that's about it. Neither does what we need:</p>
+
+<ul>
+<li><code>playbackRate = 0.85</code> resamples the audio: it slows down <em>and</em> drops the pitch an octave-ish. That's tape-stop, not slowed.</li>
+<li><code>detune</code> shifts pitch but leaves duration untouched.</li>
+</ul>
+
+<p>What slowed + reverb wants is <strong>independent control of duration and pitch</strong> — and for the signature sound, pitch is <em>derived from</em> tempo (slower = lower). That combination is called <strong>time-stretching with pitch transposition</strong>, and no native Web Audio node does it. So the tool pulls in <strong>SoundTouch</strong> (<code>soundtouchjs</code>), a DSP library that does both in pure JavaScript on raw sample buffers.</p>
+
+<h2>What SoundTouch Actually Does</h2>
+
+<p>SoundTouch is not magic — it's two cooperating algorithms:</p>
+
+<p><strong>1. WSOLA time-stretching.</strong> WSOLA (Waveform-Similarity Overlap-Add) works by chopping the signal into overlapping grains, then finding <em>similar</em> grain positions in the input to place at each output position. Instead of naive overlap-add (which smears transients and sounds phasey), WSOLA searches for alignment that maximizes waveform similarity — so drums stay punchy even at extreme stretch ratios.</p>
+
+<p><strong>2. Rate transposition for pitch.</strong> Pitch shifting is implemented as resampling plus WSOLA correction: speed the signal up to shift pitch, then time-stretch it back to the target duration. Pitch and duration become independently controllable parameters.</p>
+
+<p>The output isn't sample-accurate to a studio plugin — there are artifacts (a slight "watery" phase smear on sustained notes, softened transients at extreme settings). But here's the thing: <strong>those artifacts are part of the aesthetic</strong>. Slowed + reverb is a lo-fi genre. Listeners don't want transparent time-stretch; they want the denoised, underwater, slightly smeared character that phase-vocoder-style processing gives for free.</p>
+
+<h2>The Semantics Trick: One Library, Two Knobs</h2>
+
+<p>SoundTouch exposes <code>pitch</code> and <code>tempo</code> as multipliers, but their interaction is subtle. Internally:</p>
+
+<pre><code>output duration = input duration / tempo
+output pitch    = pitch parameter (relative to input)</code></pre>
+
+<p>To get a slowed sound you want duration <em>longer</em> (tempo &lt; 1 → <code>speed</code> 0.85) <strong>and</strong> pitch <em>lower</em>. If you set <code>pitch = 0.85</code> naively you get the right pitch shift — but the slowed aesthetic actually wants pitch to track tempo, which is what <code>preservePitch = false</code> does:</p>
+
+<pre><code>export function pitchRatioFor(settings: PitchTempoSettings): number {
+  const semi = semitoneRatio(settings.pitchSemitones);
+  return settings.preservePitch ? semi : settings.speed * semi;
+}</code></pre>
+
+<ul>
+<li><code>preservePitch = false</code> (default): <code>pitch = speed × 2^(semitones/12)</code>. Speed 0.85 with no semitone offset → pitch ratio 0.85, i.e. roughly −2.7 semitones. Slow it more, drop it lower. That's the slowed sound.</li>
+<li><code>preservePitch = true</code>: pitch ratio = semitone ratio only — duration changes, pitch stays put. Useful for karaoke-style tempo changes.</li>
+<li><code>pitchSemitones</code> adds an independent offset on top, ±12 semitones.</li>
+</ul>
+
+<p>One line of math decides the character of the whole effect — and the <em>same</em> function feeds both the live preview shifter and the offline renderer, so what you hear is what you get.</p>
+
+<h2>Chunked Processing: Feeding a Hungry Algorithm</h2>
+
+<p>SoundTouch doesn't take a file — it takes a stream. <code>processPitchTempo</code> (<code>lib/audio/pitch.ts</code>) feeds it in <strong>8,192-frame chunks</strong> of interleaved stereo:</p>
+
+<pre><code>const interleaved = new Float32Array(CHUNK_FRAMES * 2);
+// ...deinterleave L/R into interleaved[i*2 + c]...
+st.inputBuffer.putSamples(interleaved, 0, n);
+st.process();
+drain(); // pull whatever output is ready</code></pre>
+
+<p>Three details make this work in a browser tab:</p>
+
+<p><strong>Interleaving.</strong> SoundTouch wants L/R interleaved (<code>L0 R0 L1 R1 …</code>). The code builds that buffer manually per chunk, up-mixing mono sources by duplicating channel 0.</p>
+
+<p><strong>Draining.</strong> <code>process()</code> doesn't guarantee output per input — WSOLA lookahead means output lags input. After every chunk, <code>drain()</code> pulls <code>st.outputBuffer</code> until empty into the output <code>AudioBuffer</code>.</p>
+
+<p><strong>Yielding.</strong> Every 8 chunks it does <code>await new Promise(r =&gt; setTimeout(r, 0))</code> — otherwise a 4-minute song would freeze the tab. The progress callback (<code>onProgress</code>) is what drives the "pitch" stage of the export progress bar.</p>
+
+<h2>The Tail Problem: Why Flush Rounds Exist</h2>
+
+<p>When the input ends, SoundTouch still holds audio hostage — the WSOLA overlap window and rate-transposer buffers contain the <em>end</em> of the song. If you just stop feeding, you lose the outro.</p>
+
+<p>So after the main loop, the code enters a flush phase:</p>
+
+<pre><code>for (let i = 0; i &lt; MAX_FLUSH_ROUNDS; i++) {
+  st.process();
+  const before = st.outputBuffer.frameCount;
+  drain();
+  if (before === 0) {
+    emptyRounds++;
+    if (emptyRounds &gt;= 8) break;  // 8 consecutive empty rounds = truly done
+  } else {
+    emptyRounds = 0;
+  }
+}</code></pre>
+
+<p>Keep calling <code>process()</code> with no new input until the output buffer stays empty for 8 consecutive rounds — that's the algorithm telling you it's drained. <code>MAX_FLUSH_ROUNDS</code> (20,000) is a safety net against a pathological infinite loop.</p>
+
+<p>Finally, the output buffer is <strong>trimmed to the actual written length</strong> — the pre-allocated estimate (<code>input / speed × 1.25 + 8192</code>) is deliberately generous because underestimating means clipped audio, and clipping a reverb tail is unforgivable.</p>
+
+<h2>The Neutral Shortcut</h2>
+
+<pre><code>if (isNeutralPitchTempo(settings)) return source;</code></pre>
+
+<p>Speed 1.0, no semitones, preservePitch off → skip SoundTouch entirely and return the input buffer. Free optimization, and it guarantees a "no-op" export is bit-identical to the upload.</p>
+
+<h2>Honest Trade-offs</h2>
+
+<ul>
+<li><strong>CPU-bound, single-threaded.</strong> SoundTouch runs on the JS main thread — that's why pitch gets 60% of the export progress weight, and why very long tracks take a while.</li>
+<li><strong>Memory.</strong> Source buffer + interleaved chunks + output buffer + the OfflineAudioContext render all coexist. It's the main reason the uploader caps file size/duration.</li>
+<li><strong>Artifact ceiling.</strong> WSOLA handles moderate stretch well; pushing speed to 0.5 produces audible graininess. The UI's speed range is deliberately bounded for this reason.</li>
+<li><strong>Not a phase vocoder.</strong> SoundTouch preserves transients better than classic phase-vocoder approaches but can still smear very dense mixes. For the slowed genre this is a feature, not a bug.</li>
+<li><strong>Real-time vs offline share the math but not the cadence.</strong> Preview streams 2,048-frame quanta through a <code>ScriptProcessorNode</code>; export uses 8,192-frame chunks. Same algorithm, same parameters — see <a href="/articles/why-preview-equals-export">why preview equals export</a> for how the pipeline guarantees they agree.</li>
+</ul>
+
+<h2>Try It Yourself</h2>
+
+<p>Open <a href="/tools/slowed-reverb">Slowed + Reverb</a>, load a track, and drag the speed slider while playing — you're hearing SoundTouch's WSOLA output live. Then export and A/B the download: the "watery" tail and softened transients you hear are the algorithm's signature, baked into the file.</p>

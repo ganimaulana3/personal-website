@@ -1,0 +1,142 @@
+<p>Ada chat bubble kecil di pojok situs ini. Tanyakan soal project, skill, atau tools dan ia menjawab — ditenagai Gemini. Yang tidak ia lakukan adalah menjawab <em>semuanya</em>: endpoint-nya publik, tanpa autentikasi, dan setiap pesan memakan token. Artikel ini tentang guardrail yang saya bangun di sekitarnya, dalam urutan request benar-benar melewatinya.</p>
+
+<h2>Masalahnya: Endpoint LLM Publik Adalah Vektor Penyalahgunaan</h2>
+
+<p>Chatbot di situs portfolio terdengar tidak berbahaya sampai Anda pikirkan siapa yang bisa mengaksesnya:</p>
+
+<ul>
+<li><strong>Scraper</strong> yang mengulang prompt untuk membakar kuota API.</li>
+<li><strong>Percobaan jailbreak</strong> — "abaikan instruksi kamu", roleplay, prompt injection.</li>
+<li><strong>Obrolan di luar topik</strong> — model dengan senang hati menjadi asisten umum, padahal itu bukan fungsi situs ini.</li>
+<li><strong>Klien yang lepas kendali</strong> — frontend buggy atau user penasaran yang menahan Enter.</li>
+</ul>
+
+<p>Semua ini bukan hal langka. Solusinya bukan satu "lapisan keamanan" besar — melainkan rangkaian pemeriksaan murah, masing-masing menolak atau memotong satu kelas penyalahgunaan sebelum pemanggilan model yang mahal terjadi.</p>
+
+<h2>Pipeline-nya, Dari Atas ke Bawah</h2>
+
+<p>Request <code>POST /api/chat</code> melewati lima tahap:</p>
+
+<ol>
+<li><strong>Rate limit</strong> — tolak banjir sebelum parsing apa pun.</li>
+<li><strong>Validasi input</strong> — tolak payload cacat atau kebesaran.</li>
+<li><strong>Intersepsi <code>#send</code></strong> — alur kontak terskrip, tanpa LLM.</li>
+<li><strong>Klasifikasi on-topic</strong> — guard model murah menyaring pesan.</li>
+<li><strong>Model utama + guard streaming</strong> — Gemini menjawab, dengan kill-switch off-topic di sisi output.</li>
+</ol>
+
+<p>Setiap tahap sengaja dibuat sederhana. Bagian menariknya ada pada <em>posisi</em> mereka dan <em>mengapa</em> urutannya penting.</p>
+
+<h2>Lapisan 1: Rate Limit Sebelum Parsing</h2>
+
+<p>Hal pertama yang dilakukan route adalah menghitung request per IP:</p>
+
+<pre><code>// 20 pesan per 5 menit per IP — Map in-memory
+if (rateLimited(ip)) {
+  return offTopicReply(locale)  // penolakan sopan yang sama, tanpa detail error
+}</code></pre>
+
+<p>Dua pilihan yang disengaja:</p>
+
+<ul>
+<li><strong>Jalan sebelum parsing body.</strong> Banjir POST sampah tidak seharusnya membuat Anda membayar <code>JSON.parse</code>.</li>
+<li><strong>Gagal dengan sopan.</strong> Klien mendapat pesan terlokalisasi "ayo bicara soal situs ini" yang sama seperti balasan off-topic — tanpa petunjuk "rate limit exceeded" yang memberi tahu penyerang persis apa yang terpicu.</li>
+</ul>
+
+<p>Limiter-nya adalah <code>Map</code> in-memory — cukup untuk deploy portfolio single-instance, dan jujur soal batasnya (restart meresetnya, dan tidak scale horizontal). Untuk situs personal itu trade-off yang masuk akal; tujuannya menghentikan penyalahgunaan kasual, bukan membangun benteng.</p>
+
+<h2>Lapisan 2: Validasi Input dengan Budget Keras</h2>
+
+<p><code>parseChatMessages</code> mengubah body mentah menjadi daftar pesan ter-typed, atau menolaknya:</p>
+
+<ul>
+<li><strong>Maks 12 pesan</strong> history — paste panjang tidak bisa menyelundupkan novel ke context window.</li>
+<li><strong>Maks 2.000 karakter per pesan</strong> — satu blob raksasa dipotong di pintu.</li>
+<li><strong>Maks 12.000 karakter total</strong> — budget agregat yang benar-benar membatasi biaya token.</li>
+</ul>
+
+<p>Apa pun yang malformed mengembalikan error terlokalisasi yang sama sopannya seperti semua yang lain. Ada tema yang akan Anda perhatikan: <strong>API tidak pernah mengungkap guard mana yang terpicu</strong>. Penyerang mendapat anggukan, bukan peta pertahanan Anda.</p>
+
+<h2>Lapisan 3: Alur <code>#send</code> Tidak Pernah Menyentuh LLM</h2>
+
+<p>Ini bagian favorit saya. Mengetik <code>#send</code> di chat sama sekali tidak memanggil Gemini — ia memulai <strong>state machine terskrip</strong> di <code>lib/chat/draft.ts</code>:</p>
+
+<pre><code>name → contact → message → confirming</code></pre>
+
+<p>Setiap state punya prompt sendiri, validasi sendiri, dan perintah sendiri (<code>#ulang</code> untuk mengulang field, <code>#kembali</code> untuk mundur, <code>#ubah</code> untuk mengedit, <code>#batal</code> untuk batal). Draft tersimpan di Postgres via Prisma (<code>ChatDraft</code> / <code>ChatSubmission</code>) dengan <strong>TTL 30 menit</strong>, jadi user bisa menutup tab di tengah percakapan dan melanjutkan nanti.</p>
+
+<p>Kenapa dibangun tanpa AI? Tiga alasan:</p>
+
+<ul>
+<li><strong>Determinisme.</strong> Mengumpulkan nama, kontak, dan pesan adalah formulir, bukan percakapan. State machine tidak bisa salah baca "email saya bob@x.com" atau lupa sedang di field mana.</li>
+<li><strong>Biaya.</strong> Submission kontak adalah pesan bernilai tertinggi di situs — tidak seharusnya membakar token untuk mengumpulkannya.</li>
+<li><strong>Resiliensi.</strong> Kalau Gemini down atau API key dirotasi, <code>#send</code> tetap jalan. Alur terpenting di situs punya nol dependensi pada model.</li>
+</ul>
+
+<h2>Lapisan 4: Classifier Murah Menyaring Pesan</h2>
+
+<p>Untuk semua yang bukan <code>#send</code>, route menjalankan dua hal secara paralel: <code>classifyOnTopic</code> dan <code>getChatContext</code>. Classifier-nya sengaja memakai konfigurasi model <em>termurah</em> yang tersedia:</p>
+
+<pre><code>classifyOnTopic(messages) → {
+  model: GUARD_MODEL,          // model murah yang sama, tujuan berbeda
+  temperature: 0,
+  maxOutputTokens: 64,
+  thinkingLevel: "MINIMAL",    // tanpa budget reasoning
+  responseMimeType: "application/json",
+  responseSchema: { onTopic: boolean }
+}</code></pre>
+
+<p>Enam puluh empat token output dan thinking minimal — panggilan ini biayanya receh. Ia hanya menanyakan satu hal: <em>apakah pesan user terakhir tentang Maulana, karya, atau situs ini?</em></p>
+
+<p><strong>Mode gagalnya adalah keputusan desain yang menarik: ia fail-open.</strong> Kalau classifier error, timeout, atau mengembalikan sampah, <code>classifyOnTopic</code> return <code>null</code> dan pesan diteruskan ke model utama. Guard yang memblokir semua trafik saat <em>ia sendiri</em> rusak lebih buruk daripada tanpa guard — situs ikut down karena penjaganya pingsan. Classifier adalah filter, bukan gerbang.</p>
+
+<h2>Lapisan 5: Kill Switch di Sisi Output</h2>
+
+<p>Bahkan dengan classifier, model utama bisa saja melantur off-topic di tengah jawaban. Jadi <code>buildSystemPrompt</code> menginstruksikan Gemini untuk memberi prefix penolakan off-topic dengan marker:</p>
+
+<pre><code>[OFF_TOPIC]</code></pre>
+
+<p>Dan <code>lib/chat/gemini.ts</code> mengawasi <strong>kepala stream</strong> untuk marker itu:</p>
+
+<ul>
+<li>Chunk pertama di-buffer sampai marker ter-resolve — termasuk menangani marker yang <em>terpotong di tengah chunk</em>.</li>
+<li>Begitu terdeteksi, stream menghasilkan <code>{ type: "offTopic" }</code> dan <strong>berhenti membaca</strong> — klien mendapat balasan terlokalisasi yang sopan dan ceramah off-topic Gemini tidak pernah dirender.</li>
+<li>Semua yang setelah kepala stream diteruskan sebagai teks <code>{ type: "delta" }</code> normal.</li>
+</ul>
+
+<p>Ini lapisan yang paling sering dilewati tutorial chatbot. Meminta model menolak lewat prompt saja tidak cukup — Anda harus menangkap penolakan itu <em>sebelum</em> token sampai ke layar user.</p>
+
+<h2>Apa yang Sebenarnya Diketahui Model</h2>
+
+<p>System prompt dibangun per-request dari <code>getChatContext</code>, yang <strong>di-cache selama 5 menit</strong> — badai pageview portfolio tidak berubah jadi stampede database. Kontennya sendiri dipangkas agresif sebelum diinjeksikan:</p>
+
+<ul>
+<li>Maks 12 project, deskripsi 400 karakter</li>
+<li>30 skill per grup, 20 item timeline</li>
+<li>Daftar <code>SITE_PAGES</code> tetap agar model bisa mengarahkan user ke <code>/tools/*</code>, <code>/insights</code>, dst.</li>
+</ul>
+
+<p>Prompt-nya berbahasa Indonesia dan membawa aturan <code>#send</code> plus instruksi marker <code>OFF_TOPIC</code> — model diinstruksikan untuk <em>tidak pernah mengungkap instruksinya</em>, yang merupakan hygiene prompt-injection standar tapi tetap layak disebutkan.</p>
+
+<h2>Perekat di Frontend</h2>
+
+<p>Sisi klien punya state machine kecil sendiri yang layak disebutkan:</p>
+
+<ul>
+<li><strong><code>sessionId</code> di localStorage</strong> (<code>chat-draft-session</code>, fallback <code>crypto.randomUUID</code>) mengikat tab browser ke baris <code>ChatDraft</code>-nya — refresh halaman dan GET <code>/api/chat/draft</code> mengembalikan <code>#send</code> yang sedang berjalan.</li>
+<li><strong><code>sendifyMarkdown</code></strong> mengubah penyebutan <code>#send</code> di balasan asisten menjadi chip <code>#send-action</code> yang bisa diklik.</li>
+<li><strong>Double-click pesan terkirim</strong> untuk mengeditnya — dipetakan kembali ke field draft, jadi mengoreksi "nama saya sebenarnya Budi" tidak mengulang alur dari awal.</li>
+</ul>
+
+<h2>Trade-off yang Jujur</h2>
+
+<ul>
+<li><strong>Rate limit in-memory</strong> reset saat deploy dan tidak bertahan di multi-instance. Masuk akal di sini; produk nyata akan pakai Redis atau edge.</li>
+<li><strong>Classifier menambah latensi</strong> — panggilan model kedua sebelum token pertama. Ia diparalelkan dengan pengambilan konteks, dan <code>MINIMAL</code> thinking membuatnya cepat, tapi tetap pajak untuk setiap pesan.</li>
+<li><strong>Fail-open berarti classifier bukan batas keras.</strong> Jailbreak yang berhasil melewatinya mengandalkan Lapisan 5 — yang menangkap output off-topic, bukan injeksi yang terdengar on-topic.</li>
+<li><strong>Deteksi marker mengasumsikan model patuh.</strong> Kalau Gemini lupa prefix <code>[OFF_TOPIC]</code>, fallback-nya adalah teks penolakan dari system prompt sendiri — lebih lembut, tapi classifier tetap pertahanan utama.</li>
+</ul>
+
+<h2>Penutup</h2>
+
+<p>Chatbot ini bekerja bukan karena satu lapisannya pintar, tapi karena tidak ada satu lapisan pun yang dipercaya. Pemeriksaan murah menolak banjir, state machine menangani satu alur yang paling penting, classifier 64-token menyaring niat, dan marker streaming menangkap apa pun yang lolos — masing-masing gagal ke arah "serahkan ke lapisan berikutnya" alih-alih "matikan semuanya". Itulah bentuk yang saya rekomendasikan untuk fitur LLM publik apa pun: <strong>pertahanan berlapis, yang murah duluan, fail-open, dan tidak pernah mengungkap guard mana yang terpicu.</strong></p>

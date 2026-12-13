@@ -1,0 +1,104 @@
+<p>Di artikel sebelumnya kami membahas <a href="/articles/slowed-reverb-preview-engine">preview engine</a> dan <a href="/articles/slowed-reverb-preview-equals-export">pipeline render lengkap</a>. Artikel ini zoom sampai ke inti: <strong>apa yang sebenarnya terjadi di dalam pitch shifter?</strong> Suara slowed + reverb hidup atau mati di tahap ini, jadi layak dipahami dengan benar.</p>
+
+<h2>Kenapa Browser Butuh Library Sama Sekali</h2>
+
+<p>Web Audio API memberi Anda <code>playbackRate</code> dan <code>detune</code> — dan itu saja. Keduanya tidak melakukan yang kita butuhkan:</p>
+
+<ul>
+<li><code>playbackRate = 0.85</code> melakukan resampling: memperlambat <em>dan</em> menurunkan pitch hampir satu oktaf. Itu tape-stop, bukan slowed.</li>
+<li><code>detune</code> menggeser pitch tapi durasi tetap.</li>
+</ul>
+
+<p>Yang diinginkan slowed + reverb adalah <strong>kontrol durasi dan pitch secara independen</strong> — dan untuk suara khasnya, pitch <em>diturunkan dari</em> tempo (makin lambat = makin rendah). Kombinasi ini disebut <strong>time-stretching dengan pitch transposition</strong>, dan tidak ada node Web Audio native yang melakukannya. Jadi tool ini memakai <strong>SoundTouch</strong> (<code>soundtouchjs</code>), library DSP yang melakukan keduanya dalam JavaScript murni pada buffer sample mentah.</p>
+
+<h2>Apa yang Sebenarnya Dilakukan SoundTouch</h2>
+
+<p>SoundTouch bukan sulap — ia dua algoritma yang bekerja sama:</p>
+
+<p><strong>1. WSOLA time-stretching.</strong> WSOLA (Waveform-Similarity Overlap-Add) bekerja dengan memotong sinyal menjadi grain-grain yang overlap, lalu mencari posisi grain di input yang <em>mirip</em> untuk ditaruh di tiap posisi output. Alih-alih overlap-add naif (yang mengaburkan transient dan terdengar phasey), WSOLA mencari alignment yang memaksimalkan kemiripan waveform — jadi drum tetap punchy bahkan di stretch ratio ekstrem.</p>
+
+<p><strong>2. Rate transposition untuk pitch.</strong> Pitch shifting diimplementasikan sebagai resampling plus koreksi WSOLA: percepat sinyal untuk menggeser pitch, lalu time-stretch kembali ke durasi target. Pitch dan durasi menjadi parameter yang bisa dikontrol independen.</p>
+
+<p>Output-nya tidak sample-accurate seperti plugin studio — ada artefak (phase smear "berair" tipis pada sustain, transient yang melunak di setting ekstrem). Tapi perlu diingat: <strong>artefak itu bagian dari estetika</strong>. Slowed + reverb adalah genre lo-fi. Pendengar tidak menginginkan time-stretch yang transparan; mereka menginginkan karakter denoised, bawah air, sedikit smeared yang diberikan gratis oleh pemrosesan ala phase-vocoder.</p>
+
+<h2>Trik Semantik: Satu Library, Dua Knob</h2>
+
+<p>SoundTouch mengekspos <code>pitch</code> dan <code>tempo</code> sebagai multiplier, tapi interaksinya halus. Secara internal:</p>
+
+<pre><code>output duration = input duration / tempo
+output pitch    = pitch parameter (relative to input)</code></pre>
+
+<p>Untuk suara slowed Anda ingin durasi <em>lebih panjang</em> (tempo &lt; 1 → <code>speed</code> 0.85) <strong>dan</strong> pitch <em>lebih rendah</em>. Kalau Anda set <code>pitch = 0.85</code> secara naif, pitch shift-nya benar — tapi estetika slowed sebenarnya ingin pitch mengikuti tempo, dan itulah yang dilakukan <code>preservePitch = false</code>:</p>
+
+<pre><code>export function pitchRatioFor(settings: PitchTempoSettings): number {
+  const semi = semitoneRatio(settings.pitchSemitones);
+  return settings.preservePitch ? semi : settings.speed * semi;
+}</code></pre>
+
+<ul>
+<li><code>preservePitch = false</code> (default): <code>pitch = speed × 2^(semitones/12)</code>. Speed 0.85 tanpa offset semitone → rasio pitch 0.85, alias sekitar −2,7 semitone. Makin lambat, makin rendah. Itulah suara slowed.</li>
+<li><code>preservePitch = true</code>: rasio pitch = rasio semitone saja — durasi berubah, pitch tetap. Berguna untuk perubahan tempo ala karaoke.</li>
+<li><code>pitchSemitones</code> menambah offset independen di atasnya, ±12 semitone.</li>
+</ul>
+
+<p>Satu baris matematika menentukan karakter seluruh efek — dan fungsi yang <em>sama</em> memberi makan preview shifter live maupun renderer offline, jadi yang Anda dengar adalah yang Anda dapat.</p>
+
+<h2>Pemrosesan Per-Chunk: Memberi Makan Algoritma yang Rakus</h2>
+
+<p>SoundTouch tidak menerima file — ia menerima stream. <code>processPitchTempo</code> (<code>lib/audio/pitch.ts</code>) memberinya makan dalam chunk <strong>8.192-frame</strong> stereo interleaved:</p>
+
+<pre><code>const interleaved = new Float32Array(CHUNK_FRAMES * 2);
+// ...deinterleave L/R ke interleaved[i*2 + c]...
+st.inputBuffer.putSamples(interleaved, 0, n);
+st.process();
+drain(); // ambil semua output yang siap</code></pre>
+
+<p>Tiga detail membuat ini jalan di tab browser:</p>
+
+<p><strong>Interleaving.</strong> SoundTouch menginginkan L/R interleaved (<code>L0 R0 L1 R1 …</code>). Kode membangun buffer itu secara manual per chunk, meng-upmix sumber mono dengan menduplikasi channel 0.</p>
+
+<p><strong>Draining.</strong> <code>process()</code> tidak menjamin output per input — lookahead WSOLA membuat output tertinggal dari input. Setelah tiap chunk, <code>drain()</code> menguras <code>st.outputBuffer</code> sampai kosong ke <code>AudioBuffer</code> output.</p>
+
+<p><strong>Yielding.</strong> Setiap 8 chunk ia melakukan <code>await new Promise(r =&gt; setTimeout(r, 0))</code> — kalau tidak, lagu 4 menit akan membekukan tab. Callback progress (<code>onProgress</code>) itulah yang menggerakkan tahap "pitch" pada progress bar export.</p>
+
+<h2>Masalah Tail: Kenapa Ada Flush Rounds</h2>
+
+<p>Saat input habis, SoundTouch masih menahan audio — jendela overlap WSOLA dan buffer rate-transposer berisi <em>akhir</em> lagu. Kalau Anda berhenti memberi makan, outro hilang.</p>
+
+<p>Jadi setelah loop utama, kode masuk fase flush:</p>
+
+<pre><code>for (let i = 0; i &lt; MAX_FLUSH_ROUNDS; i++) {
+  st.process();
+  const before = st.outputBuffer.frameCount;
+  drain();
+  if (before === 0) {
+    emptyRounds++;
+    if (emptyRounds &gt;= 8) break;  // 8 ronde kosong beruntun = benar-benar selesai
+  } else {
+    emptyRounds = 0;
+  }
+}</code></pre>
+
+<p>Terus panggil <code>process()</code> tanpa input baru sampai output buffer kosong selama 8 ronde beruntun — itulah sinyal algoritma bahwa ia sudah kering. <code>MAX_FLUSH_ROUNDS</code> (20.000) adalah pengaman dari loop tak berujung yang patologis.</p>
+
+<p>Terakhir, buffer output <strong>di-trim ke panjang yang benar-benar tertulis</strong> — estimasi alokasi di awal (<code>input / speed × 1,25 + 8192</code>) sengaja longgar karena underestimate berarti audio terpotong, dan memotong tail reverb itu tak bisa dimaafkan.</p>
+
+<h2>Shortcut Netral</h2>
+
+<pre><code>if (isNeutralPitchTempo(settings)) return source;</code></pre>
+
+<p>Speed 1.0, tanpa semitone, preservePitch mati → lewati SoundTouch sepenuhnya dan kembalikan buffer input. Optimasi gratis, sekaligus menjamin export "no-op" bit-identical dengan file upload.</p>
+
+<h2>Trade-off yang Jujur</h2>
+
+<ul>
+<li><strong>CPU-bound, single-threaded.</strong> SoundTouch berjalan di main thread JS — itulah kenapa pitch mendapat bobot 60% progress export, dan kenapa track sangat panjang butuh waktu.</li>
+<li><strong>Memori.</strong> Buffer sumber + chunk interleaved + buffer output + render OfflineAudioContext hidup bersamaan. Ini alasan utama uploader membatasi ukuran/durasi file.</li>
+<li><strong>Batas artefak.</strong> WSOLA menangani stretch moderat dengan baik; speed 0.5 menghasilkan graininess yang terdengar. Range speed di UI sengaja dibatasi karena ini.</li>
+<li><strong>Bukan phase vocoder.</strong> SoundTouch mempertahankan transient lebih baik daripada pendekatan phase-vocoder klasik, tapi tetap bisa mengaburkan mix yang sangat padat. Untuk genre slowed ini fitur, bukan bug.</li>
+<li><strong>Real-time vs offline berbagi matematika, bukan cadence.</strong> Preview mengalirkan kuanta 2.048-frame lewat <code>ScriptProcessorNode</code>; export memakai chunk 8.192-frame. Algoritma dan parameter sama — lihat <a href="/articles/why-preview-equals-export">kenapa preview sama dengan export</a> untuk bagaimana pipeline menjamin keduanya sepakat.</li>
+</ul>
+
+<h2>Coba Sendiri</h2>
+
+<p>Buka <a href="/tools/slowed-reverb">Slowed + Reverb</a>, muat lagu, dan geser slider speed sambil memutar — Anda sedang mendengar output WSOLA SoundTouch secara live. Lalu export dan A/B hasil download-nya: tail "berair" dan transient yang melunak yang Anda dengar adalah signature algoritmanya, ter-bake ke dalam file.</p>

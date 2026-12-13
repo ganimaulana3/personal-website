@@ -1,0 +1,95 @@
+<p>Setelah SoundTouch menyelesaikan kerja pitch/tempo-nya, audio mengalir ke tahap FX — EQ dan reverb. Tahap ini adalah studi tentang berbuat banyak dengan sangat sedikit node: <strong>tiga biquad filter, satu delay, satu convolver, tiga gain</strong>. Begini cara <code>buildEffectChain</code> (<code>lib/audio/graph.ts</code>) menyusunnya, dan kenapa setiap pilihan itu disengaja.</p>
+
+<h2>EQ-nya: Tiga Biquad, Penempatan yang Hati-hati</h2>
+
+<p>EQ "3-band" kedengarannya sederhana tapi pilihan node-nya penting. Chain-nya adalah tiga <code>BiquadFilterNode</code> berurutan:</p>
+
+<pre><code>const eqLow  = ctx.createBiquadFilter();  // lowshelf, 200 Hz
+eqLow.frequency.value = 200;
+eqLow.gain.value = eq.low;                // ±12 dB
+
+const eqMid  = ctx.createBiquadFilter();  // peaking, 1 kHz
+eqMid.frequency.value = 1000;
+eqMid.Q.value = 0.9;
+eqMid.gain.value = eq.mid;
+
+const eqHigh = ctx.createBiquadFilter();  // highshelf, 4 kHz
+eqHigh.frequency.value = 4000;
+eqHigh.gain.value = eq.high;</code></pre>
+
+<p>Kenapa frekuensi ini? Mereka memetakan anchor perseptual: <strong>200 Hz</strong> adalah wilayah mud dan warmth ("boom"-nya track slowed), <strong>1 kHz</strong> adalah region presence/vokal, dan <strong>4 kHz</strong> adalah air dan hiss. Shelf untuk low/high memberi shaping tonal yang lebar tanpa resonansi phasey; mid memakai peaking filter <code>Q = 0.9</code> yang lebar sehingga berperilaku seperti kontrol presence yang lembut, bukan notch bedah.</p>
+
+<p>Tiga node. Tanpa preamp, tanpa spectrum analyzer, tanpa oversampling — untuk EQ lembut ±12 dB, itu sudah cukup.</p>
+
+<h2>Reverb-nya: Satu ConvolverNode, Satu Impuls</h2>
+
+<p>Reverb di Web Audio adalah <code>ConvolverNode</code> — konvolusi di domain frekuensi, yang secara matematis berarti "memainkan impulse response". Beri dia rekaman ruangan asli dan Anda mendapat ruangan itu. Beri dia IR sintetis dan Anda mendapat ruang sintetis.</p>
+
+<p>Topologinya adalah <strong>send/return paralel</strong>, bukan serial:</p>
+
+<pre><code>EQ out ──→ dryGain ──────────────→ masterGain → destination
+       └──→ preDelay → convolver → wetGain ──↗</code></pre>
+
+<p>Paralel itu penting: sinyal dry tetap utuh, dan jalur wet <em>menambah</em> ruang di atasnya. Reverb serial akan mencuci habis sinyal asli — paralel menjaga transient tetap utuh sementara tail mekar di belakangnya.</p>
+
+<p>Dua detail di jalur wet:</p>
+
+<ul>
+<li><strong><code>preDelay</code> (<code>DelayNode</code>, maks 0,5s)</strong> — beberapa milidetik keheningan sebelum pantulan pertama. Ruangan asli punya itu; tanpanya reverb mengaburkan sinyal dry dan terdengar tidak natural. Preset memakai 5–40ms.</li>
+<li><strong>Gain dry/wet yang tidak pernah nol</strong> — <code>dryGain = 1 − wet × 0.5</code>, <code>wetGain = wet × 1.1</code>. Bahkan di wet maksimum, dry masih menyisakan 50% — suara slowed butuh body dry di bawah cucian reverb. Faktor ×1.1 pada wet mengompensasi kehilangan energi konvolusi agar preset terasa konsisten.</li>
+</ul>
+
+<h2>Preset "None" Adalah Bypass, Bukan Nol</h2>
+
+<p><code>preset.none</code> melewati <code>createConvolver</code> sepenuhnya — tanpa decode IR, tanpa biaya CPU konvolusi. Jalur wet tetap ada di graph tapi <code>wetGain</code> dipaksa 0 dan <code>dryGain</code> 1. Asuransi murah: sekalipun jalur wet tidak sengaja tersambung, ia menyumbang keheningan.</p>
+
+<h2>IR dari Matematika, Bukan File</h2>
+
+<p>Tiap preset adalah triple <code>{decay, damping, preDelay}</code>. <code>generateImpulse</code> mensintesis IR stereo secara prosedural (detailnya di <a href="/articles/slowed-reverb-preview-engine">artikel preview engine</a>): noise L/R yang dekorrelasi, decay eksponensial sampai −60dB, dan lowpass one-pole yang cutoff-nya <em>menurun</em> sepanjang tail — mensimulasikan cara ruangan asli menyerap frekuensi tinggi.</p>
+
+<p><code>getImpulse</code> menambah tiga perilaku yang layak dicatat:</p>
+
+<ul>
+<li><strong>Override file</strong> — preset bisa menunjuk ke file IR <code>.wav</code> asli di <code>/public</code>; kalau fetch gagal ia diam-diam fallback ke generate.</li>
+<li><strong>Preset mix</strong> — <code>elve-cloakroom</code> menjumlahkan IR Elve Den dan Cloakroom dengan bobot 50/50, lalu menormalkan ulang. Ruang kustom tanpa kode DSP baru.</li>
+<li><strong>Caching</strong> — IR di-cache per preset dalam <code>Map</code> sebagai <code>Promise&lt;AudioBuffer&gt;</code>. IR hasil generate memakai <code>Math.random()</code>, jadi cache-lah yang menjamin tail reverb yang <em>sama</em> antara preview dan export.</li>
+</ul>
+
+<h2>Slider Tanpa Click: <code>setTargetAtTime</code></h2>
+
+<p>Menggeser slider EQ atau wet saat pemutaran berjalan tidak boleh zipper atau click. <code>updateEffectParams</code> tidak pernah menyentuh topologi — ia merampungkan tiap parameter dengan time constant 20ms:</p>
+
+<pre><code>chain.filters.low.gain.setTargetAtTime(eq.low, t, 0.02);
+chain.filters.mid.gain.setTargetAtTime(eq.mid, t, 0.02);
+chain.filters.high.gain.setTargetAtTime(eq.high, t, 0.02);
+chain.dryGain.gain.setTargetAtTime(1 - wet * 0.5, t, 0.02);
+chain.wetGain.gain.setTargetAtTime(wet * 1.1, t, 0.02);
+chain.preDelay.delayTime.setTargetAtTime(preDelaySec, t, 0.02);</code></pre>
+
+<p>Node yang sama, koneksi yang sama — hanya nilai <code>AudioParam</code> yang meluncur. Itulah seluruh trik di balik slider yang mulus.</p>
+
+<p>Satu-satunya operasi yang <em>benar-benar</em> rebuild adalah ganti preset, karena tiap preset memiliki buffer IR berbeda. <code>setReverbPreset</code> membangun chain baru dan memindahkan koneksi shifter — audio terus berbunyi selama swap (lihat <a href="/articles/slowed-reverb-preview-engine">artikel preview engine</a> untuk mekanisme transfernya).</p>
+
+<h2>Satu Builder, Dua Konteks</h2>
+
+<p><code>buildEffectChain</code> diketik terhadap <code>BaseAudioContext</code>, bukan <code>AudioContext</code>. Artinya fungsi yang persis sama membangun graph untuk:</p>
+
+<ul>
+<li><strong>Preview</strong> — <code>AudioContext</code> live → speaker</li>
+<li><strong>Export</strong> — <code>OfflineAudioContext</code> → <code>AudioBuffer</code> hasil render → WAV</li>
+</ul>
+
+<p>Node sama, parameter sama, cache IR sama. Inilah alasan arsitektural preview dan export tidak bisa drift — dibahas mendalam di <a href="/articles/why-preview-equals-export">kenapa preview sama dengan export</a>.</p>
+
+<h2>Trade-off yang Jujur</h2>
+
+<ul>
+<li><strong>Biaya ConvolverNode scales dengan panjang IR.</strong> IR Church 5,5 detik mengonvolusikan tiap sample output terhadap ~240rb taps. Di track panjang ini tahap terberat kedua setelah SoundTouch — aman di desktop, terasa di HP kelas bawah.</li>
+<li><strong>Tail terpotong saat export.</strong> <code>renderToWav</code> mengukur <code>OfflineAudioContext</code> persis sepanjang durasi hasil proses, jadi reverb yang berdering <em>melewati</em> nada terakhir terpotong di batas file. Untuk kebanyakan track tail meluruh natural sebelum akhir; di ending yang mendadak Anda mungkin mendengar tail terjepit. Perbaikan ke depan: beri padding render offline sebesar decay preset.</li>
+<li><strong>IR generate adalah aproksimasi.</strong> Noise eksponensial + lowpass menurun meyakinkan untuk "hall gelap", tapi tidak bisa mereproduksi early reflection atau flutter echo ruangan asli. Itulah gunanya katup <code>irFile</code>.</li>
+<li><strong>EQ fixed-frequency.</strong> Tiga band di 200Hz/1kHz/4kHz mencakup range berguna untuk tool ini, tapi tidak parametrik — Anda tidak bisa memindahkan puncak mid. Kesederhanaan yang disengaja; genre ini tidak butuh EQ bedah.</li>
+</ul>
+
+<h2>Coba Sendiri</h2>
+
+<p>Buka <a href="/tools/slowed-reverb">Slowed + Reverb</a>, muat lagu, dan A/B <strong>None</strong> vs <strong>Church</strong> — perbedaan antara dry dan hall generate 5,5 detik adalah seluruh mesin reverb dalam satu klik. Lalu geser slider wet sambil memutar: ramp 20ms itulah kenapa ia terdengar seperti fader studio, bukan zipper.</p>
