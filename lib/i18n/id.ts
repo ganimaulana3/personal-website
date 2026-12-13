@@ -444,7 +444,7 @@ export const idDictionary = {
         merge: "Gabungkan {n} PDF",
         mergeMin: "Gabungkan PDF",
         merging: "Menggabungkan file {i} dari {n}",
-        download: "Unduh PDF",
+        download: "Simpan PDF",
         startOver: "Ulangi dari awal",
         resultSummary: "{files} file digabung menjadi {pages} halaman",
         errors: {

@@ -444,7 +444,7 @@ export const jpDictionary = {
         merge: "{n}個のPDFを結合",
         mergeMin: "PDFを結合",
         merging: "{n}件中{i}件目を結合中",
-        download: "PDFをダウンロード",
+        download: "PDFを保存",
         startOver: "最初からやり直す",
         resultSummary: "{files}ファイルを{pages}ページに結合しました",
         errors: {

@@ -444,7 +444,7 @@ export const enDictionary = {
         merge: "Merge {n} PDFs",
         mergeMin: "Merge PDFs",
         merging: "Merging file {i} of {n}",
-        download: "Download PDF",
+        download: "Save PDF",
         startOver: "Start over",
         resultSummary: "{files} files merged into {pages} pages",
         errors: {

@@ -20,6 +20,24 @@ import {
 const MAX_FILES = 20;
 const SIZE_WARNING_BYTES = 300 * 1024 * 1024; // 300 MB total
 
+/**
+ * File System Access API — tidak ada di lib.dom TS versi ini,
+ * jadi didefinisikan minimal di sini.
+ */
+interface SaveFilePickerOptions {
+  suggestedName?: string;
+  types?: { description?: string; accept: Record<string, string[]> }[];
+}
+interface SaveFilePickerHandle {
+  createWritable: () => Promise<{
+    write: (data: Blob) => Promise<void>;
+    close: () => Promise<void>;
+  }>;
+}
+type SaveFilePicker = (
+  options?: SaveFilePickerOptions
+) => Promise<SaveFilePickerHandle>;
+
 function interpolate(template: string, vars: Record<string, string>): string {
   return Object.entries(vars).reduce(
     (acc, [key, value]) => acc.replace(`{${key}}`, value),
@@ -35,6 +53,7 @@ export default function PdfMergeTool() {
   const [phase, setPhase] = useState<"idle" | "merging" | "done">("idle");
   const [progress, setProgress] = useState<MergeProgress | null>(null);
   const [resultUrl, setResultUrl] = useState<string | null>(null);
+  const [resultBlob, setResultBlob] = useState<Blob | null>(null);
   const [resultMeta, setResultMeta] = useState<{ files: number; pages: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,6 +71,7 @@ export default function PdfMergeTool() {
       resultUrlRef.current = null;
     }
     setResultUrl(null);
+    setResultBlob(null);
     setResultMeta(null);
   }, []);
 
@@ -145,6 +165,7 @@ export default function PdfMergeTool() {
       const url = URL.createObjectURL(blob);
       resultUrlRef.current = url;
       setResultUrl(url);
+      setResultBlob(blob);
       setResultMeta({ files: readyItems.length, pages: totalReadyPages });
       setPhase("done");
     } catch {
@@ -155,7 +176,38 @@ export default function PdfMergeTool() {
     }
   };
 
-  const handleDownload = useCallback(() => {
+  const handleDownload = useCallback(async () => {
+    if (!resultBlob) return;
+
+    // Chrome/Edge: dialog "Save As" native — user pilih lokasi & nama.
+    const picker = (
+      window as unknown as { showSaveFilePicker?: SaveFilePicker }
+    ).showSaveFilePicker;
+    if (picker) {
+      try {
+        const handle = await picker({
+          suggestedName: "merged.pdf",
+          types: [
+            {
+              description: "PDF Document",
+              accept: { "application/pdf": [".pdf"] },
+            },
+          ],
+        });
+        const writable = await handle.createWritable();
+        await writable.write(resultBlob);
+        await writable.close();
+        return;
+      } catch (err) {
+        // User cancel dialog → diam saja, jangan fallback download.
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        // Error lain → lanjut ke fallback download biasa.
+      }
+    }
+
+    // Firefox/Safari atau picker gagal → download via object URL.
     if (!resultUrl) return;
     const a = document.createElement("a");
     a.href = resultUrl;
@@ -163,7 +215,7 @@ export default function PdfMergeTool() {
     document.body.appendChild(a);
     a.click();
     a.remove();
-  }, [resultUrl]);
+  }, [resultBlob, resultUrl]);
 
   const handleReset = useCallback(() => {
     revokeResult();
