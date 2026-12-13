@@ -1,0 +1,137 @@
+<p>Konten artikel di situs ini disimpan sebagai HTML mentah di Postgres — ditulis di editor rich-text TipTap atau di-paste sebagai markdown lalu dikonversi dengan <code>marked</code>. Di halaman artikel, HTML itu langsung masuk ke <code>dangerouslySetInnerHTML</code>. Nama itu sendiri adalah label peringatan, jadi sebelum HTML apa pun menyentuh DOM ia melewati satu fungsi: <code>sanitizeArticleHtml</code> di <code>lib/article-sanitize.ts</code>. Artikel ini membahas apa yang dilakukan fungsi tersebut, dan mengapa table of contents dibangun dalam <em>pass yang sama</em>.</p>
+
+<h2>Masalahnya: HTML Tersimpan Tetap HTML yang Tidak Tepercaya</h2>
+
+<p>"Tapi saya yang menulis artikelnya" itu benar — dan tidak relevan. Defense in depth tidak peduli siapa penulisnya:</p>
+
+<ul>
+<li><strong>Editor bukan satu-satunya penulis.</strong> Konten bisa di-seed, diimpor, atau di-paste dari tempat lain.</li>
+<li><strong>Konversi markdown juga markup.</strong> Output <code>marked</code> adalah HTML yang digenerate dari teks — <code>&lt;script&gt;</code> atau link <code>javascript:</code> yang di-paste tetap selamat dari konversi.</li>
+<li><strong><code>dangerouslySetInnerHTML</code> melewati React sepenuhnya.</strong> Tidak ada escaping, tidak ada proteksi virtual DOM. String apa pun yang Anda serahkan diparse sebagai HTML, script dan semuanya.</li>
+<li><strong>Satu baris buruk meracuni semua pengunjung.</strong> Stored XSS tidak mengenai penulis — ia mengenai semua orang yang membaca artikel.</li>
+</ul>
+
+<p>Solusinya membosankan dan benar: sanitize di jalur <em>keluar</em>, saat render, bukan di jalur masuk. Database menyimpan konten asli; setiap request mendapat versi bersih yang baru.</p>
+
+<h2>Lapisan 1: Allowlist, Bukan Blocklist</h2>
+
+<p><code>sanitize-html</code> dikonfigurasi dengan <code>allowedTags</code> — daftar eksplisit 24 tag yang benar-benar dipakai format artikel:</p>
+
+<pre><code>const ALLOWED_TAGS = [
+  "p", "h2", "h3", "h4", "ul", "ol", "li",
+  "a", "img", "blockquote", "code", "pre",
+  "strong", "em", "br", "hr",
+  "table", "thead", "tbody", "tr", "th", "td",
+];</code></pre>
+
+<p>Semua yang lain — <code>script</code>, <code>iframe</code>, <code>form</code>, <code>style</code>, atribut event-handler, <code>onerror</code> di gambar — dibuang. Kata kuncinya adalah <em>allowlist</em>: blocklist harus diperbarui setiap kali seseorang menemukan tag jahat baru; allowlist hanya perlu diperbarui saat Anda menambah fitur yang sah.</p>
+
+<p>Atribut di-allowlist per-tag, yang lebih ketat daripada daftar global:</p>
+
+<pre><code>allowedAttributes: {
+  a:    ["href", "target", "rel"],
+  img:  ["src", "alt", "width", "height"],
+  code: ["class"],   // syntax highlighting tetap selamat
+  pre:  ["class"],
+  h2:   ["id"], h3: ["id"], h4: ["id"],
+}</code></pre>
+
+<p>Perhatikan apa yang <em>tidak ada</em>: <code>img</code> tidak mendapat <code>onerror</code>, <code>style</code>, atau trik <code>srcset</code>; heading mendapat <code>id</code> (dibutuhkan untuk anchor) tapi tidak ada lainnya. <code>class</code> selamat di <code>code</code>/<code>pre</code> agar blok kode ber-highlight tetap berwarna.</p>
+
+<h2>Lapisan 2: URL Scheme adalah Vektor XSS yang Sebenarnya</h2>
+
+<p>Allowlist tag tidak menghentikan <code>&lt;a href="javascript:alert(1)"&gt;</code> klasik — <code>onerror</code> memang hilang bersama atributnya, tapi href <code>javascript:</code> tetap bisa jalan. Itu yang ditangani <code>allowedSchemes</code>:</p>
+
+<pre><code>allowedSchemes: ["http", "https", "mailto"]</code></pre>
+
+<p>URL apa pun yang tidak diawali scheme tersebut dibuang — <code>javascript:</code>, <code>data:</code>, <code>vbscript:</code> semuanya dinetralkan di level atribut. Untuk situs konten ini hampir cukup; gambar <code>data:</code> adalah satu-satunya korban, dan tidak ada yang butuh gambar base64 inline di artikel.</p>
+
+<h2>Lapisan 3: <code>transformTags</code> Memperkuat Link dalam Pass yang Sama</h2>
+
+<p>Link eksternal mendapat dua proteksi tanpa usaha penulis:</p>
+
+<pre><code>transformTags: {
+  a: (tagName, attribs) =&gt; {
+    const isExternal = /^https?:\/\//i.test(attribs.href ?? "");
+    return {
+      tagName,
+      attribs: {
+        ...attribs,
+        ...(isExternal
+          ? { target: "_blank", rel: "noopener noreferrer" }
+          : {}),
+      },
+    };
+  },
+}</code></pre>
+
+<p>Sekali dayung, dua burung:</p>
+
+<ul>
+<li><strong>Keamanan:</strong> <code>rel="noopener noreferrer"</code> memutus <code>window.opener</code> — situs yang ditautkan tidak bisa menavigasi <em>tab Anda</em> ke kloning phishing.</li>
+<li><strong>UX:</strong> <code>target="_blank"</code> membuat pembaca tetap di artikel alih-alih hilang ke situs eksternal.</li>
+</ul>
+
+<p>Pemeriksaannya regex sederhana pada href — link internal (<code>/tools/slowed-reverb</code>, <code>#anchor</code>) tidak disentuh. Melakukannya sebagai <em>transform</em> alih-alih post-processing berarti ia terjadi di dalam parse milik sanitizer sendiri, jadi tidak ada pass kedua atas HTML dan tidak ada kemungkinan transform itu sendiri dibypass.</p>
+
+<h2>Lapisan 4: TOC Dibangun dari HTML yang Sudah Disanitasi</h2>
+
+<p>Di sinilah bagian yang gampang salah secara halus. Table of contents butuh ID heading untuk anchor — tapi ID itu harus cocok dengan apa yang <em>benar-benar dirender</em>. Kalau TOC digenerate dari konten mentah lalu disanitasi setelahnya, ID-nya bisa melenceng. Jadi pass TOC berjalan <strong>setelah</strong> sanitasi, pada string bersih:</p>
+
+<pre><code>const withHeadingIds = clean.replace(
+  /&lt;(h[23])([^&gt;]*)&gt;([\s\S]*?)&lt;\/\1&gt;/gi,
+  (_match, tag, attrs, inner) =&gt; { /* ... */ }
+);</code></pre>
+
+<p>Untuk setiap <code>&lt;h2&gt;</code>/<code>&lt;h3&gt;</code> ia:</p>
+
+<ol>
+<li><strong>Mengekstrak teks</strong> via <code>stripTags</code> — entri TOC adalah teks polos, bukan HTML.</li>
+<li><strong>Menghormati <code>id</code> yang sudah ada</strong> kalau penulis menetapkannya, kalau tidak <strong>men-slug-kan teks heading</strong>.</li>
+<li><strong>Mendeduplikasi</strong> dengan <code>Map</code> — "## Setup" kedua menjadi <code>setup-2</code>, ketiga <code>setup-3</code>. ID duplikat adalah HTML invalid dan merusak anchor.</li>
+<li><strong>Mendorong <code>{ id, text, level }</code></strong> ke array TOC <em>dan</em> menulis ulang tag dengan <code>id</code> final.</li>
+</ol>
+
+<p>Karena penulisan ulang dan push TOC terjadi di callback yang sama, daftar anchor dan heading yang dirender <strong>tidak mungkin tidak sepakat</strong>. Itulah inti melakukan semuanya dalam satu pass.</p>
+
+<h2>Slugifier Layak Dilihat Lebih Dekat</h2>
+
+<p><code>slugifyHeading</code> adalah dua belas baris yang menangani kasus-kasus tidak glamor:</p>
+
+<pre><code>text.toLowerCase()
+  .normalize("NFKD")                    // dekomposisi aksen: é → e + ́
+  .replace(/[\u0300-\u036f]/g, "")      // buang combining marks
+  .replace(/[^a-z0-9\s-]/g, "")         // sisakan huruf, angka, spasi, strip
+  .trim()
+  .replace(/[\s_]+/g, "-")              // spasi/underscore → strip
+  .replace(/-+/g, "-")                  // rapatkan strip berulang
+  .replace(/^-+|-+$/g, "");             // pangkas strip di tepi</code></pre>
+
+<p>Strip <code>NFKD</code> + combining mark adalah yang membuatnya bekerja untuk Bahasa Indonesia dan bahasa Latin lain — "Konfigurasi &amp; Penggunaan" menjadi <code>konfigurasi-penggunaan</code>, bukan <code>konfigurasi--penggunaan</code>. Tanpa normalisasi Anda mendapat URL-encoded mess atau ID kosong pada heading beraksen.</p>
+
+<h2>Apa yang Dilakukan Halaman dengan Hasilnya</h2>
+
+<p>Kembali ke <code>app/(main)/articles/[slug]/page.tsx</code>:</p>
+
+<pre><code>const { html, toc } = sanitizeArticleHtml(resolved.content);</code></pre>
+
+<ul>
+<li><strong><code>html</code></strong> masuk ke <code>&lt;ArticleDetailContent&gt;</code> dan mendarat di <code>dangerouslySetInnerHTML</code> — aman sekarang, karena hanya tag/atribut/scheme allowlist yang selamat.</li>
+<li><strong><code>toc</code></strong> dirender sebagai kartu <code>&lt;nav&gt;</code> <em>di atas</em> artikel — tapi hanya jika <code>toc.length &gt;= 2</code>, jadi stub dua-heading tidak mendapat kotak TOC yang tidak perlu.</li>
+<li>Entri H3 mendapat indentasi <code>pl-4</code>, memberi daftar hierarki visual yang cocok dengan dokumen.</li>
+</ul>
+
+<p>Halaman yang sama juga mengeluarkan JSON-LD <code>BlogPosting</code> dan <code>BreadcrumbList</code> — konten tersanitasi ikut memberi makan metadata SEO, jadi HTML bersih penting melampaui keamanan.</p>
+
+<h2>Trade-off yang Jujur</h2>
+
+<ul>
+<li><strong>Pass TOC adalah regex, bukan parser.</strong> Ia bekerja karena input <em>baru saja</em> disanitasi ke himpunan tag yang dikenal — <code>&lt;h2&gt;</code> tidak bisa bersembunyi di dalam <code>&lt;script&gt;</code> lagi. Kalau Anda memakai ulang fungsi ini pada HTML arbitrer, parse dengan benar saja.</li>
+<li><strong><code>h4</code> mendapat atribut <code>id</code> tapi tidak masuk TOC</strong> — disengaja: empat level heading sudah cukup dalam sehingga H4 adalah detail implementasi, bukan navigasi.</li>
+<li><strong><code>img</code> tidak boleh punya atribut <code>loading</code></strong> — gambar di dalam artikel tidak bisa lazy-load via atribut. Untuk segelintir gambar cover/inline ini belum jadi masalah; perbaikan ke depan bisa mengizinkan <code>loading="lazy"</code>.</li>
+<li><strong>Sanitasi berjalan per-request.</strong> Untuk blog dengan trafik modest ini fine; situs high-traffic akan meng-cache hasilnya per versi artikel.</li>
+</ul>
+
+<h2>Penutup</h2>
+
+<p>Pola di sini layak dicuri untuk HTML buatan user atau impor apa pun: <strong>sanitize di batas, derive semua yang lain dari versi bersih.</strong> Allowlist menentukan apa yang boleh, cek scheme menentukan apa yang bisa ditautkan, transform memperkuat apa yang tersisa — dan TOC digenerate dari string tersanitasi yang sama yang ia anotasi, jadi navigasi dan konten secara struktural mustahil tidak sepakat. Satu fungsi, satu pass, tanpa kepercayaan.</p>

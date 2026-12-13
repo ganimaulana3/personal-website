@@ -1,0 +1,71 @@
+<p>Di artikel sebelumnya kami membahas <a href="/articles/slowed-reverb-preview-equals-export">sisi export</a>: SoundTouch per-chunk, <code>OfflineAudioContext</code>, encode WAV. Tapi preview adalah binatang yang berbeda — ia harus terdengar sama sambil berjalan <strong>live</strong>, merespons slider dalam hitungan milidetik. Artikel ini tentang mesin itu.</p>
+
+<h2>Tantangannya: Pitch Shift Real-Time</h2>
+
+<p>Untuk export, SoundTouch mendapat seluruh file dan memprosesnya per chunk 8.192-frame. Untuk preview, tidak ada momen "seluruh file" — audio harus mengalir terus-menerus, 2.048 frame sekaligus, cukup cepat untuk mengikuti playback.</p>
+
+<p>Web Audio API tidak punya node pitch-shift, jadi tool ini memakai class <strong><code>PitchShifter</code></strong> dari <code>soundtouchjs</code> — yang membungkus SoundTouch di sekitar <code>ScriptProcessorNode</code>. Setiap kuantum audio (2048 frame ≈ 46ms pada 44.1kHz), script processor memberi makan sample ke SoundTouch dan mengeluarkan output yang sudah di-pitch/tempo-shift.</p>
+
+<pre><code>const shifter = new PitchShifter(ctx, buffer, 2048, onEnded);
+shifter.pitch = pitchRatioFor(settings);
+shifter.tempo = settings.speed;</code></pre>
+
+<p>Matematika <code>pitchRatioFor</code>-nya sama dengan export — jadi karakter yang Anda dengar adalah karakter yang Anda dapat.</p>
+
+<h2>Trik Play/Pause: Connect dan Disconnect</h2>
+
+<p><code>ScriptProcessorNode</code> itu tidak biasa: callback-nya hanya berjalan <strong>selama node tersambung ke graph output</strong>. Itu memungkinkan trik murah untuk transport control:</p>
+
+<ul>
+<li><strong>Play</strong> → <code>shifter.node.connect(chain.input)</code> — processor bangun, SoundTouch mengalir.</li>
+<li><strong>Pause</strong> → <code>shifter.node.disconnect(chain.input)</code> — processor diam. State internal SoundTouch tersimpan, jadi playback lanjut persis dari posisi berhenti — tanpa restart, tanpa click.</li>
+</ul>
+
+<p>Tidak ada logika "pause" terpisah, tidak ada bookkeeping buffer. State koneksi <em>adalah</em> state transport.</p>
+
+<h2>Slider yang Tidak Me-rebuild Apa pun</h2>
+
+<p>Menggerakkan slider di tengah playback tidak boleh mengganggu audio. Dua mekanisme yang menanganinya:</p>
+
+<p><strong>Pitch/tempo</strong> — <code>setPitchTempo</code> hanya menulis <code>shifter.pitch</code>/<code>shifter.tempo</code>. SoundTouch menerapkan nilai baru di chunk berikutnya. Tidak ada node yang disentuh.</p>
+
+<p><strong>EQ / wet / volume</strong> — <code>updateEffectParams</code> memanggil <code>setTargetAtTime</code> (transisi 20ms) pada <code>AudioParam</code> yang sudah ada:</p>
+
+<pre><code>chain.filters.low.gain.setTargetAtTime(eq.low, t, 0.02);
+chain.wetGain.gain.setTargetAtTime(wet * 1.1, t, 0.02);</code></pre>
+
+<p>Topologi graph tidak pernah berubah — node yang sama, koneksi yang sama, hanya nilai parameter yang meluncur. Makanya geseran slider terdengar mulus, bukan klik.</p>
+
+<h2>Saat Struktur <em>Memang</em> Berubah: Ganti Preset</h2>
+
+<p>Satu-satunya kasus yang butuh rebuild adalah ganti preset reverb — tiap preset butuh impulse response-nya sendiri di <code>ConvolverNode</code>. <code>setReverbPreset</code> membangun chain baru, lalu <strong>memindahkan koneksi shifter</strong> ke input baru dan memutus chain lama. Kalau audio sedang playing, ia terus jalan selama perpindahan.</p>
+
+<h2>Reverb Generate: IR dari Matematika Murni</h2>
+
+<p>Tanpa file IR — <code>generateImpulse</code> mensintesis impulse response stereo secara prosedural:</p>
+
+<ol>
+<li><strong>Noise stereo ter-dekorrelasi</strong> — kiri/kanan independen supaya reverb terasa lebar</li>
+<li><strong>Decay eksponensial</strong> — <code>exp(-6.9078·t/decay)</code> memberi −60dB di akhir tail</li>
+<li><strong>One-pole lowpass yang berubah seiring waktu</strong> — cutoff mulai sampai 18kHz lalu <em>turun</em> sepanjang tail, meniru absorpsi frekuensi tinggi material ruangan (itulah parameter <code>damping</code>)</li>
+<li><strong>Normalisasi peak ke 0.9</strong> — level wet konsisten antar preset</li>
+</ol>
+
+<p>Preset hanyalah triple <code>{decay, damping, preDelay}</code> — "Elve Den" decay 2.6 detik, "Church" 5.5 detik. Beberapa preset <strong>me-mix</strong> IR: <code>elve-cloakroom</code> menjumlahkan impulse Elve Den dan Cloakroom dengan bobot 50/50, lalu dinormalisasi. Kalau preset menunjuk file <code>.wav</code> IR asli yang gagal dimuat, ia diam-diam fallback ke generate — dan setiap hasil di-cache per preset dalam <code>Map</code>, jadi preview dan export memakai buffer yang persis sama.</p>
+
+<h2>Detail Tidak Menarik yang Penting</h2>
+
+<ul>
+<li><strong>iOS Safari</strong> mewajibkan <code>AudioContext.resume()</code> di dalam user gesture — <code>play()</code> memanggilnya sebelum connect, dan connect terjadi setelah promise resume settle supaya tidak ada audio yang ter-drop.</li>
+<li><strong>Seek</strong> memakai setter <code>percentagePlayed</code> SoundTouch. Setelah lagu habis, shifter berada di akhir stream internalnya — seek atau replay me-rebuild-nya dari buffer dulu.</li>
+<li><strong><code>masterGain</code> hanya untuk preview</strong> — slider volume Anda mengatur kekerasan monitor; export selalu merender dengan gain unity.</li>
+<li><strong>Sumber mono</strong> di-upmix ke stereo untuk buffer interleaved shifter; effect chain menangani sisanya.</li>
+</ul>
+
+<h2>Trade-off yang Jujur</h2>
+
+<p><code>ScriptProcessorNode</code> sudah deprecated sebagai pengganti <code>AudioWorkletNode</code> — migrasinya direncanakan tapi tidak trivial, karena <code>PitchShifter</code> dari <code>soundtouchjs</code> dibangun di atas API script processor. Latensinya ~46ms per kuantum plus lookahead SoundTouch sendiri — tidak masalah untuk monitoring, tidak relevan untuk export. Dan SoundTouch adalah phase vocoder: bagus untuk estetika slowed, belum cukup transparan untuk critical listening.</p>
+
+<h2>Penutup</h2>
+
+<p>Mesin preview ini adalah akrobat: DSP streaming, hack lifecycle graph, randomness yang di-cache, dan audio yang digate gesture — semua supaya apa yang Anda dengar saat mengutak-atik slider <em>adalah</em> yang ter-download. Coba di <a href="/tools/slowed-reverb">Slowed + Reverb</a>: masukkan lagu, mainkan slider speed, dan pindah-pindah antara <strong>Elve Den</strong> dan <strong>Basement</strong> saat lagu sedang jalan.</p>

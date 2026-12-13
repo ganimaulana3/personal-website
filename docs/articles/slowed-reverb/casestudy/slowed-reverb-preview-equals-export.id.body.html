@@ -1,0 +1,78 @@
+<p>Di <a href="/tools/slowed-reverb">Slowed + Reverb</a>, audio yang Anda dengar saat menggeser slider adalah hasil yang <strong>persis sama</strong> dengan file <code>.wav</code> yang ter-download. Kedengarannya sepele — padahal sebenarnya sulit, karena preview dan export berjalan lewat <strong>dua code path yang sepenuhnya berbeda</strong>. Artikel ini menjelaskan bagaimana tool menjaga keduanya tetap identik.</p>
+
+<h2>Masalah Inti: Pitch Bukan Node Web Audio</h2>
+
+<p>Effect chain (EQ → dry/wet reverb → master) adalah Web Audio API biasa — bisa berjalan identik di <code>AudioContext</code> maupun <code>OfflineAudioContext</code>. Tapi jantung efek "slowed" — pitch shift + perubahan tempo — tidak punya node native di Web Audio. Tidak bisa pakai <code>playbackRate</code> (itu mengubah pitch <em>dan</em> kecepatan sekaligus — justru kebalikannya) atau <code>detune</code> saja.</p>
+
+<p>Jadi tool ini memakai <strong>SoundTouch</strong> — library open-source untuk time-stretch/pitch-shift (<code>soundtouchjs</code>). SoundTouch adalah DSP murni berbasis CPU: ia tidak tahu apa-apa soal <code>AudioContext</code> atau speaker. Ia hanya mentransformasi buffer sample.</p>
+
+<p>Itu menciptakan pertanyaan arsitektur yang menarik: bagaimana menjalankan SoundTouch secara real-time untuk preview <em>dan</em> offline untuk export, tanpa keduanya terdengar berbeda?</p>
+
+<h2>Satu Algoritma, Dua Driver</h2>
+
+<p>SoundTouch-nya sendiri dipakai bersama — class <code>SoundTouch</code>/<code>PitchShifter</code> yang sama dari <code>soundtouchjs</code>. Yang berbeda adalah driver di sekitarnya:</p>
+
+<pre><code>Preview: PitchShifter mengalirkan chunk 2048-frame lewat ScriptProcessorNode
+         → output masuk effect chain live → speaker
+
+Export : processPitchTempo() memberi makan seluruh buffer per 8192-frame,
+         menguras buffer internal SoundTouch sampai kosong → AudioBuffer baru</code></pre>
+
+<p>Kedua path menghitung dua angka yang sama:</p>
+
+<pre><code>st.pitch = pitchRatioFor(settings); // speed × 2^(semitones/12) — atau hanya semitone jika preservePitch
+st.tempo = settings.speed;          // durasi output = input / speed</code></pre>
+
+<p><code>pitchRatioFor</code> ada di satu tempat (<code>lib/audio/pitch.ts</code>) dan dipakai oleh <strong>kedua</strong> shifter preview maupun renderer offline. Saat <code>preservePitch</code> mati — default untuk suara slowed — rasio pitch sama dengan <code>speed × rasio semitone</code>, dan itulah kenapa memperlambat lagu juga menurunkan pitch-nya. Perilaku itu adalah setting, bukan kebetulan, dan kedua path menaatinya secara identik.</p>
+
+<h2>Setelah Pitch: Satu Chain, Dua Konteks</h2>
+
+<p>Setelah pitch/tempo selesai, preview dan export bertemu di builder effect chain yang <strong>sama</strong>:</p>
+
+<pre><code>buildEffectChain(ctx: BaseAudioContext, eq, reverb, masterVolume)</code></pre>
+
+<p>Bertipe <code>BaseAudioContext</code>, jadi <code>AudioContext</code> (preview) dan <code>OfflineAudioContext</code> (export) membangun topologi yang identik:</p>
+
+<pre><code>source → EQ (lowshelf 200Hz / peaking 1kHz / highshelf 4kHz)
+       → dry gain ──────────────────────────┐
+       → preDelay → ConvolverNode → wet gain ─┤→ masterGain → destination</code></pre>
+
+<p>Ini pola yang sama dengan artikel kami sebelumnya tentang <a href="/articles/why-preview-equals-export">kenapa preview sama dengan export</a> — satu builder, dua konteks, tanpa logika duplikat.</p>
+
+<h2>Pipeline Export, Tahap demi Tahap</h2>
+
+<p><code>renderToWav()</code> (<code>lib/audio/render.ts</code>) menjalankan tiga tahap, dan progress bar yang Anda lihat diberi bobot mengikuti tahap-tahap itu (60% pitch / 30% FX / 10% encode):</p>
+
+<p><strong>Tahap 1 — pitch/tempo (<code>processPitchTempo</code>).</strong> SoundTouch memproses buffer per 8.192-frame, yield ke event loop tiap beberapa chunk agar UI tetap responsif. Setelah input habis, ia menguras buffer overlap internal SoundTouch — di sanalah tail audio hasil pitch-shift berada — lalu trim ke panjang output yang tepat.</p>
+
+<p><strong>Tahap 2 — FX (<code>OfflineAudioContext</code>).</strong> <code>OfflineAudioContext</code> baru dibuat dengan durasi dan sample rate buffer hasil proses. <code>buildEffectChain</code> dipanggil padanya — <code>getImpulse</code> men-decode/meng-generate impulse response preset <em>di dalam konteks offline</em>. Buffer source memutar audio, <code>startRendering()</code> me-resolve <code>AudioBuffer</code> hasil. Karena offline, tidak ada batas real-time: lagu 4 menit dirender secepat CPU sanggup.</p>
+
+<p><strong>Tahap 3 — encode (<code>encodeWavPcm16</code>).</strong> Data channel diekstrak dan ditulis sebagai WAV PCM 16-bit. WAV, bukan MP3 — lossless, tanpa latensi encoder, dan ukuran file jujur mencerminkan kualitas audio.</p>
+
+<h2>Detail yang Menjaga Determinisme</h2>
+
+<p>Builder yang dipakai bersama saja belum cukup. Tiga detail ini yang penting secara spesifik di sini:</p>
+
+<h3>1. <code>masterGain</code> hanya untuk preview</h3>
+
+<p><code>buildEffectChain</code> menerima parameter <code>masterVolume</code>. Preview meneruskan volume monitor Anda; export memanggilnya dengan default <code>1.0</code>. Slider volume mengatur apa yang Anda <em>dengar</em>, tidak pernah apa yang Anda <em>download</em>.</p>
+
+<h3>2. Impulse response di-cache, bukan di-regenerate</h3>
+
+<p>IR yang di-generate memakai <code>Math.random()</code>. <code>getImpulse</code> meng-cache <code>Promise&lt;AudioBuffer&gt;</code> per preset dalam <code>Map</code> — preview dan export menerima buffer IR yang <em>sama</em>. Kalau di-generate ulang saat export, tail reverb akan terdengar berbeda dari yang Anda dengar.</p>
+
+<h3>3. Settings pitch adalah data, bukan node state</h3>
+
+<p>Speed, semitone, dan preservePitch adalah nilai polos yang di-inject ke SoundTouch di awal tiap run. Tidak ada state tersembunyi di dalam shifter yang bisa drift antara preview dan export.</p>
+
+<h2>Trade-off yang Jujur</h2>
+
+<ul>
+<li><strong>Pitch adalah tahap paling lambat.</strong> SoundTouch adalah JS single-threaded — makanya ia mendapat bobot 60% progress, dan kenapa track yang sangat panjang butuh waktu untuk export.</li>
+<li><strong>Memory.</strong> Export menyimpan buffer sumber, buffer hasil pitch, dan buffer render offline secara bersamaan. Inilah alasan ada limit upload.</li>
+<li><strong>Streaming vs batch bisa beda tipis.</strong> State machine SoundTouch memproses chunk secara identik di kedua path, tapi output <code>PitchShifter</code> real-time lewat <code>ScriptProcessorNode</code> ber-buffer 2048-frame sementara export memakai chunk 8192-frame. Dalam praktik matematika DSP-nya sama; kalau mau verifikasi bit-exact, render lalu bandingkan waveform — tahap FX akan cocok persis.</li>
+</ul>
+
+<h2>Coba Sendiri</h2>
+
+<p>Buka <a href="/tools/slowed-reverb">Slowed + Reverb</a>, pilih lagu, atur preset seperti <strong>Elve Den</strong> dengan speed sekitar 0.85, export, lalu A/B-kan hasil download dengan preview-nya. Bedanya seharusnya nol — itulah kontraknya.</p>

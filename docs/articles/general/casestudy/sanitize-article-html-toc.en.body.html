@@ -1,0 +1,137 @@
+<p>Article content on this site is stored as raw HTML in Postgres — written in a TipTap rich-text editor or pasted as markdown and converted with <code>marked</code>. On the article page it goes straight into <code>dangerouslySetInnerHTML</code>. That name is a warning label, so before any of that HTML touches the DOM it passes through one function: <code>sanitizeArticleHtml</code> in <code>lib/article-sanitize.ts</code>. This article is about what that function does, and why the table of contents is built in the <em>same</em> pass.</p>
+
+<h2>The Problem: Stored HTML Is Still Untrusted HTML</h2>
+
+<p>"But only I write articles" is true — and irrelevant. Defense in depth doesn't care who the author is:</p>
+
+<ul>
+<li><strong>The editor isn't the only writer.</strong> Content can be seeded, imported, or pasted from elsewhere.</li>
+<li><strong>Markdown conversion is markup too.</strong> <code>marked</code> output is HTML generated from text — a pasted <code>&lt;script&gt;</code> or <code>javascript:</code> link survives conversion.</li>
+<li><strong><code>dangerouslySetInnerHTML</code> bypasses React entirely.</strong> No escaping, no virtual DOM protection. Whatever string you hand it is parsed as HTML, scripts and all.</li>
+<li><strong>One bad row poisons every visitor.</strong> Stored XSS doesn't hit the author — it hits everyone who reads the article.</li>
+</ul>
+
+<p>The fix is boring and correct: sanitize on the way <em>out</em>, at render time, not on the way in. The database keeps the original content; every request gets a freshly cleaned version.</p>
+
+<h2>Layer 1: An Allowlist, Not a Blocklist</h2>
+
+<p><code>sanitize-html</code> is configured with <code>allowedTags</code> — an explicit list of 24 tags the article format actually uses:</p>
+
+<pre><code>const ALLOWED_TAGS = [
+  "p", "h2", "h3", "h4", "ul", "ol", "li",
+  "a", "img", "blockquote", "code", "pre",
+  "strong", "em", "br", "hr",
+  "table", "thead", "tbody", "tr", "th", "td",
+];</code></pre>
+
+<p>Everything else — <code>script</code>, <code>iframe</code>, <code>form</code>, <code>style</code>, event-handler attributes, <code>onerror</code> on images — is stripped. The key word is <em>allowlist</em>: a blocklist would need updating every time someone invents a new nasty tag; an allowlist only needs updating when you add a legitimate feature.</p>
+
+<p>Attributes are allowlisted per-tag, which is stricter than a global list:</p>
+
+<pre><code>allowedAttributes: {
+  a:    ["href", "target", "rel"],
+  img:  ["src", "alt", "width", "height"],
+  code: ["class"],   // syntax highlighting survives
+  pre:  ["class"],
+  h2:   ["id"], h3: ["id"], h4: ["id"],
+}</code></pre>
+
+<p>Note what's <em>absent</em>: <code>img</code> gets no <code>onerror</code>, <code>style</code>, or <code>srcset</code> tricks; headings get <code>id</code> (needed for anchors) but nothing else. <code>class</code> survives on <code>code</code>/<code>pre</code> so highlighted code blocks keep their colors.</p>
+
+<h2>Layer 2: URL Schemes Are the Real XSS Vector</h2>
+
+<p>Tag allowlists don't stop the classic <code>&lt;a href="javascript:alert(1)"&gt;</code> or <code>&lt;img src="x" onerror="..."&gt;</code> — well, the <code>onerror</code> is gone with the attributes, but a <code>javascript:</code> href would still work. That's what <code>allowedSchemes</code> handles:</p>
+
+<pre><code>allowedSchemes: ["http", "https", "mailto"]</code></pre>
+
+<p>Any URL not starting with those schemes is dropped — <code>javascript:</code>, <code>data:</code>, <code>vbscript:</code> all neutralized at the attribute level. For a content site this is nearly sufficient; <code>data:</code> images are the only casualty, and nobody needs embedded base64 images in articles.</p>
+
+<h2>Layer 3: <code>transformTags</code> Hardens Links in the Same Pass</h2>
+
+<p>External links get two protections without any author effort:</p>
+
+<pre><code>transformTags: {
+  a: (tagName, attribs) =&gt; {
+    const isExternal = /^https?:\/\//i.test(attribs.href ?? "");
+    return {
+      tagName,
+      attribs: {
+        ...attribs,
+        ...(isExternal
+          ? { target: "_blank", rel: "noopener noreferrer" }
+          : {}),
+      },
+    };
+  },
+}</code></pre>
+
+<p>Two birds, one stone:</p>
+
+<ul>
+<li><strong>Security:</strong> <code>rel="noopener noreferrer"</code> severs <code>window.opener</code> — a linked site can't navigate <em>your</em> tab to a phishing clone.</li>
+<li><strong>UX:</strong> <code>target="_blank"</code> keeps readers on the article instead of losing them to an external site.</li>
+</ul>
+
+<p>The check is a simple regex on the href — internal links (<code>/tools/slowed-reverb</code>, <code>#anchor</code>) are untouched. Doing this as a <em>transform</em> rather than post-processing means it happens inside the sanitizer's own parse, so there's no second pass over the HTML and no chance of the transform itself being bypassed.</p>
+
+<h2>Layer 4: The TOC Is Built From the Sanitized HTML</h2>
+
+<p>Here's the part that's easy to get subtly wrong. A table of contents needs heading IDs to anchor to — but those IDs must match what's <em>actually rendered</em>. If you generate the TOC from the raw content and sanitize afterward, the IDs can drift. So the TOC pass runs <strong>after</strong> sanitization, on the clean string:</p>
+
+<pre><code>const withHeadingIds = clean.replace(
+  /&lt;(h[23])([^&gt;]*)&gt;([\s\S]*?)&lt;\/\1&gt;/gi,
+  (_match, tag, attrs, inner) =&gt; { /* ... */ }
+);</code></pre>
+
+<p>For each <code>&lt;h2&gt;</code>/<code>&lt;h3&gt;</code> it:</p>
+
+<ol>
+<li><strong>Extracts text</strong> via <code>stripTags</code> — TOC entries are plain text, not HTML.</li>
+<li><strong>Respects an existing <code>id</code></strong> if the author set one, otherwise <strong>slugifies the heading text</strong>.</li>
+<li><strong>Deduplicates</strong> with a <code>Map</code> — the second "## Setup" becomes <code>setup-2</code>, the third <code>setup-3</code>. Duplicate IDs are invalid HTML and break anchors.</li>
+<li><strong>Pushes <code>{ id, text, level }</code></strong> to the TOC array <em>and</em> rewrites the tag with the final <code>id</code>.</li>
+</ol>
+
+<p>Because the rewrite and the TOC push happen in the same callback, the anchor list and the rendered headings <strong>cannot disagree</strong>. That's the whole point of doing it in one pass.</p>
+
+<h2>The Slugifier Deserves a Closer Look</h2>
+
+<p><code>slugifyHeading</code> is twelve lines that handle the unglamorous cases:</p>
+
+<pre><code>text.toLowerCase()
+  .normalize("NFKD")                    // decompose accents: é → e + ́
+  .replace(/[\u0300-\u036f]/g, "")      // strip combining marks
+  .replace(/[^a-z0-9\s-]/g, "")         // keep letters, digits, spaces, hyphens
+  .trim()
+  .replace(/[\s_]+/g, "-")              // spaces/underscores → hyphens
+  .replace(/-+/g, "-")                  // collapse repeated hyphens
+  .replace(/^-+|-+$/g, "");             // trim leading/trailing hyphens</code></pre>
+
+<p>The <code>NFKD</code> + combining-mark strip is what makes it work for Indonesian and other Latin-script languages — "Konfigurasi &amp; Penggunaan" becomes <code>konfigurasi-penggunaan</code>, not <code>konfigurasi--penggunaan</code>. Without normalization you'd get percent-encoded mess or empty IDs on accented headings.</p>
+
+<h2>What the Page Does With the Result</h2>
+
+<p>Back in <code>app/(main)/articles/[slug]/page.tsx</code>:</p>
+
+<pre><code>const { html, toc } = sanitizeArticleHtml(resolved.content);</code></pre>
+
+<ul>
+<li><strong><code>html</code></strong> goes into <code>&lt;ArticleDetailContent&gt;</code> and lands in <code>dangerouslySetInnerHTML</code> — safe now, because only allowlisted tags/attributes/schemes survived.</li>
+<li><strong><code>toc</code></strong> renders as a <code>&lt;nav&gt;</code> card <em>above</em> the article — but only <code>toc.length &gt;= 2</code>, so a two-heading stub doesn't get a pointless TOC box.</li>
+<li>H3 entries get <code>pl-4</code> indentation, giving the list visual hierarchy matching the document.</li>
+</ul>
+
+<p>The same page also emits <code>BlogPosting</code> and <code>BreadcrumbList</code> JSON-LD — the sanitized content feeds SEO metadata too, so clean HTML matters beyond security.</p>
+
+<h2>Honest Trade-Offs</h2>
+
+<ul>
+<li><strong>The TOC pass is regex, not a parser.</strong> It works because the input was <em>just</em> sanitized to a known tag set — <code>&lt;h2&gt;</code> can't hide inside a <code>&lt;script&gt;</code> anymore. If you reuse this function on arbitrary HTML, parse properly instead.</li>
+<li><strong><code>h4</code> gets an <code>id</code> attribute but no TOC entry</strong> — deliberate: four heading levels is deep enough that H4s are implementation details, not navigation.</li>
+<li><strong><code>img</code> has no <code>loading</code> attribute allowed</strong> — images inside articles can't be lazy-loaded via attribute. For a handful of cover/inline images this hasn't mattered; a future improvement could allow <code>loading="lazy"</code>.</li>
+<li><strong>Sanitization runs per-request.</strong> For a blog with modest traffic this is fine; a high-traffic site would cache the result per article version.</li>
+</ul>
+
+<h2>Closing</h2>
+
+<p>The pattern here is worth stealing for any user-generated or imported HTML: <strong>sanitize at the boundary, derive everything else from the clean version.</strong> The allowlist decides what's allowed, the scheme check decides what's linkable, the transform hardens what remains — and the TOC is generated from the same sanitized string it annotates, so the navigation and the content are structurally incapable of disagreeing. One function, one pass, no trust required.</p>

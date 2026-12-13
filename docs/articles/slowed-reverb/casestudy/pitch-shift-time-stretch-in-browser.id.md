@@ -3,7 +3,7 @@
   Slug       : pitch-shift-time-stretch-in-browser
   Title      : Cara Kerja Pitch Shift & Time-Stretch di Browser (Deep-Dive SoundTouch)
   Excerpt    : Bedah SoundTouch di dalam Slowed + Reverb — WSOLA stretching, trik matematika rate/tempo, pemrosesan offline per-chunk, flush tail, dan kenapa artefaknya pas untuk estetika slowed.
-  Category   : casestudy
+  Category   : case-study
   Tags       : web-audio, javascript, audio, soundtouch, dsp, pitch-shift, time-stretch, tutorial
   Related    : relatedTool = "slowed-reverb"; relatedProjectSlug opsional
   SEO title  : Cara Kerja Pitch Shift & Time-Stretch di Browser — Deep-Dive SoundTouch

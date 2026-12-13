@@ -1,0 +1,80 @@
+<p>Buka <a href="/tools/slowed-reverb">Slowed + Reverb</a> dan bagian reverb menawarkan delapan preset: None, Elve Den, Cloakroom, Elve Den Cloakroom, Basement, Hall, Plate, dan Church. Semuanya terdengar berbeda secara nyata — padahal di baliknya, tiap preset hanyalah <strong>tiga angka</strong>. Artikel ini menjelaskan arti akustik angka-angka itu, bagaimana presetnya dirancang, dan mana yang cocok untuk situasi apa.</p>
+
+<h2>Reverb Adalah Sidik Jari sebuah Ruangan</h2>
+
+<p>Reverb nyata adalah yang terjadi saat suara memantul dari dinding, langit-langit, dan perabotan. Yang membedakan concert hall dari kamar mandi bukan "reverb lebih banyak" — melainkan <em>bentuk</em> decay-nya:</p>
+
+<ul>
+<li><strong>Decay time</strong> — berapa lama pantulan butuh untuk mati. Ruangan kecil mati cepat; katedral berdengung berdetik-detik.</li>
+<li><strong>Damping</strong> — frekuensi tinggi terserap lebih cepat daripada rendah. Karpet dan gorden memangsa treble; dinding batu memantulkannya. Makanya tail reverb nyata makin lama makin gelap.</li>
+<li><strong>Pre-delay</strong> — jeda antara suara kering dan pantulan pertama. Ruangan besar punya jeda yang terasa; ruangan kecil mengaburkannya.</li>
+</ul>
+
+<p><code>ConvolverNode</code> mereproduksi semua ini dengan <em>impulse response</em> — rekaman (atau sintesis) dari "suara ruangan" saat dipukul klik. Tool kami meng-generate IR ini secara prosedural — tanpa sample — jadi tiap preset adalah ruang akustik yang diparameterkan.</p>
+
+<h2>Tiga Parameter</h2>
+
+<p>Setiap preset di <code>lib/audio/presets.ts</code> adalah triple:</p>
+
+<pre><code>{ decay: number;    // detik — panjang tail, titik -60dB
+  damping: number;  // 0..1 — seberapa cepat high-end terserap
+  preDelay: number; // detik — jeda sebelum pantulan pertama }</code></pre>
+
+<p>Dipetakan ke generator (<code>generateImpulse</code> di <code>lib/audio/impulse.ts</code>):</p>
+
+<ul>
+<li><strong>Decay</strong> menentukan laju decay eksponensial — kode menargetkan −60dB tepat di detik ke-<code>decay</code>.</li>
+<li><strong>Damping</strong> menentukan cutoff lowpass awal: <code>18000 × 0.02^damping</code> Hz. Pada damping 0 cutoff-nya 18kHz (terang); pada damping 1 sekitar 360Hz (sangat gelap). Cutoff lalu <em>terus turun</em> sepanjang tail — frekuensi tinggi mati lebih dulu, persis seperti ruangan nyata.</li>
+<li><strong>Pre-delay</strong> menyisipkan silence di awal IR — sinyal kering sampai lebih dulu sebelum ada pantulan.</li>
+</ul>
+
+<h2>Daftar Preset, Didecode</h2>
+
+<table>
+<thead>
+<tr><th>Preset</th><th>Decay</th><th>Damping</th><th>PreDelay</th><th>Karakter akustik</th></tr>
+</thead>
+<tbody>
+<tr><td>None</td><td>—</td><td>—</td><td>—</td><td>Bypass — dry saja</td></tr>
+<tr><td>Elve Den</td><td>2.6s</td><td>0.45</td><td>15ms</td><td>Ruangan sedang, hangat — suara khas slowed+reverb</td></tr>
+<tr><td>Cloakroom</td><td>1.4s</td><td>0.65</td><td>8ms</td><td>Kecil, mati, gelap — ruang belakang klub yang intim</td></tr>
+<tr><td>Elve Den Cloakroom</td><td>2.0s</td><td>0.55</td><td>12ms</td><td>Blend IR 50/50 dari dua preset di atas</td></tr>
+<tr><td>Basement</td><td>3.2s</td><td>0.80</td><td>20ms</td><td>Panjang, gelap, teredam — basement beton</td></tr>
+<tr><td>Hall</td><td>4.5s</td><td>0.50</td><td>30ms</td><td>Ruang besar terang — energi concert hall</td></tr>
+<tr><td>Plate</td><td>3.6s</td><td>0.15</td><td>5ms</td><td>Panjang tapi terang, tanpa pre-delay — plate reverb ala EMT</td></tr>
+<tr><td>Church</td><td>5.5s</td><td>0.70</td><td>40ms</td><td>Besar, jauh, gelap — tail katedral</td></tr>
+</tbody>
+</table>
+
+<p>Dua detail yang layak dicatat:</p>
+
+<ul>
+<li><strong>Plate adalah yang aneh</strong> — damping 0.15 menjaga high-end tetap hidup selama 3.6 detik, dan pre-delay 5ms membuat pantulan datang hampir seketika. Itu disengaja: plate reverb (jenis hardware yang dipakai di rekaman klasik) tidak punya "ruangan" — hanya kilau metalik yang terang.</li>
+<li><strong>Pre-delay skalanya dengan ukuran</strong> — Church dapat 40ms, Cloakroom 8ms. Anda bisa <em>mendengar</em> ruangan membesar sebelum Anda mendengar warnanya menggelap.</li>
+</ul>
+
+<h2>Mixing Preset: Elve Den Cloakroom</h2>
+
+<p>Satu preset tidak muat rapi dalam bentuk <code>{decay, damping, preDelay}</code>: blend. <code>elve-cloakroom</code> mendeklarasikan array <code>mix</code> — dua preset komponen dengan bobot 0.5 masing-masing. Generator merender kedua IR, menjumlahkannya per-sample, lalu menormalisasi ulang ke peak 0.9.</p>
+
+<p>Hasilnya berada <em>di antara</em> induknya tapi bukan sekadar rata-rata — pantulan awal datang dari kedua ruang, dan decay gabungannya punya envelope yang sedikit lebih kompleks daripada keduanya. Ini sedulan kecil dari apa yang dilakukan desainer reverb algoritmik saat melapisi ruangan.</p>
+
+<h2>Memilih Preset: Peta Praktis</h2>
+
+<ul>
+<li><strong>Elve Den</strong> — default bukan tanpa alasan: 2.6s cukup panjang untuk mengaburkan transien menjadi wash yang dreamy, damping 0.45 menjaga vokal tetap terbaca. Mulai dari sini.</li>
+<li><strong>Cloakroom</strong> — saat lagu sudah padat. Reverb pendek + gelap menambah ruang tanpa menguburkan mix.</li>
+<li><strong>Basement</strong> — untuk edit lo-fi atau phonk-adjacent yang moody. Damping berat (0.8) menjinakkan high-end keras — cocok dipadukan dengan pitch slowed.</li>
+<li><strong>Hall / Church</strong> — untuk edit dramatis, sinematik. Pakai hemat: tail 4.5–5.5s akan mengubur bagian vokal yang cepat.</li>
+<li><strong>Plate</strong> — saat Anda mau reverb "studio" yang jelas tanpa karakter ruangan. Bagus untuk vokal dan snare.</li>
+</ul>
+
+<p>Dan slider <strong>wet</strong> (0–1, dipetakan ke gain <code>wet × 1.1</code> dengan dry di <code>1 − wet × 0.5</code>) mengatur blend-nya — preset membentuk ruang, wet menentukan seberapa banyak ruang itu yang Anda dengar.</p>
+
+<h2>Kenapa Tidak Cukup Satu Knob "Reverb"?</h2>
+
+<p>Karena reverb bukan satu dimensi. Satu slider decay-time tidak bisa mengekspresikan "ruangan gelap" vs "plate terang" vs "katedral raksasa" — itu berbeda dalam <em>perilaku spektral</em> sepanjang waktu, bukan sekadar panjang. Tiga parameter per preset adalah minimum yang bisa menangkapnya, dan delapan preset mencakup area berguna dari ruang itu untuk genre yang benar-benar di-slow: R&amp;B, phonk, bedroom pop, dan edit sinematik.</p>
+
+<h2>Coba Sendiri</h2>
+
+<p>Di <a href="/tools/slowed-reverb">Slowed + Reverb</a>, muat lagu yang sama dan pindah-pindah antara <strong>Elve Den</strong>, <strong>Basement</strong>, dan <strong>Church</strong> pada level wet yang sama — perbedaan panjang tail dan kekegelapannya langsung terasa. Lalu coba <strong>Elve Den Cloakroom</strong> untuk mendengar seperti apa ruang hasil blend.</p>

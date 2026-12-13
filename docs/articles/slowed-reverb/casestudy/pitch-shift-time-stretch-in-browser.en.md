@@ -3,7 +3,7 @@
   Slug       : pitch-shift-time-stretch-in-browser
   Title      : How Pitch Shift & Time-Stretch Actually Work in the Browser
   Excerpt    : A deep-dive into SoundTouch inside Slowed + Reverb — WSOLA stretching, the rate/tempo math trick, chunked offline processing, tail flushing, and why the artifacts fit the slowed aesthetic.
-  Category   : casestudy
+  Category   : case-study
   Tags       : web-audio, javascript, audio, soundtouch, dsp, pitch-shift, time-stretch, tutorial
   Related    : relatedTool = "slowed-reverb"; relatedProjectSlug opsional
   SEO title  : How Pitch Shift & Time-Stretch Work in the Browser (SoundTouch Deep-Dive)

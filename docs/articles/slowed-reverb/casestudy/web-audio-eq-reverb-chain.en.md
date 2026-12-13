@@ -3,7 +3,7 @@
   Slug       : web-audio-eq-reverb-chain
   Title      : Building a 3-Band EQ + Convolver Reverb in Web Audio (No Plugins Needed)
   Excerpt    : How Slowed + Reverb's FX stage works — three BiquadFilterNodes, a parallel dry/wet ConvolverNode send, generated impulse responses, and in-place parameter updates that never rebuild the graph.
-  Category   : casestudy
+  Category   : case-study
   Tags       : web-audio, javascript, audio, eq, reverb, convolver, biquad, tutorial
   Related    : relatedTool = "slowed-reverb"; relatedProjectSlug opsional
   SEO title  : 3-Band EQ + Convolver Reverb in Web Audio — Implementation Deep-Dive

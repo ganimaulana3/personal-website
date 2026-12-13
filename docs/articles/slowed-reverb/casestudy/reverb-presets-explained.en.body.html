@@ -1,0 +1,80 @@
+<p>Open <a href="/tools/slowed-reverb">Slowed + Reverb</a> and the reverb section offers eight presets: None, Elve Den, Cloakroom, Elve Den Cloakroom, Basement, Hall, Plate, and Church. They sound meaningfully different — but under the hood, each one is just <strong>three numbers</strong>. This article explains what those numbers mean acoustically, how the presets were designed, and which ones fit which situation.</p>
+
+<h2>Reverb Is a Fingerprint of a Room</h2>
+
+<p>Real reverb is what happens when sound bounces off walls, ceilings, and furniture. What makes a concert hall different from a bathroom isn't "more reverb" — it's the <em>shape</em> of the decay:</p>
+
+<ul>
+<li><strong>Decay time</strong> — how long reflections take to die. Small rooms die fast; cathedrals ring for seconds.</li>
+<li><strong>Damping</strong> — high frequencies get absorbed faster than lows. Carpets and curtains eat treble; stone walls reflect it. That's why real reverb tails get progressively darker.</li>
+<li><strong>Pre-delay</strong> — the gap between the dry sound and the first reflection. Large rooms have a noticeable gap; small rooms blur it.</li>
+</ul>
+
+<p>A <code>ConvolverNode</code> reproduces all of this with an <em>impulse response</em> — a recording (or synthesis) of what a room "sounds like" when hit with a click. Our tool generates these IRs procedurally — no samples needed — so each preset is a parameterized acoustic space.</p>
+
+<h2>The Three Parameters</h2>
+
+<p>Every preset in <code>lib/audio/presets.ts</code> is a triple:</p>
+
+<pre><code>{ decay: number;    // seconds — tail length, -60dB point
+  damping: number;  // 0..1 — how fast highs get absorbed
+  preDelay: number; // seconds — gap before first reflection }</code></pre>
+
+<p>Mapped to the generator (<code>generateImpulse</code> in <code>lib/audio/impulse.ts</code>):</p>
+
+<ul>
+<li><strong>Decay</strong> sets the exponential decay rate — the code targets −60dB exactly at <code>decay</code> seconds.</li>
+<li><strong>Damping</strong> sets the starting lowpass cutoff: <code>18000 × 0.02^damping</code> Hz. At damping 0 the cutoff is 18kHz (bright); at damping 1 it's ~360Hz (very dark). The cutoff then <em>keeps falling</em> along the tail — high frequencies die first, exactly like real rooms.</li>
+<li><strong>Pre-delay</strong> inserts silence at the head of the IR — the dry signal reaches you before any reflection.</li>
+</ul>
+
+<h2>The Presets, Decoded</h2>
+
+<table>
+<thead>
+<tr><th>Preset</th><th>Decay</th><th>Damping</th><th>PreDelay</th><th>Acoustic character</th></tr>
+</thead>
+<tbody>
+<tr><td>None</td><td>—</td><td>—</td><td>—</td><td>Bypass — dry only</td></tr>
+<tr><td>Elve Den</td><td>2.6s</td><td>0.45</td><td>15ms</td><td>Medium room, warm — the signature slowed+reverb sound</td></tr>
+<tr><td>Cloakroom</td><td>1.4s</td><td>0.65</td><td>8ms</td><td>Small, dead, dark — intimate club backroom</td></tr>
+<tr><td>Elve Den Cloakroom</td><td>2.0s</td><td>0.55</td><td>12ms</td><td>50/50 IR blend of the two above</td></tr>
+<tr><td>Basement</td><td>3.2s</td><td>0.80</td><td>20ms</td><td>Long, dark, muffled — concrete underground</td></tr>
+<tr><td>Hall</td><td>4.5s</td><td>0.50</td><td>30ms</td><td>Big bright space — concert hall energy</td></tr>
+<tr><td>Plate</td><td>3.6s</td><td>0.15</td><td>5ms</td><td>Long but bright, no pre-delay — EMT-style plate reverb</td></tr>
+<tr><td>Church</td><td>5.5s</td><td>0.70</td><td>40ms</td><td>Huge, distant, dark — cathedral tails</td></tr>
+</tbody>
+</table>
+
+<p>Two details worth noting:</p>
+
+<ul>
+<li><strong>Plate is the odd one out</strong> — damping 0.15 keeps highs alive for 3.6 seconds, and 5ms pre-delay makes reflections arrive almost instantly. That's deliberate: plate reverbs (the hardware kind used on classic records) have no "room" — just a bright metallic wash.</li>
+<li><strong>Pre-delay scales with size</strong> — Church gets 40ms, Cloakroom 8ms. You can <em>hear</em> the room get bigger before you hear it get darker.</li>
+</ul>
+
+<h2>Preset Mixing: Elve Den Cloakroom</h2>
+
+<p>One preset doesn't fit the <code>{decay, damping, preDelay}</code> shape cleanly: the blend. <code>elve-cloakroom</code> declares a <code>mix</code> array — two component presets at 0.5 weight each. The generator renders both IRs, sums them sample-by-sample, then re-normalizes to the 0.9 peak.</p>
+
+<p>The result sits <em>between</em> the parents but isn't just an average — early reflections come from both spaces, and the combined decay has a slightly more complex envelope than either alone. It's a small taste of what real algorithmic reverb designers do when layering rooms.</p>
+
+<h2>Choosing a Preset: A Practical Map</h2>
+
+<ul>
+<li><strong>Elve Den</strong> — the default for a reason: 2.6s is long enough to smear transients into that dreamy wash, damping 0.45 keeps vocals intelligible. Start here.</li>
+<li><strong>Cloakroom</strong> — when the song is already dense. Short + dark reverb adds space without washing out the mix.</li>
+<li><strong>Basement</strong> — for moody, lo-fi, or phonk-adjacent edits. Heavy damping (0.8) tames harsh highs — pairs well with slowed pitch.</li>
+<li><strong>Hall / Church</strong> — for dramatic, cinematic edits. Use sparingly: 4.5–5.5s tails will bury fast vocal passages.</li>
+<li><strong>Plate</strong> — when you want obvious "studio" reverb without a room's character. Great on vocals and snares.</li>
+</ul>
+
+<p>And the <strong>wet</strong> slider (0–1, mapped to <code>wet × 1.1</code> gain with dry at <code>1 − wet × 0.5</code>) controls the blend — presets shape the space, wet decides how much of it you hear.</p>
+
+<h2>Why Not Just One "Reverb" Knob?</h2>
+
+<p>Because reverb isn't one dimension. A single decay-time slider can't express "dark room" vs "bright plate" vs "huge cathedral" — those differ in <em>spectral</em> behavior over time, not just length. Three parameters per preset is the minimum that captures it, and eight presets cover the useful region of that space for the genres people actually slow down: R&amp;B, phonk, bedroom pop, and cinematic edits.</p>
+
+<h2>Try It</h2>
+
+<p>In <a href="/tools/slowed-reverb">Slowed + Reverb</a>, load the same track and flip between <strong>Elve Den</strong>, <strong>Basement</strong>, and <strong>Church</strong> at the same wet level — the difference in tail length and darkness is immediate. Then try <strong>Elve Den Cloakroom</strong> to hear what a blended space sounds like.</p>

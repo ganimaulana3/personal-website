@@ -1,0 +1,151 @@
+<p>Panel admin punya tujuh list yang bisa di-drag untuk mengubah urutan: item timeline, assets, links, skills, grup taxonomy, fitur project, dan media project. Semuanya terasa identik — pegang handle, lepas, urutan tersimpan — karena semuanya menjalankan resep <code>@dnd-kit</code> ~40 baris yang sama. Artikel ini membedah resep itu dan lapisan persistensi di belakangnya.</p>
+
+<h2>Kenapa @dnd-kit</h2>
+
+<p>Alternatifnya lebih buruk untuk kasus ini:</p>
+
+<ul>
+<li><strong>HTML5 drag-and-drop API</strong> — tanpa dukungan keyboard, inkonsisten antar browser, styling menyakitkan.</li>
+<li><strong><code>react-beautiful-dnd</code></strong> — tidak terawat (diarsipkan Atlassian).</li>
+<li><strong><code>@dnd-kit</code></strong> — terawat aktif, headless (Anda yang styling semua), keyboard sensor first-class untuk aksesibilitas, core framework-agnostic.</li>
+</ul>
+
+<p>Headless adalah trade yang tepat untuk panel admin: list-list itu punya desain kartu yang sangat berbeda (kartu timeline dengan rail dan badge locale sama sekali bukan baris thumbnail media), jadi sortable batteries-included akan bertarung dengan desain. <code>@dnd-kit</code> memberi mekaniknya — sensors, collision detection, transform — dan markup tetap milik Anda.</p>
+
+<h2>Resepnya, Per Bagian</h2>
+
+<p>Setiap list menyusun empat bagian yang sama.</p>
+
+<h3>1. Sensors: Pointer + Keyboard, dengan Distance Gate</h3>
+
+<pre><code>const sensors = useSensors(
+  useSensor(PointerSensor, {
+    activationConstraint: { distance: 6 },
+  }),
+  useSensor(KeyboardSensor, {
+    coordinateGetter: sortableKeyboardCoordinates,
+  })
+);</code></pre>
+
+<p>Dua detail penting:</p>
+
+<ul>
+<li><strong><code>distance: 6</code></strong> — drag tidak mulai sampai pointer bergerak 6px. Tanpa itu, setiap klik di kartu akan terasa seperti awal drag; dengan itu, klik lolos normal ke <code>onSelect</code> kartu. Ini bedanya antara "bisa di-drag" dan "menyebalkan."</li>
+<li><strong><code>KeyboardSensor</code> + <code>sortableKeyboardCoordinates</code></strong> — spasi untuk mengangkat, panah untuk memindah, spasi untuk meletakkan. User admin hidup di keyboard; UI drag-saja adalah kegagalan aksesibilitas nyata.</li>
+</ul>
+
+<h3>2. <code>DndContext</code> + <code>SortableContext</code></h3>
+
+<pre><code>&lt;DndContext
+  sensors={sensors}
+  collisionDetection={closestCenter}
+  onDragEnd={handleDragEnd}
+&gt;
+  &lt;SortableContext items={itemIds} strategy={verticalListSortingStrategy}&gt;
+    {items.map((item) =&gt; &lt;SortableCard key={item.id} ... /&gt;)}
+  &lt;/SortableContext&gt;
+&lt;/DndContext&gt;</code></pre>
+
+<ul>
+<li><strong><code>closestCenter</code></strong> — memilih item sortable yang pusatnya terdekat dengan pusat item yang di-drag. Sederhana dan benar untuk list vertikal.</li>
+<li><strong><code>verticalListSortingStrategy</code></strong> — memberi tahu item sortable cara bertranslasi saat drag: menggeser sibling ke bawah/atas untuk membuat celah, bukan semua item bergeser seragam.</li>
+<li><strong><code>itemIds</code></strong> adalah array ID string yang di-<code>useMemo</code> — <code>SortableContext</code> butuh daftar ID terurut, dan memoize mencegah identitas array baru setiap render mereset state internal dnd-kit.</li>
+</ul>
+
+<h3>3. <code>useSortable</code> per Item, Listeners Hanya di Handle</h3>
+
+<pre><code>const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+  useSortable({ id: item.id });
+
+&lt;div ref={setNodeRef}
+     style={{ transform: CSS.Transform.toString(transform), transition }}&gt;
+  &lt;button {...attributes} {...listeners} aria-label="Seret untuk mengubah urutan"&gt;
+    &lt;GripVertical /&gt;
+  &lt;/button&gt;
+  {/* sisa kartu adalah konten klik normal */}
+&lt;/div&gt;</code></pre>
+
+<p>Pilihan kritisnya: <strong><code>listeners</code> dipasang di tombol handle drag, bukan di kartu.</strong> Kalau seluruh kartu yang draggable, klik untuk select/edit akan bertarung dengan drag sensor. Meletakkan listeners di handle <code>GripVertical</code> kecil berarti body kartu tetap target klik normal — select, toggle, expand semua tetap jalan. <code>attributes</code> (role, tabIndex, aria-roledescription) ikut serta agar handle bisa dioperasikan keyboard.</p>
+
+<p><code>CSS.Transform.toString(transform)</code> menerapkan posisi live; <code>transition</code> menghaluskan pergeseran sibling. <code>isDragging</code> mendapat treatment <code>z-10 opacity-80 shadow-lg</code> agar kartu yang di-drag melayang di atas siblingnya.</p>
+
+<h3>4. <code>handleDragEnd</code>: Guard, Index, Splice, Persist</h3>
+
+<pre><code>function handleDragEnd(event: DragEndEvent) {
+  const { active, over } = event;
+  if (!over || active.id === over.id) return;
+
+  const oldIndex = itemIds.indexOf(String(active.id));
+  const newIndex = itemIds.indexOf(String(over.id));
+  if (oldIndex === -1 || newIndex === -1) return;
+
+  const next = [...itemIds];
+  next.splice(newIndex, 0, next.splice(oldIndex, 1)[0]);
+  onReorder(next);
+}</code></pre>
+
+<p>Tiga guard sebelum menyentuh state:</p>
+
+<ul>
+<li><strong><code>!over</code></strong> — drag berakhir di atas tidak ada apa-apa (mis. dilepas di luar list).</li>
+<li><strong><code>active.id === over.id</code></strong> — dilepas kembali ke posisi semula; no-op.</li>
+<li><strong><code>indexOf === -1</code></strong> — ID basi yang tidak ada di list saat ini (item dihapus saat drag); mundur alih-alih merusak urutan.</li>
+</ul>
+
+<p>Pemindahannya sendiri adalah <code>splice</code> manual — secara fungsi <code>arrayMove</code> dari <code>@dnd-kit/sortable</code>, di-inline karena tiga baris dan menghindari import utilitas lain. Lalu <code>onReorder(orderedIds)</code> menyerahkan urutan ID baru secara utuh ke atas.</p>
+
+<h2>Persistensi: <code>orderedIds</code> → <code>sortOrder</code> dalam Satu Transaksi</h2>
+
+<p>Komponen list tidak tahu apa-apa soal database. Parent memanggil server action dengan ID terurut; action menulis ulang <code>sortOrder</code> untuk setiap baris:</p>
+
+<pre><code>await prisma.$transaction(
+  orderedIds.map((id, index) =&gt;
+    prisma.timelineItem.updateMany({
+      where: { id, type: category.slug },
+      data: { sortOrder: index },
+    })
+  )
+);
+revalidatePath("/timeline"); // atau path yang relevan</code></pre>
+
+<p>Kenapa bentuk ini:</p>
+
+<ul>
+<li><strong>Klien mengirim ID, bukan objek.</strong> Tidak ada risiko klien nakal mengirim nilai <code>sortOrder</code> karangan atau field ekstra — server menurunkan posisi dari index array.</li>
+<li><strong><code>updateMany</code> di dalam <code>$transaction</code></strong> — semua baris update atomik; kegagalan di tengah reorder tidak meninggalkan setengah list teracak.</li>
+<li><strong>Index <em>adalah</em> urutannya.</strong> <code>sortOrder = index</code> berarti tidak ada aritmatika celah, tidak ada posisi fraksional, tidak ada "bagaimana kalau dua item punya sortOrder sama" — posisi array adalah satu-satunya sumber kebenaran.</li>
+<li><strong><code>revalidatePath</code> setelah commit</strong> — halaman publik render ulang dengan urutan baru pada request berikutnya.</li>
+</ul>
+
+<h2>Di Mana Dipakai</h2>
+
+<p>Resep yang sama muncul di:</p>
+
+<table>
+<thead>
+<tr><th>List</th><th>File</th><th>Catatan</th></tr>
+</thead>
+<tbody>
+<tr><td>Item timeline</td><td><code>components/admin/timeline/TimelineList.tsx</code></td><td>Per-kategori (param <code>type</code> membatasi reorder)</td></tr>
+<tr><td>Assets</td><td><code>components/admin/assets/AssetList.tsx</code></td><td>Pola kartu yang sama</td></tr>
+<tr><td>Links</td><td><code>components/admin/links/LinkList.tsx</code></td><td>Tambahan toggle aktif di kartu</td></tr>
+<tr><td>Skills</td><td><code>components/admin/skills/SkillList.tsx</code></td><td>—</td></tr>
+<tr><td>Grup taxonomy</td><td><code>components/admin/skills/TaxonomyManagerSheet.tsx</code></td><td>Bersarang di dalam sheet</td></tr>
+<tr><td>Fitur project</td><td><code>components/admin/projects/FeaturesSection.tsx</code></td><td>Drag di dalam section kategori dinamis</td></tr>
+<tr><td>Media project</td><td><code>components/admin/projects/MediaSection.tsx</code></td><td>Baris thumbnail</td></tr>
+<tr><td>Antrean PDF merge</td><td><code>components/tools/pdf-merge/PdfFileList.tsx</code></td><td>Mekanik sama, tool publik — urutan = urutan merge</td></tr>
+</tbody>
+</table>
+
+<h2>Trade-off yang Jujur</h2>
+
+<ul>
+<li><strong>Resepnya diduplikasi, bukan diabstraksikan.</strong> Tujuh salinan boilerplate sensor/context/drag-end. Ia bekerja karena markup kartu tiap list cukup berbeda sehingga wrapper <code>SortableList&lt;T&gt;</code> bersama akan butuh render-prop gymnastics berat — tapi ~40 baris × 7 adalah duplikasi nyata. Jalan tengah (hook <code>useSortableList(ids, onReorder)</code> untuk plumbing DndContext saja) adalah refactor yang jelas kalau list kedelapan muncul.</li>
+<li><strong>Reorder adalah server-round-trip, bukan optimistis.</strong> <code>onReorder</code> menunggu server action; selama request UI menampilkan posisi lama sampai revalidasi. Untuk list admin ini tidak terasa, tapi ini pilihan kesederhanaan yang disengaja — tidak ada state urutan lokal untuk direkonsiliasi.</li>
+<li><strong>Tanpa drag overlay.</strong> Kartu yang di-drag bertranslasi di tempat (<code>transform</code>) alih-alih merender duplikat melayang via <code>DragOverlay</code>. Lebih sederhana, tapi elemen yang di-drag menekan sibling secara real-time — yang justru adalah fungsi <code>verticalListSortingStrategy</code>, jadi tetap terasa benar.</li>
+<li><strong><code>closestCenter</code> tidak sempurna untuk tinggi item yang sangat beda</strong> — fine untuk kartu seragam, bisa salah pilih di baris campuran. Tidak ada list saat ini yang punya masalah itu.</li>
+</ul>
+
+<h2>Penutup</h2>
+
+<p>Pelajarannya bukan "pakai @dnd-kit" — melainkan bahwa <strong>primitif yang dipilih baik plus resep yang diulang mengalahkan abstraksi prematur</strong>. Empat bagian bergerak (sensors dengan distance gate, sortable context, listeners scoped ke handle, splice index yang di-guard) cukup kecil untuk disalin dengan benar dan cukup berbeda per list sehingga komponen bersama akan membocorkan abstraksi. Dan di sisi server, kontrak reorder-nya indah karena membosankan: kirim ID terurut, tulis <code>sortOrder = index</code> dalam transaksi, revalidate. Membosankan adalah yang Anda mau untuk hal yang menentukan urutan render seluruh situs.</p>

@@ -1,0 +1,151 @@
+<p>The admin panel has seven lists you can drag to reorder: timeline items, assets, links, skills, taxonomy groups, project features, and project media. They all feel identical — grab the handle, drop, order saved — because they all run the same ~40-line <code>@dnd-kit</code> recipe. This article breaks down that recipe and the persistence layer behind it.</p>
+
+<h2>Why @dnd-kit</h2>
+
+<p>The alternatives were worse for this use case:</p>
+
+<ul>
+<li><strong>HTML5 drag-and-drop API</strong> — no keyboard support, inconsistent across browsers, painful styling.</li>
+<li><strong><code>react-beautiful-dnd</code></strong> — unmaintained (archived by Atlassian).</li>
+<li><strong><code>@dnd-kit</code></strong> — actively maintained, headless (you style everything), first-class keyboard sensor for accessibility, framework-agnostic core.</li>
+</ul>
+
+<p>Headless is the right trade for an admin panel: the lists have very different card designs (a timeline card with a rail and locale badges is nothing like a media thumbnail row), so a batteries-included sortable would fight the design. <code>@dnd-kit</code> gives you the mechanics — sensors, collision detection, transforms — and you keep the markup.</p>
+
+<h2>The Recipe, Piece by Piece</h2>
+
+<p>Every list composes the same four parts.</p>
+
+<h3>1. Sensors: Pointer + Keyboard, With a Distance Gate</h3>
+
+<pre><code>const sensors = useSensors(
+  useSensor(PointerSensor, {
+    activationConstraint: { distance: 6 },
+  }),
+  useSensor(KeyboardSensor, {
+    coordinateGetter: sortableKeyboardCoordinates,
+  })
+);</code></pre>
+
+<p>Two details matter:</p>
+
+<ul>
+<li><strong><code>distance: 6</code></strong> — the drag doesn't start until the pointer moves 6px. Without it, every click on the card would feel like the start of a drag; with it, clicks pass through to the card's <code>onSelect</code> normally. This is the difference between "draggable" and "annoying."</li>
+<li><strong><code>KeyboardSensor</code> + <code>sortableKeyboardCoordinates</code></strong> — spacebar to lift, arrow keys to move, spacebar to drop. Admin users live on keyboards; drag-only UIs are a real accessibility failure.</li>
+</ul>
+
+<h3>2. <code>DndContext</code> + <code>SortableContext</code></h3>
+
+<pre><code>&lt;DndContext
+  sensors={sensors}
+  collisionDetection={closestCenter}
+  onDragEnd={handleDragEnd}
+&gt;
+  &lt;SortableContext items={itemIds} strategy={verticalListSortingStrategy}&gt;
+    {items.map((item) =&gt; &lt;SortableCard key={item.id} ... /&gt;)}
+  &lt;/SortableContext&gt;
+&lt;/DndContext&gt;</code></pre>
+
+<ul>
+<li><strong><code>closestCenter</code></strong> — picks the sortable item whose center is nearest the dragged item's center. Simple and correct for vertical lists.</li>
+<li><strong><code>verticalListSortingStrategy</code></strong> — tells sortable items how to translate during drag: shift siblings down/up to make a gap, rather than every item sliding uniformly.</li>
+<li><strong><code>itemIds</code></strong> is a <code>useMemo</code>'d array of string IDs — <code>SortableContext</code> needs the ordered ID list, and memoizing prevents a new array identity every render from resetting dnd-kit's internal state.</li>
+</ul>
+
+<h3>3. <code>useSortable</code> Per Item, Listeners on the Handle Only</h3>
+
+<pre><code>const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+  useSortable({ id: item.id });
+
+&lt;div ref={setNodeRef}
+     style={{ transform: CSS.Transform.toString(transform), transition }}&gt;
+  &lt;button {...attributes} {...listeners} aria-label="Seret untuk mengubah urutan"&gt;
+    &lt;GripVertical /&gt;
+  &lt;/button&gt;
+  {/* rest of the card is normal clickable content */}
+&lt;/div&gt;</code></pre>
+
+<p>The critical choice: <strong><code>listeners</code> go on the drag handle button, not the card.</strong> If the whole card were draggable, clicking to select/edit would fight the drag sensor. Putting listeners on a small <code>GripVertical</code> handle means the card body stays a normal click target — select, toggle, expand all keep working. <code>attributes</code> (role, tabIndex, aria-roledescription) ride along so the handle is keyboard-operable.</p>
+
+<p><code>CSS.Transform.toString(transform)</code> applies the live position; <code>transition</code> smooths the sibling shift. <code>isDragging</code> gets a <code>z-10 opacity-80 shadow-lg</code> treatment so the dragged card floats above its siblings.</p>
+
+<h3>4. <code>handleDragEnd</code>: Guard, Index, Splice, Persist</h3>
+
+<pre><code>function handleDragEnd(event: DragEndEvent) {
+  const { active, over } = event;
+  if (!over || active.id === over.id) return;
+
+  const oldIndex = itemIds.indexOf(String(active.id));
+  const newIndex = itemIds.indexOf(String(over.id));
+  if (oldIndex === -1 || newIndex === -1) return;
+
+  const next = [...itemIds];
+  next.splice(newIndex, 0, next.splice(oldIndex, 1)[0]);
+  onReorder(next);
+}</code></pre>
+
+<p>Three guards before touching state:</p>
+
+<ul>
+<li><strong><code>!over</code></strong> — drag ended over nothing (e.g., dropped outside the list).</li>
+<li><strong><code>active.id === over.id</code></strong> — dropped back where it started; no-op.</li>
+<li><strong><code>indexOf === -1</code></strong> — stale ID that isn't in the current list (item deleted mid-drag); bail instead of corrupting order.</li>
+</ul>
+
+<p>The move itself is a manual <code>splice</code> — functionally <code>arrayMove</code> from <code>@dnd-kit/sortable</code>, inlined because it's three lines and avoids importing another utility. Then <code>onReorder(orderedIds)</code> hands the full new ID order upward.</p>
+
+<h2>Persistence: <code>orderedIds</code> → <code>sortOrder</code> in One Transaction</h2>
+
+<p>The list component doesn't know about the database. The parent calls a server action with the ordered IDs; the action rewrites <code>sortOrder</code> for every row:</p>
+
+<pre><code>await prisma.$transaction(
+  orderedIds.map((id, index) =&gt;
+    prisma.timelineItem.updateMany({
+      where: { id, type: category.slug },
+      data: { sortOrder: index },
+    })
+  )
+);
+revalidatePath("/timeline"); // or the relevant path</code></pre>
+
+<p>Why this shape:</p>
+
+<ul>
+<li><strong>The client sends IDs, not objects.</strong> No risk of a tampered client submitting crafted <code>sortOrder</code> values or extra fields — the server derives position from array index.</li>
+<li><strong><code>updateMany</code> inside <code>$transaction</code></strong> — all rows update atomically; a failure mid-reorder doesn't leave half the list shuffled.</li>
+<li><strong>Index <em>is</em> the order.</strong> <code>sortOrder = index</code> means there's no gap arithmetic, no fractional positioning, no "what if two items share a sortOrder" — the array position is the single source of truth.</li>
+<li><strong><code>revalidatePath</code> after commit</strong> — public pages re-render with the new order on next request.</li>
+</ul>
+
+<h2>Where It's Used</h2>
+
+<p>The same recipe appears in:</p>
+
+<table>
+<thead>
+<tr><th>List</th><th>File</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td>Timeline items</td><td><code>components/admin/timeline/TimelineList.tsx</code></td><td>Per-category (<code>type</code> param scopes the reorder)</td></tr>
+<tr><td>Assets</td><td><code>components/admin/assets/AssetList.tsx</code></td><td>Same card pattern</td></tr>
+<tr><td>Links</td><td><code>components/admin/links/LinkList.tsx</code></td><td>Adds an active toggle on the card</td></tr>
+<tr><td>Skills</td><td><code>components/admin/skills/SkillList.tsx</code></td><td>—</td></tr>
+<tr><td>Taxonomy groups</td><td><code>components/admin/skills/TaxonomyManagerSheet.tsx</code></td><td>Nested inside a sheet</td></tr>
+<tr><td>Project features</td><td><code>components/admin/projects/FeaturesSection.tsx</code></td><td>Drag within a dynamic-category section</td></tr>
+<tr><td>Project media</td><td><code>components/admin/projects/MediaSection.tsx</code></td><td>Thumbnail rows</td></tr>
+<tr><td>PDF merge queue</td><td><code>components/tools/pdf-merge/PdfFileList.tsx</code></td><td>Same mechanics, public-facing tool — order = merge order</td></tr>
+</tbody>
+</table>
+
+<h2>Honest Trade-Offs</h2>
+
+<ul>
+<li><strong>The recipe is duplicated, not abstracted.</strong> Seven copies of the sensor/context/drag-end boilerplate. It works because each list's card markup differs enough that a shared <code>SortableList&lt;T&gt;</code> wrapper would need heavy render-prop gymnastics — but ~40 lines × 7 is real duplication. A middle ground (a <code>useSortableList(ids, onReorder)</code> hook for just the DndContext plumbing) is the obvious refactor if an eighth list appears.</li>
+<li><strong>Reorder is server-round-trip, not optimistic.</strong> <code>onReorder</code> awaits a server action; during the request the UI shows old positions until revalidation. For admin lists this is imperceptible, but it's a deliberate simplicity choice — no local order state to reconcile.</li>
+<li><strong>No drag overlay.</strong> The dragged card translates in place (<code>transform</code>) rather than rendering a floating duplicate via <code>DragOverlay</code>. Simpler, but the dragged element squishes siblings in real time — which is exactly what <code>verticalListSortingStrategy</code> is for, so it still feels right.</li>
+<li><strong><code>closestCenter</code> isn't perfect for wildly different item heights</strong> — fine for uniform cards, could mis-pick on mixed-size rows. None of the current lists have that problem.</li>
+</ul>
+
+<h2>Closing</h2>
+
+<p>The lesson isn't "use @dnd-kit" — it's that <strong>a well-chosen primitive plus a repeated recipe beats a premature abstraction</strong>. The four moving parts (sensors with a distance gate, sortable context, handle-scoped listeners, guarded index splice) are small enough to copy correctly and different enough per list that a shared component would leak abstraction. And on the server side, the reorder contract is beautifully boring: send ordered IDs, write <code>sortOrder = index</code> in a transaction, revalidate. Boring is what you want for the thing that decides what order your whole site renders in.</p>
