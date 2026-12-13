@@ -131,6 +131,10 @@ export const pageMetadata = {
     "Alat PDF Merger",
     "Penggabung PDF gratis di browser — gabungkan banyak file PDF menjadi satu, atur urutannya, dan unduh hasilnya tanpa upload ke server."
   ),
+  toolsPdfCompress: createPageMetadata(
+    "Alat Kompres PDF",
+    "Kompresor PDF gratis di browser — perkecil ukuran file PDF dengan memilih level kompresi tanpa upload ke server."
+  ),
   articles: createPageMetadata(
     "Artikel & Catatan",
     "Artikel, tutorial pengembangan web, studi kasus proyek, dan panduan teknis oleh Gani Maulana."

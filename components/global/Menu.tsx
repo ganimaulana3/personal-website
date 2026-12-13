@@ -15,6 +15,7 @@ import {
     Orbit,
     Newspaper,
     FileStack,
+    FileDown,
     FileText,
 } from "lucide-react";
 import { NavAbout, NavHome, NavProjects, NavSkills } from "@/components/icons/NavIcons";
@@ -74,6 +75,7 @@ export default function Menu() {
                 { href: "/tools/slowed-reverb", icon: AudioWaveform, label: m.items.slowedReverb.label },
                 { href: "/tools/8d-audio", icon: Orbit, label: m.items.eightDAudio.label },
                 { href: "/tools/pdf-merge", icon: FileStack, label: m.items.pdfMerge.label },
+                { href: "/tools/pdf-compress", icon: FileDown, label: m.items.pdfCompress.label },
             ],
         },
     ];
