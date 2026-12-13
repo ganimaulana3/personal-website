@@ -80,6 +80,12 @@ export default function PdfMergeTool() {
   const handleFiles = useCallback(
     (files: File[]) => {
       setError(null);
+      // Menambah file setelah merge selesai → hasil lama dibuang,
+      // kembali ke mode edit tanpa perlu "Start over" manual.
+      if (phase === "done") {
+        revokeResult();
+        setPhase("idle");
+      }
       const remaining = MAX_FILES - items.length;
       if (remaining <= 0) {
         setError(t.errors.tooManyFiles);
@@ -103,7 +109,7 @@ export default function PdfMergeTool() {
       });
       setItems((prev) => [...prev, ...next]);
     },
-    [items.length, enqueueParse, t.errors.tooManyFiles]
+    [items.length, phase, revokeResult, enqueueParse, t.errors.tooManyFiles]
   );
 
   const handleReorder = useCallback((orderedIds: string[]) => {
@@ -189,7 +195,7 @@ export default function PdfMergeTool() {
         <PdfDropzone
           onFiles={handleFiles}
           onError={setError}
-          disabled={busy || phase === "done"}
+          disabled={busy}
         />
       </BlurFade>
 
