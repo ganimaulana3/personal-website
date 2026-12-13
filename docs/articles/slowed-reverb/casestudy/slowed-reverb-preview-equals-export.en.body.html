@@ -1,0 +1,78 @@
+<p>In <a href="/tools/slowed-reverb">Slowed + Reverb</a>, the audio you hear while dragging sliders is bit-for-bit what lands in your downloaded <code>.wav</code>. That sounds obvious — but it's actually hard to achieve, because the preview and the export run through <strong>two completely different code paths</strong>. This article explains how the tool keeps them identical.</p>
+
+<h2>The Core Problem: Pitch Isn't a Web Audio Node</h2>
+
+<p>The effect chain (EQ → dry/wet reverb → master) is plain Web Audio API — it can run identically in <code>AudioContext</code> and <code>OfflineAudioContext</code>. But the heart of "slowed" — pitch shift + tempo change — has no native Web Audio node. You can't do it with <code>playbackRate</code> (that changes pitch <em>and</em> speed together, the opposite of what we want) or with <code>detune</code> alone.</p>
+
+<p>So the tool uses <strong>SoundTouch</strong> — an open-source time-stretch/pitch-shift library (<code>soundtouchjs</code>). SoundTouch is pure CPU DSP: it doesn't know anything about <code>AudioContext</code> or speakers. It just transforms sample buffers.</p>
+
+<p>That creates the interesting architectural question: how do you run SoundTouch in real time for preview <em>and</em> offline for export, without the two sounding different?</p>
+
+<h2>One Algorithm, Two Drivers</h2>
+
+<p>SoundTouch itself is shared — the same <code>SoundTouch</code>/<code>PitchShifter</code> classes from <code>soundtouchjs</code>. What differs is the driver around it:</p>
+
+<pre><code>Preview: PitchShifter streams 2048-frame chunks through a ScriptProcessorNode
+         → output feeds the live effect chain → speakers
+
+Export : processPitchTempo() feeds the whole buffer in 8192-frame chunks,
+         draining SoundTouch's internal buffer until empty → new AudioBuffer</code></pre>
+
+<p>Both paths compute the same two numbers:</p>
+
+<pre><code>st.pitch = pitchRatioFor(settings); // speed × 2^(semitones/12) — or just semitone if preservePitch
+st.tempo = settings.speed;          // output duration = input / speed</code></pre>
+
+<p><code>pitchRatioFor</code> lives in one place (<code>lib/audio/pitch.ts</code>) and is used by <strong>both</strong> the preview shifter and the offline renderer. When <code>preservePitch</code> is off — the default for the slowed sound — pitch ratio equals <code>speed × semitone ratio</code>, which is exactly why slowing down also drops the pitch. That behavior is a setting, not an accident, and both paths honor it identically.</p>
+
+<h2>After Pitch: One Chain, Two Contexts</h2>
+
+<p>Once pitch/tempo is done, preview and export converge on the <strong>same</strong> effect chain builder:</p>
+
+<pre><code>buildEffectChain(ctx: BaseAudioContext, eq, reverb, masterVolume)</code></pre>
+
+<p>Typed against <code>BaseAudioContext</code>, so <code>AudioContext</code> (preview) and <code>OfflineAudioContext</code> (export) build the identical topology:</p>
+
+<pre><code>source → EQ (lowshelf 200Hz / peaking 1kHz / highshelf 4kHz)
+       → dry gain ──────────────────────────┐
+       → preDelay → ConvolverNode → wet gain ─┤→ masterGain → destination</code></pre>
+
+<p>This is the pattern from our earlier article on <a href="/articles/why-preview-equals-export">why preview equals export</a> — one builder, two contexts, no duplicated logic.</p>
+
+<h2>The Export Pipeline, Stage by Stage</h2>
+
+<p><code>renderToWav()</code> (<code>lib/audio/render.ts</code>) runs three stages, and the progress bar you see is weighted to match them (60% pitch / 30% FX / 10% encode):</p>
+
+<p><strong>Stage 1 — pitch/tempo (<code>processPitchTempo</code>).</strong> SoundTouch processes the buffer in 8,192-frame chunks, yielding to the event loop every few chunks so the UI stays responsive. After input is exhausted, it flushes SoundTouch's internal overlap buffer — that's where the reverb-free tail of the pitch-shifted audio lives — then trims to the exact output length.</p>
+
+<p><strong>Stage 2 — FX (<code>OfflineAudioContext</code>).</strong> A new <code>OfflineAudioContext</code> is created at the processed buffer's duration and sample rate. <code>buildEffectChain</code> is called on it — <code>getImpulse</code> decodes/generates the preset's impulse response <em>inside the offline context</em>. The buffer source plays through, <code>startRendering()</code> resolves with the rendered <code>AudioBuffer</code>. Because it's offline, there's no real-time constraint: a 4-minute song renders as fast as the CPU allows.</p>
+
+<p><strong>Stage 3 — encode (<code>encodeWavPcm16</code>).</strong> Channel data is extracted and written as 16-bit PCM WAV. WAV, not MP3 — lossless, no encoder latency, and the file size honestly reflects the audio quality.</p>
+
+<h2>The Details That Keep It Deterministic</h2>
+
+<p>A shared builder isn't enough by itself. Three details matter specifically here:</p>
+
+<h3>1. <code>masterGain</code> is preview-only</h3>
+
+<p><code>buildEffectChain</code> accepts a <code>masterVolume</code> parameter. Preview passes your monitor volume; export calls it with the default <code>1.0</code>. Your volume slider controls what you <em>hear</em>, never what you <em>download</em>.</p>
+
+<h3>2. Impulse responses are cached, not regenerated</h3>
+
+<p>Generated IRs use <code>Math.random()</code>. <code>getImpulse</code> caches a <code>Promise&lt;AudioBuffer&gt;</code> per preset in a <code>Map</code> — preview and export receive the <em>same</em> IR buffer. Re-generate at export time and the reverb tail would audibly differ from what you heard.</p>
+
+<h3>3. Pitch settings are data, not node state</h3>
+
+<p>Speed, semitones, and preservePitch are plain values injected into SoundTouch at the start of each run. There's no hidden state inside the shifter that could drift between preview and export.</p>
+
+<h2>Honest Trade-offs</h2>
+
+<ul>
+<li><strong>Pitch is the slow stage.</strong> SoundTouch is single-threaded JS — that's why it gets 60% of the progress weight, and why very long tracks take a while to export.</li>
+<li><strong>Memory.</strong> The export holds the source buffer, the pitch-processed buffer, and the offline render buffer simultaneously. This is why there's an upload limit.</li>
+<li><strong>Streaming vs. batch can differ subtly.</strong> SoundTouch's internal state machine processes chunks identically in both paths, but real-time <code>PitchShifter</code> output goes through a <code>ScriptProcessorNode</code> with a 2048-frame buffer while export uses 8192-frame chunks. In practice the DSP math is the same; if you want bit-exact verification, render and compare waveforms — the FX stage will match exactly.</li>
+</ul>
+
+<h2>Try It</h2>
+
+<p>Open <a href="/tools/slowed-reverb">Slowed + Reverb</a>, pick a track, dial in a preset like <strong>Elve Den</strong> with speed around 0.85, export, and A/B the download against the preview. The difference should be zero — that's the contract.</p>

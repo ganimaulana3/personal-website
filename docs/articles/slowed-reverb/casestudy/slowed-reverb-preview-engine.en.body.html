@@ -1,0 +1,71 @@
+<p>In our earlier article we covered the <a href="/articles/slowed-reverb-preview-equals-export">export side</a>: SoundTouch in chunks, <code>OfflineAudioContext</code>, WAV encoding. But the preview is a different beast — it has to sound the same while running <strong>live</strong>, responding to sliders in milliseconds. This article is about that engine.</p>
+
+<h2>The Challenge: Real-Time Pitch Shifting</h2>
+
+<p>For export, SoundTouch gets the whole file and processes it in 8,192-frame chunks. For preview, there's no "whole file" moment — audio must flow continuously, 2,048 frames at a time, fast enough to keep up with playback.</p>
+
+<p>The Web Audio API has no pitch-shift node, so the tool uses <code>soundtouchjs</code>'s <strong><code>PitchShifter</code></strong> class — which wraps SoundTouch around a <code>ScriptProcessorNode</code>. Every audio quantum (2048 frames ≈ 46ms at 44.1kHz), the script processor feeds samples into SoundTouch and emits pitch/tempo-shifted output.</p>
+
+<pre><code>const shifter = new PitchShifter(ctx, buffer, 2048, onEnded);
+shifter.pitch = pitchRatioFor(settings);
+shifter.tempo = settings.speed;</code></pre>
+
+<p>The same <code>pitchRatioFor</code> math as export — so the character you hear is the character you get.</p>
+
+<h2>The Play/Pause Trick: Connect and Disconnect</h2>
+
+<p><code>ScriptProcessorNode</code> is unusual: its callback only runs <strong>while the node is connected to the output graph</strong>. That enables a cheap trick for transport control:</p>
+
+<ul>
+<li><strong>Play</strong> → <code>shifter.node.connect(chain.input)</code> — the processor wakes up, SoundTouch streams.</li>
+<li><strong>Pause</strong> → <code>shifter.node.disconnect(chain.input)</code> — the processor goes silent. SoundTouch's internal state is preserved, so playback resumes exactly where it stopped — no restart, no click.</li>
+</ul>
+
+<p>No separate "pause" logic, no buffer bookkeeping. Connection state <em>is</em> the transport state.</p>
+
+<h2>Sliders That Don't Rebuild Anything</h2>
+
+<p>Moving a slider mid-playback must not interrupt the audio. Two mechanisms handle this:</p>
+
+<p><strong>Pitch/tempo</strong> — <code>setPitchTempo</code> just writes <code>shifter.pitch</code>/<code>shifter.tempo</code>. SoundTouch applies new values on the next chunk. No nodes touched.</p>
+
+<p><strong>EQ / wet / volume</strong> — <code>updateEffectParams</code> calls <code>setTargetAtTime</code> (20ms ramp) on the existing <code>AudioParam</code>s:</p>
+
+<pre><code>chain.filters.low.gain.setTargetAtTime(eq.low, t, 0.02);
+chain.wetGain.gain.setTargetAtTime(wet * 1.1, t, 0.02);</code></pre>
+
+<p>The graph topology never changes — same nodes, same connections, only parameter values glide. That's why slider moves sound smooth instead of clicky.</p>
+
+<h2>When Structure <em>Does</em> Change: Preset Switching</h2>
+
+<p>The one case that requires a rebuild is switching reverb presets — each preset needs its own impulse response in the <code>ConvolverNode</code>. <code>setReverbPreset</code> builds a whole new chain, then <strong>transfers the shifter's connection</strong> to the new input and disconnects the old chain. If audio was playing, it keeps playing through the swap.</p>
+
+<h2>Generated Reverb: IRs From Pure Math</h2>
+
+<p>No IR files needed — <code>generateImpulse</code> synthesizes stereo impulse responses procedurally:</p>
+
+<ol>
+<li><strong>Stereo decorrelated noise</strong> — independent left/right so the reverb feels wide</li>
+<li><strong>Exponential decay</strong> — <code>exp(-6.9078·t/decay)</code> gives −60dB at the tail end</li>
+<li><strong>Time-varying one-pole lowpass</strong> — cutoff starts at up to 18kHz and <em>falls</em> along the tail, simulating how real rooms absorb high frequencies (that's the <code>damping</code> parameter)</li>
+<li><strong>Peak normalization to 0.9</strong> — consistent wet levels across presets</li>
+</ol>
+
+<p>Presets are just <code>{decay, damping, preDelay}</code> triples — "Elve Den" is 2.6s decay, "Church" is 5.5s. Some presets <strong>mix</strong> IRs: <code>elve-cloakroom</code> sums the Elve Den and Cloakroom impulses at 50/50 weights, then normalizes. If a preset references a real <code>.wav</code> IR file that fails to load, it silently falls back to generation — and every result is cached per preset in a <code>Map</code>, so preview and export share the exact same buffer.</p>
+
+<h2>The Unsexy Details That Matter</h2>
+
+<ul>
+<li><strong>iOS Safari</strong> requires <code>AudioContext.resume()</code> inside a user gesture — <code>play()</code> calls it before connecting, and the connect happens after the resume promise settles so no audio is dropped.</li>
+<li><strong>Seek</strong> uses SoundTouch's <code>percentagePlayed</code> setter. After a track ends, the shifter sits at the end of its internal stream — seeking or replaying rebuilds it from the buffer first.</li>
+<li><strong><code>masterGain</code> is preview-only</strong> — your volume slider drives monitor loudness; export always renders at unity gain.</li>
+<li><strong>Mono sources</strong> get up-mixed to stereo for the shifter's interleaved buffer; the effect chain handles the rest.</li>
+</ul>
+
+<h2>Honest Trade-offs</h2>
+
+<p><code>ScriptProcessorNode</code> is deprecated in favor of <code>AudioWorkletNode</code> — the migration is planned but non-trivial, since <code>soundtouchjs</code>'s <code>PitchShifter</code> is built around the script processor API. Latency is ~46ms per quantum plus SoundTouch's own lookahead — fine for monitoring, irrelevant for export. And SoundTouch is a phase vocoder: great for the slowed aesthetic, not transparent enough for critical listening.</p>
+
+<h2>Closing</h2>
+
+<p>The preview engine is a juggling act: streaming DSP, graph lifecycle hacks, cached randomness, and gesture-gated audio — all so that what you hear while tweaking sliders is <em>literally</em> what downloads. Try it at <a href="/tools/slowed-reverb">Slowed + Reverb</a>: drop in a track, ride the speed slider, and flip between <strong>Elve Den</strong> and <strong>Basement</strong> mid-playback.</p>
