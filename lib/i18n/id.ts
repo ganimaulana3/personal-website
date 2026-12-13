@@ -220,6 +220,7 @@ export const idDictionary = {
             insights: { label: "Insights" },
             slowedReverb: { label: "Slowed + Reverb" },
             eightDAudio: { label: "8D Audio" },
+            pdfMerge: { label: "PDF Merger" },
         },
     },
     assets: {
@@ -423,6 +424,75 @@ export const idDictionary = {
             relatedToolEyebrow: "Tool Audio Lainnya",
             relatedToolTitle: "Coba Alat Slowed + Reverb",
             privacyNote: "100% Aman & Privat: Semua proses dilakukan langsung di perangkatmu tanpa mengunggah file ke server.",
+        },
+    },
+    toolsPdfMerge: {
+        eyebrow: "Alat PDF",
+        title: "PDF Merger",
+        subtitle: "Gabungkan banyak file PDF menjadi satu dokumen, atur urutannya sesukamu, lalu unduh hasilnya — 100% lokal di browser tanpa upload ke server.",
+        dropTitle: "Seret & lepas file PDF ke sini",
+        dropActive: "Lepaskan file PDF di sini",
+        dropHint: "Mendukung PDF • hingga 20 file, masing-masing maks 100 MB",
+        fileCount: "{n} file",
+        readyCount: "{n} siap digabung",
+        totalPages: "{n} halaman",
+        sizeWarning: "Total ukuran file besar (>300 MB) — proses merge mungkin lambat atau kehabisan memori di perangkat lama.",
+        parsing: "Membaca…",
+        pages: "{n} halaman",
+        remove: "Hapus file",
+        dragHandle: "Seret untuk mengubah urutan",
+        merge: "Gabungkan {n} PDF",
+        mergeMin: "Gabungkan PDF",
+        merging: "Menggabungkan file {i} dari {n}",
+        download: "Unduh PDF",
+        startOver: "Ulangi dari awal",
+        resultSummary: "{files} file digabung menjadi {pages} halaman",
+        errors: {
+            invalidType: "Format file tidak didukung. Gunakan file PDF.",
+            tooLarge: "File terlalu besar (maksimum 100 MB per file).",
+            tooManyFiles: "Maksimal 20 file per sesi.",
+            encrypted: "PDF terenkripsi — tidak bisa digabung.",
+            invalid: "File PDF rusak atau tidak valid.",
+            mergeFailed: "Gagal menggabungkan PDF. Coba file lain.",
+        },
+        seo: {
+            howTitle: "Cara Pakai",
+            steps: [
+                {
+                    title: "Pilih File PDF",
+                    description: "Seret & lepas atau pilih banyak file PDF sekaligus dari perangkatmu.",
+                },
+                {
+                    title: "Atur Urutan",
+                    description: "Seret handle untuk menyusun ulang file — urutan list menjadi urutan halaman di hasil.",
+                },
+                {
+                    title: "Gabung & Unduh",
+                    description: "Klik gabungkan, tunggu proses selesai, lalu unduh satu file PDF hasilnya.",
+                },
+            ],
+            faqTitle: "Pertanyaan yang Sering Diajukan",
+            faq: [
+                {
+                    q: "Apakah file PDF saya diupload ke server?",
+                    a: "Tidak sama sekali. Penggabungan berjalan 100% di browser — file tidak pernah meninggalkan perangkatmu.",
+                },
+                {
+                    q: "Format dan batas file apa yang didukung?",
+                    a: "Hanya file PDF, hingga 20 file per sesi dan 100 MB per file. Disarankan total di bawah 300 MB agar browser tidak kehabisan memori.",
+                },
+                {
+                    q: "Bisakah menggabungkan PDF yang diproteksi password?",
+                    a: "Tidak untuk saat ini — PDF terenkripsi tidak didukung, ditandai error, lalu dilewati saat penggabungan.",
+                },
+                {
+                    q: "Bagaimana urutan halaman di file hasil?",
+                    a: "Urutan file di list menentukan urutan halaman — file pertama di atas berarti halamannya ada di awal dokumen hasil.",
+                },
+            ],
+            relatedToolEyebrow: "Alat Lainnya",
+            relatedToolTitle: "Coba Slowed + Reverb",
+            privacyNote: "100% Privat: Semua proses berjalan lokal di browser tanpa upload ke server.",
         },
     },
     articles: {

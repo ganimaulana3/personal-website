@@ -127,6 +127,10 @@ export const pageMetadata = {
     "Alat 8D Audio",
     "Konverter 8D audio gratis di browser — buat efek suara berputar mengelilingi kepala (HRTF binaural & speaker pan), reverb, dan EQ tanpa upload ke server."
   ),
+  toolsPdfMerge: createPageMetadata(
+    "Alat PDF Merger",
+    "Penggabung PDF gratis di browser — gabungkan banyak file PDF menjadi satu, atur urutannya, dan unduh hasilnya tanpa upload ke server."
+  ),
   articles: createPageMetadata(
     "Artikel & Catatan",
     "Artikel, tutorial pengembangan web, studi kasus proyek, dan panduan teknis oleh Gani Maulana."

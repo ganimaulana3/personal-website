@@ -220,6 +220,7 @@ export const enDictionary = {
             insights: { label: "Insights" },
             slowedReverb: { label: "Slowed + Reverb" },
             eightDAudio: { label: "8D Audio" },
+            pdfMerge: { label: "PDF Merger" },
         },
     },
     assets: {
@@ -423,6 +424,75 @@ export const enDictionary = {
             relatedToolEyebrow: "More Audio Tools",
             relatedToolTitle: "Try Slowed + Reverb Generator",
             privacyNote: "100% Private: All audio is processed locally in your browser with zero server uploads.",
+        },
+    },
+    toolsPdfMerge: {
+        eyebrow: "PDF Tools",
+        title: "PDF Merger",
+        subtitle: "Combine multiple PDF files into one document, arrange them in any order, and download the result — 100% local in your browser with zero uploads.",
+        dropTitle: "Drag & drop PDF files here",
+        dropActive: "Drop PDF files here",
+        dropHint: "Supports PDF • up to 20 files, 100 MB each",
+        fileCount: "{n} files",
+        readyCount: "{n} ready to merge",
+        totalPages: "{n} pages",
+        sizeWarning: "Large total size (>300 MB) — merging may be slow or run out of memory on older devices.",
+        parsing: "Reading…",
+        pages: "{n} pages",
+        remove: "Remove file",
+        dragHandle: "Drag to reorder",
+        merge: "Merge {n} PDFs",
+        mergeMin: "Merge PDFs",
+        merging: "Merging file {i} of {n}",
+        download: "Download PDF",
+        startOver: "Start over",
+        resultSummary: "{files} files merged into {pages} pages",
+        errors: {
+            invalidType: "Unsupported file format. Please use PDF files.",
+            tooLarge: "File is too large (maximum 100 MB per file).",
+            tooManyFiles: "Maximum 20 files per session.",
+            encrypted: "Encrypted PDF — cannot be merged.",
+            invalid: "Corrupt or invalid PDF file.",
+            mergeFailed: "Failed to merge PDFs. Please try other files.",
+        },
+        seo: {
+            howTitle: "How to Use",
+            steps: [
+                {
+                    title: "Pick Your PDFs",
+                    description: "Drag & drop or choose multiple PDF files from your device at once.",
+                },
+                {
+                    title: "Arrange the Order",
+                    description: "Drag the handles to reorder files — list order becomes page order in the output.",
+                },
+                {
+                    title: "Merge & Download",
+                    description: "Click merge, wait for processing, then download a single PDF file.",
+                },
+            ],
+            faqTitle: "Frequently Asked Questions",
+            faq: [
+                {
+                    q: "Are my PDF files uploaded to a server?",
+                    a: "Not at all. Merging runs 100% in your browser — files never leave your device.",
+                },
+                {
+                    q: "What formats and limits are supported?",
+                    a: "PDF files only, up to 20 files per session and 100 MB per file. Keep the total under 300 MB so the browser doesn't run out of memory.",
+                },
+                {
+                    q: "Can I merge password-protected PDFs?",
+                    a: "Not currently — encrypted PDFs are unsupported, flagged as errors, and skipped during merging.",
+                },
+                {
+                    q: "How is the page order determined?",
+                    a: "The file order in the list sets the page order — the first file's pages appear at the beginning of the merged document.",
+                },
+            ],
+            relatedToolEyebrow: "More Tools",
+            relatedToolTitle: "Try Slowed + Reverb",
+            privacyNote: "100% Private: All processing runs locally in your browser with zero server uploads.",
         },
     },
     articles: {

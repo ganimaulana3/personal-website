@@ -220,6 +220,7 @@ export const jpDictionary = {
             insights: { label: "インサイト" },
             slowedReverb: { label: "スロウド＋リバーブ" },
             eightDAudio: { label: "8Dオーディオ" },
+            pdfMerge: { label: "PDF結合" },
         },
     },
     assets: {
@@ -423,6 +424,75 @@ export const jpDictionary = {
             relatedToolEyebrow: "その他のオーディオツール",
             relatedToolTitle: "スロウド＋リバーブツールを試す",
             privacyNote: "プライバシー保護：処理は100%ブラウザ内で完結し、サーバーへのアップロードは行われません。",
+        },
+    },
+    toolsPdfMerge: {
+        eyebrow: "PDFツール",
+        title: "PDF結合",
+        subtitle: "複数のPDFファイルを1つのドキュメントに結合し、順番を自由に並べ替えてダウンロード — 100%ブラウザ内で処理、アップロード不要。",
+        dropTitle: "PDFファイルをここにドラッグ＆ドロップ",
+        dropActive: "ここにPDFファイルをドロップ",
+        dropHint: "PDF対応 • 最大20ファイル、各100MBまで",
+        fileCount: "{n}ファイル",
+        readyCount: "{n}件が結合可能",
+        totalPages: "計{n}ページ",
+        sizeWarning: "合計サイズが大きい（300MB超）— 結合に時間がかかるか、古いデバイスでメモリ不足になる場合があります。",
+        parsing: "読み込み中…",
+        pages: "{n}ページ",
+        remove: "ファイルを削除",
+        dragHandle: "ドラッグで並べ替え",
+        merge: "{n}個のPDFを結合",
+        mergeMin: "PDFを結合",
+        merging: "{n}件中{i}件目を結合中",
+        download: "PDFをダウンロード",
+        startOver: "最初からやり直す",
+        resultSummary: "{files}ファイルを{pages}ページに結合しました",
+        errors: {
+            invalidType: "対応していないファイル形式です。PDFファイルを使用してください。",
+            tooLarge: "ファイルが大きすぎます（1ファイル最大100MB）。",
+            tooManyFiles: "1セッションあたり最大20ファイルです。",
+            encrypted: "暗号化されたPDF — 結合できません。",
+            invalid: "PDFファイルが破損しているか無効です。",
+            mergeFailed: "PDFの結合に失敗しました。他のファイルでお試しください。",
+        },
+        seo: {
+            howTitle: "使い方",
+            steps: [
+                {
+                    title: "PDFを選択",
+                    description: "デバイスから複数のPDFファイルをドラッグ＆ドロップまたは選択します。",
+                },
+                {
+                    title: "順番を並べ替え",
+                    description: "ハンドルをドラッグして順序を変更 — リストの順番が出力のページ順になります。",
+                },
+                {
+                    title: "結合してダウンロード",
+                    description: "結合ボタンをクリックし、処理完了後に1つのPDFファイルをダウンロードします。",
+                },
+            ],
+            faqTitle: "よくある質問",
+            faq: [
+                {
+                    q: "PDFファイルはサーバーにアップロードされますか？",
+                    a: "いいえ。結合処理は100%ブラウザ内で行われ、ファイルがデバイスから出ることはありません。",
+                },
+                {
+                    q: "対応形式と制限は？",
+                    a: "PDFファイルのみ、1セッション最大20ファイル・各100MBまで。ブラウザのメモリ不足を防ぐため合計300MB以下を推奨します。",
+                },
+                {
+                    q: "パスワード付きPDFは結合できますか？",
+                    a: "現在はできません — 暗号化PDFは非対応で、エラーとしてマークされ結合時にスキップされます。",
+                },
+                {
+                    q: "ページの順番はどう決まりますか？",
+                    a: "リスト内のファイル順がページ順を決定します — 最初のファイルのページが結合結果の先頭に来ます。",
+                },
+            ],
+            relatedToolEyebrow: "その他のツール",
+            relatedToolTitle: "Slowed + Reverbを試す",
+            privacyNote: "プライバシー保護：すべての処理はブラウザ内で完結し、サーバーへのアップロードは行われません。",
         },
     },
     articles: {
