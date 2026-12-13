@@ -277,7 +277,7 @@ export const idDictionary = {
     tools: {
         eyebrow: "Editor Audio",
         title: "Slowed + Reverb",
-        subtitle: "Unggah lagumu, lalu atur tempo, nada (pitch), gema (reverb), dan EQ sesuka hati. Semua diproses langsung di browser — aman tanpa perlu mengunggah file ke server.",
+        subtitle: "Unggah lagumu, lalu atur tempo, nada (pitch), gema (reverb), dan EQ sesuka hati. Semua diproses langsung di browser.",
         uploadTitle: "Tarik & lepas file audio di sini",
         uploadHint: "Mendukung MP3, WAV, AAC, OGG, dan FLAC (maks. 100 MB)",
         uploadButton: "Pilih File",
@@ -351,7 +351,7 @@ export const idDictionary = {
     tools8d: {
         eyebrow: "Editor Audio Spasial",
         title: "8D Audio Converter",
-        subtitle: "Ubah lagu biasa menjadi audio 8D dengan efek suara berputar mengelilingi kepala dan gema ruang. Diproses 100% di browser tanpa upload ke server.",
+        subtitle: "Ubah lagu biasa menjadi audio 8D dengan efek suara berputar mengelilingi kepala dan gema ruang. Diproses 100% di browser.",
         headphoneNotice: "Paling optimal didengarkan dengan headphone",
         longDurationWarning: "Durasi audio lebih dari 6 menit — proses export mungkin membutuhkan waktu lebih lama dan memori lebih besar.",
         stageSpatial: "Menerapkan efek spasial 8D, gema & EQ",
@@ -429,7 +429,7 @@ export const idDictionary = {
     toolsPdfMerge: {
         eyebrow: "Alat PDF",
         title: "PDF Merger",
-        subtitle: "Gabungkan banyak file PDF menjadi satu dokumen, atur urutannya sesukamu, lalu unduh hasilnya — 100% lokal di browser tanpa upload ke server.",
+        subtitle: "Gabungkan banyak file PDF menjadi satu dokumen, atur urutannya sesukamu, lalu unduh hasilnya — 100% lokal di browser.",
         dropTitle: "Seret & lepas file PDF ke sini",
         dropActive: "Lepaskan file PDF di sini",
         dropHint: "Mendukung PDF • hingga 20 file, masing-masing maks 100 MB",

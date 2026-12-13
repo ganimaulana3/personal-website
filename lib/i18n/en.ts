@@ -351,7 +351,7 @@ export const enDictionary = {
     tools8d: {
         eyebrow: "Spatial Audio Editor",
         title: "8D Audio Converter",
-        subtitle: "Turn any track into 8D spatial audio with sound orbiting around your head and atmospheric reverb. Processed 100% in your browser with zero server uploads.",
+        subtitle: "Turn any track into 8D spatial audio with sound orbiting around your head and atmospheric reverb. Processed 100% in your browser.",
         headphoneNotice: "Best with headphones",
         longDurationWarning: "Track is longer than 6 minutes — exporting may take longer and use more memory.",
         stageSpatial: "Applying 8D spatial orbit, reverb & EQ",
@@ -429,7 +429,7 @@ export const enDictionary = {
     toolsPdfMerge: {
         eyebrow: "PDF Tools",
         title: "PDF Merger",
-        subtitle: "Combine multiple PDF files into one document, arrange them in any order, and download the result — 100% local in your browser with zero uploads.",
+        subtitle: "Combine multiple PDF files into one document, arrange them in any order, and download the result — 100% local in your browser.",
         dropTitle: "Drag & drop PDF files here",
         dropActive: "Drop PDF files here",
         dropHint: "Supports PDF • up to 20 files, 100 MB each",
