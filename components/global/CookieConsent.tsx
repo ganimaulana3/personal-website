@@ -9,7 +9,6 @@ const MAX_AGE_SECONDS = 60 * 60 * 24 * 180; // 6 bulan
 
 declare global {
   interface Window {
-    dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
   }
 }
