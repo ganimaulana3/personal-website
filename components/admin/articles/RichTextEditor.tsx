@@ -7,6 +7,12 @@ import StarterKit from "@tiptap/starter-kit";
 import LinkExtension from "@tiptap/extension-link";
 import ImageExtension from "@tiptap/extension-image";
 import {
+  Table,
+  TableCell,
+  TableHeader,
+  TableRow,
+} from "@tiptap/extension-table";
+import {
   Bold,
   Code,
   FileCode2,
@@ -20,6 +26,7 @@ import {
   Quote,
   Redo2,
   Strikethrough,
+  Table as TableIcon,
   Undo2,
   Loader2,
 } from "lucide-react";
@@ -38,16 +45,14 @@ const HTML_BLOCK_RE =
 const MARKDOWN_RE =
   /(^|\n)\s{0,3}(#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s|```|\|)|\*\*[^*\n]+\*\*|__[^_\n]+__|\[[^\]\n]+\]\([^)\n]+\)/;
 
-// Ubah teks paste yang berisi HTML/markdown menjadi HTML yang bisa
+// Ubah teks paste yang berisi markdown/HTML menjadi HTML yang bisa
 // dipahami schema editor. Return null bila bukan markup.
+// Markdown dicek DULU: dokumen markdown lazim memuat cuplikan HTML
+// di dalam code fence (mis. contoh <div>), sehingga HTML_BLOCK_RE bisa
+// ikut match padahal kontennya markdown.
 function pastedTextToHtml(text: string): string | null {
   const trimmed = text.trim();
   if (!trimmed) return null;
-
-  if (HTML_BLOCK_RE.test(trimmed)) {
-    const body = new DOMParser().parseFromString(trimmed, "text/html").body;
-    return body.innerHTML.trim() || null;
-  }
 
   if (MARKDOWN_RE.test(trimmed)) {
     const html = marked.parse(trimmed, { async: false }) as string;
@@ -56,6 +61,11 @@ function pastedTextToHtml(text: string): string | null {
       .replace(/<h1>/g, "<h2>")
       .replace(/<\/h1>/g, "</h2>")
       .trim();
+  }
+
+  if (HTML_BLOCK_RE.test(trimmed)) {
+    const body = new DOMParser().parseFromString(trimmed, "text/html").body;
+    return body.innerHTML.trim() || null;
   }
 
   return null;
@@ -87,6 +97,10 @@ export function RichTextEditor({
           class: "rounded-lg max-w-full h-auto",
         },
       }),
+      Table.configure({ resizable: false }),
+      TableRow,
+      TableHeader,
+      TableCell,
     ],
     content: value,
     immediatelyRender: false,
@@ -237,6 +251,19 @@ export function RichTextEditor({
               title="Code Block"
             >
               <FileCode2 className="size-4" />
+            </ToolbarButton>
+            <ToolbarButton
+              active={false}
+              onClick={() =>
+                editor
+                  .chain()
+                  .focus()
+                  .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+                  .run()
+              }
+              title="Sisipkan Tabel"
+            >
+              <TableIcon className="size-4" />
             </ToolbarButton>
             <ToolbarButton
               active={editor.isActive("link")}
