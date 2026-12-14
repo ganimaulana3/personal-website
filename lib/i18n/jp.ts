@@ -209,6 +209,7 @@ export const jpDictionary = {
             skills: { label: "スキル" },
             projects: { label: "制作実績" }, // Konsisten dengan bagian nav sebelumnya
             articles: { label: "記事" },
+            roadmap: { label: "ロードマップ" },
             links: { label: "リンク" },
             privacy: { label: "プライバシーポリシー" },
             terms: { label: "利用規約" },

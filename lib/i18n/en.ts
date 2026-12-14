@@ -209,6 +209,7 @@ export const enDictionary = {
             skills: { label: "Skills" },
             projects: { label: "Projects" },
             articles: { label: "Articles" },
+            roadmap: { label: "Roadmap" },
             links: { label: "Links" },
             privacy: { label: "Privacy Policy" },
             terms: { label: "Terms of Service" },

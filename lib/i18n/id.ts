@@ -209,6 +209,7 @@ export const idDictionary = {
             skills: { label: "Keahlian" },
             projects: { label: "Proyek" },
             articles: { label: "Artikel" },
+            roadmap: { label: "Roadmap" },
             links: { label: "Tautan" },
             privacy: { label: "Kebijakan Privasi" },
             terms: { label: "Syarat & Ketentuan" },
