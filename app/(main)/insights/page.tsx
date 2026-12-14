@@ -16,7 +16,7 @@ function InsightsFallback() {
         <Skeleton className="h-4 w-80" />
       </div>
       <Skeleton className="h-72 rounded-2xl" />
-      <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         <Skeleton className="h-32 rounded-2xl" />
         <Skeleton className="h-32 rounded-2xl" />
         <Skeleton className="h-32 rounded-2xl" />

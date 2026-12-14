@@ -85,7 +85,7 @@ export function TranslationsSection({
 
             return (
               <TabsContent key={locale} value={locale} className="pt-2">
-                <div className="grid gap-4">
+                <div className="grid grid-cols-1 gap-4">
                   <Field>
                     <FieldLabel htmlFor={`${prefix}-title`}>Title</FieldLabel>
                     <Input
@@ -111,7 +111,7 @@ export function TranslationsSection({
                     />
                   </Field>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Field>
                       <FieldLabel htmlFor={`${prefix}-role`}>Role</FieldLabel>
                       <Input

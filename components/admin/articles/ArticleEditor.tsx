@@ -272,7 +272,7 @@ export function ArticleEditor({
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader className="border-b">
@@ -281,7 +281,7 @@ export function ArticleEditor({
                 Judul, slug URL, dan ringkasan default artikel.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-4 pt-4">
+            <CardContent className="grid grid-cols-1 gap-4 pt-4">
               <Field>
                 <FieldLabel htmlFor="article-title">Judul Utama *</FieldLabel>
                 <Input
@@ -419,7 +419,7 @@ export function ArticleEditor({
                         />
                       </Field>
 
-                      <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <Field>
                           <FieldLabel htmlFor={`${prefix}-seo-title`}>
                             SEO Title
@@ -464,7 +464,7 @@ export function ArticleEditor({
             <CardHeader className="border-b">
               <CardTitle>Publikasi & Pengaturan</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-4 pt-4">
+            <CardContent className="grid grid-cols-1 gap-4 pt-4">
               <Field>
                 <FieldLabel>Status</FieldLabel>
                 <Select
@@ -617,7 +617,7 @@ export function ArticleEditor({
                 Opsional: tampilkan kartu CTA di bawah artikel.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-4 pt-4">
+            <CardContent className="grid grid-cols-1 gap-4 pt-4">
               <Field>
                 <FieldLabel htmlFor="article-related-tool">
                   Related Tool Slug

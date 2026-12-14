@@ -145,7 +145,7 @@ export function ContentSection({ form, onChange, errors }: ContentSectionProps) 
         <CardHeader>
           <CardTitle>Video & Links</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-5 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field className="sm:col-span-2">
             <FieldLabel htmlFor="project-video-url">Video URL</FieldLabel>
             <Input

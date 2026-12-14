@@ -179,7 +179,7 @@ export function TagsSection({ tags, onChange, suggestions = [] }: TagsSectionPro
 
         {editingTag && (
           <div className="rounded-lg border bg-muted/30 p-4">
-            <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
               <div className="space-y-3">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted-foreground">

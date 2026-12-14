@@ -366,7 +366,7 @@ export default function ArticleDetailContent({
       )}
 
       {(article.relatedTool || article.relatedProjectSlug) && (
-        <div className="grid gap-4 border-t border-slate-200 pt-6 dark:border-line sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 border-t border-slate-200 pt-6 dark:border-line sm:grid-cols-2">
           {article.relatedTool && (
             <Link
               href={`/tools/${article.relatedTool}`}

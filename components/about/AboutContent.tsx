@@ -284,7 +284,7 @@ export default function AboutContent({
             {/* 5. Bagian Karir & Pendidikan */}
             <BlurFade delay={0.32}>
             <div className="relative z-10 mt-8 md:mt-12">
-                <div className="grid gap-4 sm:grid-cols-2 md:gap-6">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6">
                     {/* Karir */}
                     <TimelineCard
                         title={dict.home.careerTitle}

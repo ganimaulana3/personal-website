@@ -122,7 +122,7 @@ export default function InsightsContent({
         <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-mist">
           {t.highlightsTitle}
         </h2>
-        <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
           {t.highlights.map((item) => (
             <div
               key={item.label}

@@ -93,7 +93,7 @@ export default function ArticlesContent({
           </div>
         </BlurFade>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((article, index) => (
             <BlurFade key={article.id} delay={0.12 + index * 0.04}>
               <ArticleCard article={article} />

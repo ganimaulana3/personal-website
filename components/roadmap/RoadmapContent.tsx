@@ -51,7 +51,7 @@ export default function RoadmapContent({
         </div>
       </BlurFade>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {groups.map((group, index) => (
           <BlurFade key={group.level.tag} delay={0.1 + index * 0.04}>
             <LevelCard group={group} />
