@@ -1,7 +1,9 @@
 # Plan: Halaman Roadmap — `/roadmap`
 
-> Status: **implemented** — halaman live di `/roadmap`, menu aktif.
-> Sisa: tulis artikel topik dengan tag `roadmap` + `level-N`.
+> Status: **implemented** — halaman live di `/roadmap` (index +
+> drill-down per level), menu aktif.
+> Sisa: tulis artikel topik dengan tag `roadmap` + `level-N`;
+> blok intro + tech stack (lihat "Pengembangan Berikutnya").
 
 ## Tujuan
 
@@ -77,6 +79,19 @@ bisa pakai `radix-ui` accordion yang sudah terinstall, atau render
 semua level terbuka (lebih sederhana untuk SEO). Default: render
 semua terbuka, tanpa JS.
 
+## Pengembangan Berikutnya (disetujui, belum diimplementasi)
+
+### Blok Tech Stack di `/roadmap` (done)
+
+- **Pendahuluan digabung ke hero** — teks dokumentasi menjadi
+  `roadmap.description` (bukan card terpisah). BUKAN tutorial/cara
+  pakai — bergaya dokumentasi pengetahuan.
+- **Tech Stack** — chip nama teknologi tepat di bawah hero.
+  `ROADMAP_STACK: string[]` di `lib/roadmap.ts`; nama tech tidak
+  diterjemahkan.
+- Key i18n: hanya `roadmap.stackTitle` (introTitle/introText tidak
+  jadi dipakai).
+
 ## Detail Implementasi
 
 ### `lib/roadmap.ts`
@@ -141,6 +156,10 @@ Key baru (namespace `roadmap` atau flat, ikuti konvensi file yang ada):
 - `roadmap.topics` — "topik" / plural handling sederhana
 - `roadmap.comingSoon` — "Segera hadir"
 - `roadmap.browseArticles` — CTA opsional ke `/articles`
+- `roadmap.allLevels` — label back link di halaman detail level
+- `roadmap.description` — deskripsi hero, sekaligus pendahuluan
+  bergaya dokumentasi
+- (done) `roadmap.stackTitle` — judul section tech stack
 
 ### SEO
 
@@ -175,6 +194,9 @@ Key baru (namespace `roadmap` atau flat, ikuti konvensi file yang ada):
       route `/roadmap` tergenerate
 - [ ] Manual test: buat 1-2 artikel dummy ber-tag `roadmap` +
       `level-1`, cek halaman render & link bekerja
+- [x] Blok intro + tech stack di `/roadmap` (lihat section
+      "Pengembangan Berikutnya") — tanpa bagian "cara pakai",
+      bergaya dokumentasi pengetahuan
 
 ## Risiko & Catatan
 

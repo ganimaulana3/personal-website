@@ -57,6 +57,8 @@ Buat landing page statis dengan Tailwind + 1 komponen interaktif
 - `app/layout.tsx`, `app/(main)/layout.tsx`, `app/admin/layout.tsx`
 - `app/(main)/projects/[slug]/page.tsx` + `opengraph-image.tsx`
 - `app/(main)/articles/[slug]/page.tsx`
+- `app/(main)/roadmap/page.tsx` + `app/(main)/roadmap/[level]/page.tsx` —
+  dynamic route dari data statis `lib/roadmap.ts`
 - `app/robots.ts`, `app/sitemap.ts`, `lib/seo.ts`
 
 ### Latihan
@@ -80,7 +82,7 @@ Buat halaman detail dinamis dari data dummy + OG image kustom.
 
 ### Baca di repo
 
-- `prisma/schema.prisma` — 18 model, pelajari relasi satu per satu
+- `prisma/schema.prisma` — 30 model, pelajari relasi satu per satu
 - `lib/prisma.ts`, `lib/auth/password.ts`, `lib/auth/dal.ts`,
   `lib/session.ts`
 - `app/admin/auth/actions.ts` + `app/admin/auth/page.tsx` — login flow
@@ -101,6 +103,9 @@ CRUD sederhana end-to-end: form → server action → DB → revalidate.
 
 - Pola tabel translasi: `Profile` + `ProfileTranslation`,
   `Project` + `ProjectTranslation`, dst. (hampir semua model punya)
+- Model kategori bertingkat: `TimelineCategory`, `SkillCategory`,
+  `SkillGroup`, `ProjectFeatureCategory` — relasi parent–child +
+  translation terpisah
 - Locale resolution & fallback: `lib/i18n/index.ts`, `server.ts`
 - Admin dashboard: sidebar navigation, layout terproteksi
 - Form editor CRUD: create/edit/delete + validasi
@@ -113,9 +118,17 @@ CRUD sederhana end-to-end: form → server action → DB → revalidate.
 
 - `app/admin/(dashboard)/**` — 8 modul CRUD:
   articles, projects, skills, timeline, links, assets, profile, account
+  (ada stub `messages` untuk ChatSubmission)
 - `components/admin/articles/ArticleEditor.tsx` — editor terlengkap
+- `components/admin/articles/ArticlesList.tsx` — pola client-side
+  search + multi-filter (query, status, kategori, grup roadmap)
+- `components/admin/articles/ArticleListActions.tsx` — pola tombol
+  server action: pending state + `router.refresh()` setelah mutasi
 - `components/admin/app-sidebar.tsx` — navigasi admin
 - `lib/i18n/id.ts`, `lib/i18n/en.ts`, `lib/i18n/jp.ts` — dictionary
+- `lib/roadmap.ts` + `app/(main)/roadmap/**` + `components/roadmap/**` —
+  fitur roadmap publik: grouping artikel via tags (`roadmap`, `level-N`),
+  badge level di admin articles, dynamic route per level
 
 ### Latihan
 
@@ -136,6 +149,9 @@ Tambahkan field baru di satu model (mis. `Project.role`) + form adminnya
 - Chat draft state machine: session-based multi-step flow
   (nama → kontak → pesan → konfirmasi → simpan permanen)
 - OAuth flow: TikTok auth → callback → token → sync data
+- TikTok creator insights: `app/(main)/insights/page.tsx` +
+  `components/insights/InsightsContent.tsx` (saat ini di-disable
+  via `notFound()` — bisa dijadikan latihan mengaktifkan fitur)
 - Translate API route (`app/api/translate/route.ts`)
 - Rate limiting / abuse guard untuk endpoint publik
 

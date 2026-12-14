@@ -611,10 +611,11 @@ export const idDictionary = {
     roadmap: {
         subTitle: "Panduan Belajar",
         mainTitle: "Roadmap Belajar",
-        description: "Perjalanan belajar membangun personal website ini — dari fondasi web hingga deployment produksi, tersusun per level dan topik.",
+        description: "Roadmap ini mendokumentasikan bagaimana personal website ini dibangun — konsep, tech stack, dan jalur belajar di balik setiap fitur, dari fondasi web hingga deployment produksi.",
         topicsLabel: "{count} topik",
         comingSoon: "Segera hadir",
         allLevels: "Semua Level",
+        stackTitle: "Tech Stack",
     },
     cookieConsent: {
         title: "Kami menggunakan cookie",

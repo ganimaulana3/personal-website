@@ -611,10 +611,11 @@ export const jpDictionary = {
     roadmap: {
         subTitle: "学習ガイド",
         mainTitle: "ラーニングロードマップ",
-        description: "このポートフォリオサイトを作るための学習パス — Webの基礎から本番デプロイまで、レベルとトピック別に整理しています。",
+        description: "このロードマップには、この個人ウェブサイトがどのように構築されたのかが記録されています。コンセプトや技術スタック、そしてウェブの基礎から本番環境へのデプロイに至るまで、各機能の背後にある学習の道のりが示されています。",
         topicsLabel: "{count} トピック",
         comingSoon: "近日公開",
         allLevels: "すべてのレベル",
+        stackTitle: "技術スタック",
     },
     cookieConsent: {
         title: "Cookieを使用しています",

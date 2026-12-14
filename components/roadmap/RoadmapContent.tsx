@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { useI18n } from "@/components/global/I18nProvider";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import type { ArticleSummary } from "@/lib/articles";
-import { groupRoadmapArticles } from "@/lib/roadmap";
+import { groupRoadmapArticles, ROADMAP_STACK } from "@/lib/roadmap";
 import LevelCard from "./LevelCard";
 
 export default function RoadmapContent({
@@ -31,6 +31,24 @@ export default function RoadmapContent({
             {r.description}
           </p>
         </header>
+      </BlurFade>
+
+      <BlurFade delay={0.1}>
+        <div className="space-y-3">
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-mist/70">
+            {r.stackTitle}
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {ROADMAP_STACK.map((tech) => (
+              <span
+                key={tech}
+                className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 dark:border-line dark:bg-surface dark:text-mist"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
       </BlurFade>
 
       <div className="grid gap-4 sm:grid-cols-2">

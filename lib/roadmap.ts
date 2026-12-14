@@ -126,6 +126,25 @@ export function getRoadmapLevel(param: string): RoadmapLevel | null {
   return ROADMAP_LEVELS.find((l) => l.level === n) ?? null;
 }
 
+// Tech stack yang dipakai project ini — ditampilkan sebagai chip di
+// halaman /roadmap. Nama teknologi tidak diterjemahkan.
+export const ROADMAP_STACK: readonly string[] = [
+  "Next.js 16",
+  "React 19",
+  "TypeScript",
+  "Tailwind CSS 4",
+  "shadcn/ui",
+  "Prisma",
+  "PostgreSQL",
+  "TipTap",
+  "Gemini AI",
+  "TikTok OAuth",
+  "Vercel Blob",
+  "Web Audio API",
+  "pdf-lib",
+  "SoundTouch",
+] as const;
+
 export interface RoadmapGroup {
   level: RoadmapLevel;
   topics: ArticleSummary[];

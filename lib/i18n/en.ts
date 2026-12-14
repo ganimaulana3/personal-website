@@ -611,10 +611,11 @@ export const enDictionary = {
     roadmap: {
         subTitle: "Learning Guide",
         mainTitle: "Learning Roadmap",
-        description: "The learning path for building this personal website — from web fundamentals to production deployment, organized by level and topic.",
+        description: "This roadmap documents how this personal website was built — the concepts, tech stack, and learning path behind each feature, from web fundamentals to production deployment.",
         topicsLabel: "{count} topics",
         comingSoon: "Coming soon",
         allLevels: "All Levels",
+        stackTitle: "Tech Stack",
     },
     cookieConsent: {
         title: "We use cookies",
