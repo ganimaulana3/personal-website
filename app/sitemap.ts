@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPublishedProjectSlugs } from "@/lib/projects";
 import { getPublishedArticleSlugs } from "@/lib/articles-server";
+import { ROADMAP_LEVELS } from "@/lib/roadmap";
 
 const BASE_URL = "https://www.ganii.my.id";
 
@@ -15,6 +16,7 @@ const STATIC_ROUTES: Array<{
   { path: "/about/journey", priority: 0.7 },
   { path: "/projects", priority: 0.8 },
   { path: "/articles", priority: 0.8 },
+  { path: "/roadmap", priority: 0.7 },
   { path: "/skills", priority: 0.7 },
   { path: "/assets", priority: 0.7 },
   { path: "/tools/slowed-reverb", priority: 0.7 },
@@ -55,6 +57,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "monthly",
     priority: 0.7,
   }));
+  const roadmapLevelEntries: MetadataRoute.Sitemap = ROADMAP_LEVELS.map(
+    ({ level }) => ({
+      url: `${BASE_URL}/roadmap/${level}`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    })
+  );
 
-  return [...staticEntries, ...projectEntries, ...articleEntries];
+  return [
+    ...staticEntries,
+    ...projectEntries,
+    ...articleEntries,
+    ...roadmapLevelEntries,
+  ];
 }

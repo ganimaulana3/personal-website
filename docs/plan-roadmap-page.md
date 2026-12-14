@@ -1,6 +1,7 @@
 # Plan: Halaman Roadmap — `/roadmap`
 
-> Status: **draft — menunggu approval**
+> Status: **implemented** — halaman live di `/roadmap`, menu aktif.
+> Sisa: tulis artikel topik dengan tag `roadmap` + `level-N`.
 
 ## Tujuan
 
@@ -53,11 +54,14 @@ dengan `level-N` yang tidak valid diabaikan.
 ## Struktur File
 
 ```
-app/(main)/roadmap/page.tsx               # route baru, metadata, Suspense
+app/(main)/roadmap/page.tsx               # index: grid card per level
+app/(main)/roadmap/[level]/page.tsx       # detail topik per level (/roadmap/1..7)
 components/roadmap/
-  RoadmapContent.tsx                      # "use client"? — tidak, server component cukup
-  LevelSection.tsx                        # satu section per level
-  TopicRow.tsx                            # baris topik: judul, reading time, cover
+  RoadmapContent.tsx                      # index content (client, useI18n)
+  LevelCard.tsx                           # card ringkas level → link detail
+  LevelDetailContent.tsx                  # back link + LevelSection
+  LevelSection.tsx                        # card level + daftar topik (detail page)
+  TopicRow.tsx                            # baris topik: judul, reading time
 components/global/Menu.tsx                # SUDAH DITAMBAH: entry /roadmap (icon Map)
 docs/plan-roadmap-page.md                 # file ini
 lib/roadmap.ts                            # ROADMAP_LEVELS + helper grouping
@@ -160,13 +164,15 @@ Key baru (namespace `roadmap` atau flat, ikuti konvensi file yang ada):
 
 ## Checklist Implementasi
 
-- [ ] `lib/roadmap.ts` — level defs + grouping helper + unit-safe types
-- [ ] i18n strings di `id.ts`, `en.ts`, `jp.ts`
-- [ ] `lib/seo.ts` — `pageMetadata.roadmap`
-- [ ] `app/(main)/roadmap/page.tsx` — route + Suspense + data fetch
-- [ ] `components/roadmap/LevelSection.tsx` (+ `TopicRow` bila perlu)
-- [ ] `app/sitemap.ts` — entry `/roadmap`
-- [ ] Verifikasi: `npm run lint` + `npm run build`
+- [x] `lib/roadmap.ts` — level defs + grouping helper + unit-safe types
+- [x] i18n strings di `id.ts`, `en.ts`, `jp.ts` (`roadmap.*`)
+- [x] `lib/seo.ts` — `pageMetadata.roadmap`
+- [x] `app/(main)/roadmap/page.tsx` — route + Suspense + data fetch
+- [x] `components/roadmap/LevelSection.tsx` + `TopicRow.tsx` +
+      `RoadmapContent.tsx`
+- [x] `app/sitemap.ts` — entry `/roadmap`
+- [x] Verifikasi: `tsc --noEmit`, `eslint`, `next build` — semua lolos,
+      route `/roadmap` tergenerate
 - [ ] Manual test: buat 1-2 artikel dummy ber-tag `roadmap` +
       `level-1`, cek halaman render & link bekerja
 

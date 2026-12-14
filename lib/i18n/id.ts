@@ -608,6 +608,14 @@ export const idDictionary = {
         notFoundTitle: "Artikel Tidak Ditemukan",
         notFoundText: "Artikel yang kamu cari tidak tersedia atau belum dipublikasikan.",
     },
+    roadmap: {
+        subTitle: "Panduan Belajar",
+        mainTitle: "Roadmap Belajar",
+        description: "Perjalanan belajar membangun personal website ini — dari fondasi web hingga deployment produksi, tersusun per level dan topik.",
+        topicsLabel: "{count} topik",
+        comingSoon: "Segera hadir",
+        allLevels: "Semua Level",
+    },
     cookieConsent: {
         title: "Kami menggunakan cookie",
         description: "Kami menggunakan cookie untuk preferensi Anda (bahasa & tema) dan, dengan persetujuan Anda, untuk iklan yang dipersonalisasi.",

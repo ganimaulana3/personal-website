@@ -139,6 +139,10 @@ export const pageMetadata = {
     "Artikel & Catatan",
     "Artikel, tutorial pengembangan web, studi kasus proyek, dan panduan teknis oleh Gani Maulana."
   ),
+  roadmap: createPageMetadata(
+    "Roadmap Belajar",
+    "Panduan belajar membangun personal website dari fondasi web hingga deployment produksi, tersusun per level dan topik."
+  ),
   admin: {
     title: "Admin",
     description: "Panel admin portofolio Gani Maulana.",

@@ -608,6 +608,14 @@ export const jpDictionary = {
         notFoundTitle: "記事が見つかりません",
         notFoundText: "お探しの記事は存在しないか、まだ公開されていません。",
     },
+    roadmap: {
+        subTitle: "学習ガイド",
+        mainTitle: "ラーニングロードマップ",
+        description: "このポートフォリオサイトを作るための学習パス — Webの基礎から本番デプロイまで、レベルとトピック別に整理しています。",
+        topicsLabel: "{count} トピック",
+        comingSoon: "近日公開",
+        allLevels: "すべてのレベル",
+    },
     cookieConsent: {
         title: "Cookieを使用しています",
         description: "言語・テーマ設定などのCookieに加え、同意いただいた場合はパーソナライズ広告にもCookieを使用します。",

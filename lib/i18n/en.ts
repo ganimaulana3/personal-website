@@ -608,6 +608,14 @@ export const enDictionary = {
         notFoundTitle: "Article Not Found",
         notFoundText: "The article you are looking for is unavailable or not published yet.",
     },
+    roadmap: {
+        subTitle: "Learning Guide",
+        mainTitle: "Learning Roadmap",
+        description: "The learning path for building this personal website — from web fundamentals to production deployment, organized by level and topic.",
+        topicsLabel: "{count} topics",
+        comingSoon: "Coming soon",
+        allLevels: "All Levels",
+    },
     cookieConsent: {
         title: "We use cookies",
         description: "We use cookies for your preferences (language & theme) and, with your consent, for personalized ads.",
