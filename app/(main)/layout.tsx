@@ -69,11 +69,13 @@ export default function MainLayout({
       />
       {/* Google AdSense — hanya di halaman publik, tidak di /admin.
           Raw <script> dirender langsung ke HTML supaya terdeteksi crawler. */}
-      <script
-        async
-        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7680015969410863"
-        crossOrigin="anonymous"
-      />
+      {process.env.NEXT_PUBLIC_ADSENSE_CLIENT ? (
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT}`}
+          crossOrigin="anonymous"
+        />
+      ) : null}
       <Suspense fallback={<LayoutFallback />}>
         <LocalizedLayout>
           {/* Header/Topbar butuh usePathname() — runtime value, jadi di-stream
