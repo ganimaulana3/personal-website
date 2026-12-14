@@ -1,0 +1,65 @@
+<p>Slowed + reverb adalah genre yang mendominasi TikTok, Reels, dan Shorts — tapi banyak yang memakainya tanpa benar-benar paham apa yang membedakannya dari nightcore atau daycore, atau kenapa pitch ikut turun saat tempo diperlambat. Artikel ini panduan konsepnya; untuk tutorial langkah-demi-langkah memakai tool-nya, lihat <a href="/articles/how-to-make-slowed-reverb">Cara Membuat Slowed + Reverb Online</a>.</p>
+
+<h2>Apa Itu Slowed + Reverb, Sebenarnya?</h2>
+
+<p>Secara teknis, slowed + reverb adalah dua operasi berurutan:</p>
+
+<ol>
+<li><strong>Time-stretch</strong> — durasi audio diperpanjang (misalnya 0.85× artinya output 1/0.85 ≈ 1.18× lebih panjang)</li>
+<li><strong>Pitch transpose</strong> — nada digeser turun mengikuti atau melebihi perubahan tempo</li>
+<li><strong>Reverb</strong> — sinyal dicuci ruang untuk menambah kedalaman dan suasana "dreamy"</li>
+</ol>
+
+<p>Yang membuat genre ini khas bukan salah satu langkahnya, melainkan <strong>kombinasinya</strong>: tempo lambat + pitch rendah + wash reverb menciptakan kesan berat, emosional, dan sedikit melankolis. Melody lagu asli tetap recognizable — itu bedanya dengan remix yang benar-benar mengubah lagu.</p>
+
+<h2>Peta Genre: Slowed, Nightcore, Daycore, Dreamy</h2>
+
+<p>Keempat istilah ini sering tertukar. Begini pemetaannya:</p>
+
+<table>
+<thead>
+<tr><th>Gaya</th><th>Speed</th><th>Pitch</th><th>Karakter</th><th>Cocok untuk</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Slowed + Reverb</strong></td><td>0.75–0.9×</td><td>Turun mengikuti speed</td><td>Berat, dreamy, emosional</td><td>Sad edit, R&B, phonk, bedroom pop</td></tr>
+<tr><td><strong>Nightcore</strong></td><td>1.2–1.4×</td><td>Naik mengikuti speed</td><td>Ceria, energik, cepat</td><td>TikTok upbeat, remix pop</td></tr>
+<tr><td><strong>Daycore</strong></td><td>0.6–0.75×</td><td>Turun ekstrem</td><td>Lambat, kadang "robotic"</td><td>Edit experimental, lo-fi ekstrem</td></tr>
+<tr><td><strong>Dreamy / Ambient</strong></td><td>0.8–0.95×</td><td>Sedikit turun</td><td>Lapisan reverb dominan</td><td>Background video, meditasi</td></tr>
+</tbody>
+</table>
+
+<p>Konvensi "pitch ikut speed" adalah default yang paling umum — karena di situlah karakter genre-nya. Kalau pitch dipertahankan saat tempo diubah, hasilnya lebih mirip remix lo-fi instrumental, bukan slowed klasik.</p>
+
+<h2>Mitigasi Umum: Kenapa Pitch Turun?</h2>
+
+<p>Ini kesalahan teknis paling sering: orang mengira pitch turun karena "file diputar lebih lambat" (seolah <code>playbackRate</code>). Kenyataannya lebih halus — tool modern seperti <a href="/tools/slowed-reverb">Slowed + Reverb</a> memakai <strong>SoundTouch</strong>, library time-stretch yang memisahkan tempo dan pitch. Pitch turun <em>karena disetting begitu</em>, bukan karena konsekuensi memperlambat.</p>
+
+<p>Konsekuensinya ada dua mode yang sering ditawarkan:</p>
+
+<ul>
+<li><strong>Preserve pitch OFF (default)</strong> — pitch = speed. Inilah suara slowed yang kita kenal.</li>
+<li><strong>Preserve pitch ON</strong> — tempo berubah, pitch tetap. Berguna kalau mau efek tempo tanpa mengubah nada vokal.</li>
+</ul>
+
+<p>Memahami ini penting saat Anda mau reproduksi "slowed versi X" — Anda perlu tahu apakah pitch drop-nya disengaja atau efek samping.</p>
+
+<h2>Kapan Memakai Gaya yang Mana</h2>
+
+<ul>
+<li><strong>Konten emosional/sad edit</strong> → slowed + reverb, wet sedang-tinggi, decay menengah</li>
+<li><strong>Konten enerjik/upbeat</strong> → nightcore, tanpa reverb atau wet rendah</li>
+<li><strong>Suasana lo-fi/retro</strong> → daycore atau slowed dengan preserve pitch ON</li>
+<li><strong>Background/meditasi</strong> → dreamy, wet tinggi, speed mendekati 0.9×</li>
+</ul>
+
+<p>Aturan praktis: <strong>pitch turun = karakter</strong>, <strong>wet tinggi = suasana</strong>, <strong>speed = energi</strong>. Tiga knob itu sudah cukup untuk menavigasi 90% genre ini.</p>
+
+<h2>Privasi &amp; Praktik Baik</h2>
+
+<p>Semua tool browser modern — termasuk yang di situs ini — memproses audio <strong>lokal di perangkat</strong>. File tidak diupload, tidak ada antrean server, tidak ada yang bisa bocor. Ini penting untuk lagu yang belum dirilis atau konten berlisensi ketat.</p>
+
+<p>Dan catatan hak cipta yang tetap berlaku: slowed + reverb adalah teknik transformasi untuk konten Anda sendiri atau sesuai lisensi — hormati karya musisi aslinya.</p>
+
+<h2>Lanjut ke Praktik</h2>
+
+<p>Kalau Anda sudah paham konsepnya dan mau eksekusi, panduan langkah-demi-langkahnya ada di <a href="/articles/how-to-make-slowed-reverb">Cara Membuat Slowed + Reverb Online</a> — upload, speed, pitch, EQ, preset reverb, dan export WAV. Untuk versi teknis mendalam, kami juga menulis tentang <a href="/articles/pitch-shift-time-stretch-in-browser">cara kerja pitch shift di browser</a> dan <a href="/articles/web-audio-eq-reverb-chain">rantai reverb-nya</a>.</p>
