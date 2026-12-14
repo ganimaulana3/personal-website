@@ -80,6 +80,10 @@ export function RichTextEditor({
   const [uploading, setUploading] = React.useState(false);
   const [uploadError, setUploadError] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  // view.pasteHTML() menjalankan doPaste() yang memanggil handlePaste
+  // lagi dengan event clipboard yang sama — tanpa guard ini terjadi
+  // rekursi tak hingga (stack overflow) dan paste batal total.
+  const pasteGuard = React.useRef(false);
 
   const editor = useEditor({
     extensions: [
@@ -110,10 +114,16 @@ export function RichTextEditor({
           "article-content min-h-[280px] p-4 focus:outline-none max-w-none",
       },
       handlePaste: (view, event) => {
+        if (pasteGuard.current) return false;
         const text = event.clipboardData?.getData("text/plain") ?? "";
         const html = pastedTextToHtml(text);
         if (!html) return false;
-        view.pasteHTML(html, event);
+        pasteGuard.current = true;
+        try {
+          view.pasteHTML(html, event);
+        } finally {
+          pasteGuard.current = false;
+        }
         return true;
       },
     },
