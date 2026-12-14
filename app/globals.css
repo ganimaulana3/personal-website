@@ -443,6 +443,59 @@ body {
 .article-content pre code {
   @apply bg-transparent p-0 text-inherit;
 }
+/* Syntax highlighting (highlight.js) — palet dark mengikuti bg pre
+   yang selalu slate-950, jadi konsisten di light & dark mode. */
+.article-content .hljs {
+  color: #e6edf3;
+}
+.article-content .hljs-comment,
+.article-content .hljs-quote {
+  color: #8b949e;
+  font-style: italic;
+}
+.article-content .hljs-keyword,
+.article-content .hljs-selector-tag,
+.article-content .hljs-type,
+.article-content .hljs-built_in {
+  color: #ff7b72;
+}
+.article-content .hljs-string,
+.article-content .hljs-regexp,
+.article-content .hljs-addition,
+.article-content .hljs-attr,
+.article-content .hljs-attribute,
+.article-content .hljs-property,
+.article-content .hljs-template-variable,
+.article-content .hljs-variable,
+.article-content .hljs-params {
+  color: #a5d6ff;
+}
+.article-content .hljs-number,
+.article-content .hljs-literal,
+.article-content .hljs-symbol {
+  color: #79c0ff;
+}
+.article-content .hljs-function,
+.article-content .hljs-title,
+.article-content .hljs-title.function_,
+.article-content .hljs-title.class_,
+.article-content .hljs-section,
+.article-content .hljs-name,
+.article-content .hljs-selector-id,
+.article-content .hljs-selector-class {
+  color: #d2a8ff;
+}
+.article-content .hljs-meta,
+.article-content .hljs-meta .hljs-keyword,
+.article-content .hljs-deletion {
+  color: #ff9e64;
+}
+.article-content .hljs-emphasis {
+  font-style: italic;
+}
+.article-content .hljs-strong {
+  font-weight: 700;
+}
 .article-content img {
   @apply my-6 w-full rounded-xl border border-slate-200 object-cover dark:border-line;
 }

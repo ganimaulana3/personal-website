@@ -6,6 +6,7 @@ import ArticleDetailContent from "@/components/articles/ArticleDetailContent";
 import { getArticleBySlug } from "@/lib/articles-server";
 import { resolveArticleLocale } from "@/lib/articles";
 import { sanitizeArticleHtml } from "@/lib/article-sanitize";
+import { highlightCodeBlocks } from "@/lib/code-highlight";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { createPageMetadata, SITE_DESCRIPTION } from "@/lib/seo";
 
@@ -139,7 +140,7 @@ async function ArticleDetailLoader({ slug }: { slug: string }) {
       <ArticleDetailContent
         article={article}
         resolved={resolved}
-        sanitizedHtml={html}
+        sanitizedHtml={highlightCodeBlocks(html)}
         toc={toc}
       />
     </>
