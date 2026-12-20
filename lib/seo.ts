@@ -119,22 +119,6 @@ export const pageMetadata = {
     "Insights",
     "Statistik kreator, performa konten, dan metrik audiens @avlxedits."
   ),
-  tools: createPageMetadata(
-    "Alat Slowed + Reverb",
-    "Generator slowed + reverb gratis — upload lagu, atur speed, pitch, reverb, dan EQ langsung di browser. Tanpa upload ke server."
-  ),
-  tools8d: createPageMetadata(
-    "Alat 8D Audio",
-    "Konverter 8D audio gratis di browser — buat efek suara berputar mengelilingi kepala (HRTF binaural & speaker pan), reverb, dan EQ tanpa upload ke server."
-  ),
-  toolsPdfMerge: createPageMetadata(
-    "Alat PDF Merger",
-    "Penggabung PDF gratis di browser — gabungkan banyak file PDF menjadi satu, atur urutannya, dan unduh hasilnya tanpa upload ke server."
-  ),
-  toolsPdfCompress: createPageMetadata(
-    "Alat Kompres PDF",
-    "Kompresor PDF gratis di browser — perkecil ukuran file PDF dengan memilih level kompresi tanpa upload ke server."
-  ),
   articles: createPageMetadata(
     "Artikel & Catatan",
     "Artikel, tutorial pengembangan web, studi kasus proyek, dan panduan teknis oleh Gani Maulana."

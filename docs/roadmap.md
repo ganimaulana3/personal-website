@@ -31,13 +31,6 @@ Level 7 terakhir, setelah semua fitur jalan.
 - `components.json` — konfigurasi shadcn
 - `lib/utils.ts` — helper `cn()` untuk class merging
 
-### Latihan
-
-Buat landing page statis dengan Tailwind + 1 komponen interaktif
-(counter atau toggle theme).
-
----
-
 ## Level 2 — Next.js App Router & SEO
 
 **Target:** paham routing, server vs client components, metadata.
@@ -61,12 +54,6 @@ Buat landing page statis dengan Tailwind + 1 komponen interaktif
   dynamic route dari data statis `lib/roadmap.ts`
 - `app/robots.ts`, `app/sitemap.ts`, `lib/seo.ts`
 
-### Latihan
-
-Buat halaman detail dinamis dari data dummy + OG image kustom.
-
----
-
 ## Level 3 — Backend: API, Database & Auth
 
 **Target:** paham layer server-side dan persistensi data.
@@ -88,12 +75,6 @@ Buat halaman detail dinamis dari data dummy + OG image kustom.
 - `app/admin/auth/actions.ts` + `app/admin/auth/page.tsx` — login flow
 - `app/api/admin/upload/route.ts` — upload endpoint
 - Contoh server actions: `app/admin/(dashboard)/projects/actions.ts`
-
-### Latihan
-
-CRUD sederhana end-to-end: form → server action → DB → revalidate.
-
----
 
 ## Level 4 — i18n & CMS Admin
 
@@ -130,13 +111,6 @@ CRUD sederhana end-to-end: form → server action → DB → revalidate.
   fitur roadmap publik: grouping artikel via tags (`roadmap`, `level-N`),
   badge level di admin articles, dynamic route per level
 
-### Latihan
-
-Tambahkan field baru di satu model (mis. `Project.role`) + form adminnya
-+ tampilkan di public page.
-
----
-
 ## Level 5 — Integrasi API Eksternal
 
 **Target:** paham integrasi API pihak ketiga dan auth flow.
@@ -167,13 +141,6 @@ Tambahkan field baru di satu model (mis. `Project.role`) + form adminnya
 - `lib/tiktok/client.ts`, `lib/tiktok/types.ts`
 - `prisma/schema.prisma` → model `ChatDraft` & `ChatSubmission`
 
-### Latihan
-
-Buat endpoint API yang memanggil REST API publik (mis. JSONPlaceholder)
-dengan error handling + loading state di UI.
-
----
-
 ## Level 6 — Client-Side Tools & Web APIs
 
 **Target:** paham processing file/media langsung di browser.
@@ -199,13 +166,6 @@ dengan error handling + loading state di UI.
 - `app/(main)/tools/` — 4 halaman tool:
   `pdf-merge`, `pdf-compress`, `slowed-reverb`, `8d-audio`
 - `docs/plan-8d-audio.md`, `docs/plan-pdf-*.md` — dokumen desain tools
-
-### Latihan
-
-Buat mini-tool client-side baru, misalnya image resizer pakai Canvas API
-atau text-to-speech pakai Web Speech API.
-
----
 
 ## Level 7 — Produksi: Keamanan, Performa & Deployment
 
@@ -234,13 +194,6 @@ atau text-to-speech pakai Web Speech API.
 - `lib/og-image.tsx`, `lib/project-video.ts`
 - `next.config.ts`, `prisma.config.ts`, `proxy.ts`
 - `hooks/` — custom hooks yang dipakai lintas halaman
-
-### Latihan
-
-Audit keamanan project ini: cari potensi celah (XSS, auth bypass,
-exposed env), dokumentasikan temuannya, lalu perbaiki satu per satu.
-
----
 
 ## Ringkasan
 

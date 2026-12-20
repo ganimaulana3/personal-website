@@ -12,12 +12,9 @@ import {
     Scale,
     Route,
     Map,
-    AudioWaveform,
-    Orbit,
     Newspaper,
-    FileStack,
-    FileDown,
     FileText,
+    Wrench,
 } from "lucide-react";
 import { NavAbout, NavHome, NavProjects, NavSkills } from "@/components/icons/NavIcons";
 import { BlurFade } from "@/components/magicui/blur-fade";
@@ -74,10 +71,11 @@ export default function Menu() {
                 { href: "#", icon: Clapperboard, label: m.items.showreel.label, soon: true },
                 { href: "#", icon: Megaphone, label: m.items.services.label, soon: true },
                 { href: "/assets", icon: ShoppingBag, label: m.items.shop.label },
-                { href: "/tools/slowed-reverb", icon: AudioWaveform, label: m.items.slowedReverb.label },
-                { href: "/tools/8d-audio", icon: Orbit, label: m.items.eightDAudio.label },
-                { href: "/tools/pdf-merge", icon: FileStack, label: m.items.pdfMerge.label },
-                { href: "/tools/pdf-compress", icon: FileDown, label: m.items.pdfCompress.label },
+                {
+                    href: "https://tools.ganii.my.id",
+                    icon: Wrench,
+                    label: m.items.tools.label,
+                },
             ],
         },
     ];
