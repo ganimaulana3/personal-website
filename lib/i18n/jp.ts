@@ -200,7 +200,7 @@ export const jpDictionary = {
         comingSoon: "近日公開",
         categories: {
             webDev: "Web Developer",
-            contentCreator: "Content Creator",
+            contentCreator: "その他",
         },
         items: {
             home: { label: "ホーム" },
@@ -215,10 +215,7 @@ export const jpDictionary = {
             terms: { label: "利用規約" },
             contact: { label: "お問い合わせ" },
             assistant: { label: "AIアシスタント" },
-            showreel: { label: "ショーリール" },
-            services: { label: "サービス" },
-            shop: { label: "プリセット・素材" },
-            insights: { label: "インサイト" },
+            tiktok: { label: "TikTok" },
             tools: { label: "ツール" },
         },
     },

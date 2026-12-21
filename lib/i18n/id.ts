@@ -200,7 +200,7 @@ export const idDictionary = {
         comingSoon: "Segera hadir",
         categories: {
             webDev: "Web Developer",
-            contentCreator: "Content Creator",
+            contentCreator: "Lainnya",
         },
         items: {
             home: { label: "Beranda" },
@@ -215,10 +215,7 @@ export const idDictionary = {
             terms: { label: "Syarat & Ketentuan" },
             contact: { label: "Hubungi Saya" },
             assistant: { label: "AI Assistant" },
-            showreel: { label: "Showreel" },
-            services: { label: "Layanan" },
-            shop: { label: "Preset & Aset" },
-            insights: { label: "Insights" },
+            tiktok: { label: "TikTok" },
             tools: { label: "Tools" },
         },
     },

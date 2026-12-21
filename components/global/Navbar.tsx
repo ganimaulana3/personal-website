@@ -55,7 +55,6 @@ export default function BottomNav() {
   if (
     pathname === "/menu" ||
     pathname === "/links" ||
-    pathname === "/assets" ||
     pathname === "/privacy" ||
     pathname === "/terms" ||
     pathname.startsWith("/chat") ||

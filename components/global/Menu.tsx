@@ -3,11 +3,8 @@
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import {
-    Clapperboard,
-    Megaphone,
-    ShoppingBag,
+    Music2,
     Sparkles,
-    ChartNoAxesCombined,
     Send,
     Scale,
     Route,
@@ -67,10 +64,12 @@ export default function Menu() {
         {
             title: m.categories.contentCreator,
             items: [
-                { href: "#", icon: ChartNoAxesCombined, label: m.items.insights.label, soon: true },
-                { href: "#", icon: Clapperboard, label: m.items.showreel.label, soon: true },
-                { href: "#", icon: Megaphone, label: m.items.services.label, soon: true },
-                { href: "/assets", icon: ShoppingBag, label: m.items.shop.label },
+                {
+                    href: "https://tiktok.ganii.my.id",
+                    icon: Music2,
+                    label: m.items.tiktok.label,
+                    soon: true,
+                },
                 {
                     href: "https://tools.ganii.my.id",
                     icon: Wrench,

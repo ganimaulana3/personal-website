@@ -200,7 +200,7 @@ export const enDictionary = {
         comingSoon: "Coming soon",
         categories: {
             webDev: "Web Developer",
-            contentCreator: "Content Creator",
+            contentCreator: "Others",
         },
         items: {
             home: { label: "Home" },
@@ -215,10 +215,7 @@ export const enDictionary = {
             terms: { label: "Terms of Service" },
             contact: { label: "Contact Me" },
             assistant: { label: "AI Assistant" },
-            showreel: { label: "Showreel" },
-            services: { label: "Services" },
-            shop: { label: "Presets & Assets" },
-            insights: { label: "Insights" },
+            tiktok: { label: "TikTok" },
             tools: { label: "Tools" },
         },
     },
